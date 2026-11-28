@@ -33,7 +33,7 @@
 
         <section class="flex flex-col gap-sm">
             <h2 class="section-title">2. Foto kerusakan</h2>
-            <x-camera-field name="photo" label="Foto kerusakan" hint="Foto diambil langsung dari kamera, tidak bisa dari galeri." />
+            <x-camera-field name="photo" label="Foto kerusakan" hint="Ambil foto di lokasi dengan kamera HP." />
         </section>
 
         <section class="flex flex-col gap-sm">
@@ -49,7 +49,7 @@
 
         <div class="flex flex-col gap-xs">
             <p class="notice-success">+{{ $xp['create'] }} XP saat quest terbit. +{{ $xp['discoverer_bonus'] }} XP lagi saat teknisi menyelesaikannya.</p>
-            <p class="meta">Laporan palsu dikenai {{ $xp['penalty'] }} XP.</p>
+            <p class="meta">Admin mengurangi {{ abs($xp['penalty']) }} XP dari pelapor bila laporannya terbukti palsu.</p>
         </div>
     </form>
 

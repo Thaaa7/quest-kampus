@@ -95,6 +95,7 @@ function setupCopy() {
 function setupRequireChecked() {
     $$('form[data-require-checked]').forEach((form) => {
         const btn = $('button[type="submit"]', form);
+        if (!btn) return; // gedung tanpa ruangan: tidak ada tombol cetak
         const update = () => (btn.disabled = !$$('input[type="checkbox"]:checked', form).length);
         form.addEventListener('change', update);
         update();
@@ -168,6 +169,26 @@ function setupCameraCapture() {
             video.srcObject = stream;
             status.textContent = '';
             dialog.showModal();
+            video.play().catch(() => {});
+        };
+
+        /* Sebagian browser HP menolak mengisi input file dari skrip. Kalau itu terjadi,
+           buka kamera bawaan lewat input file supaya laporan tetap bisa dikirim. */
+        const attach = (file) => {
+            try {
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+                input.files = transfer.files;
+            } catch {
+                /* ditangani di bawah */
+            }
+            if (input.files?.length) {
+                showFile(file);
+                dialog.close();
+                return;
+            }
+            dialog.close();
+            input.click();
         };
 
         $$('[data-camera-open]', root).forEach((btn) => btn.addEventListener('click', open));
@@ -184,12 +205,11 @@ function setupCameraCapture() {
             canvas.height = Math.round(video.videoHeight * scale);
             canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
             canvas.toBlob((blob) => {
-                const file = new File([blob], `foto-${Date.now()}.jpg`, { type: 'image/jpeg' });
-                const transfer = new DataTransfer();
-                transfer.items.add(file);
-                input.files = transfer.files;
-                showFile(file);
-                dialog.close();
+                if (!blob) {
+                    status.textContent = 'Foto gagal disimpan. Jepret sekali lagi.';
+                    return;
+                }
+                attach(new File([blob], `foto-${Date.now()}.jpg`, { type: 'image/jpeg' }));
             }, 'image/jpeg', 0.85);
         };
         dialog.addEventListener('close', stop);

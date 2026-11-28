@@ -3,37 +3,48 @@
     $penalty = abs(config('kampusquest.xp.penalty'));
 @endphp
 <x-layouts.admin title="Moderasi Laporan" active="moderation">
-    <header class="flex flex-col gap-xs">
-        <h1 class="font-headline text-headline">Moderasi laporan</h1>
-        <p class="text-body text-on-surface-variant">
-            @if ($queue->isEmpty())
-                Tidak ada laporan yang perlu ditinjau.
-            @else
-                {{ $queue->count() }} laporan ditandai untuk ditinjau. Laporan yang ditolak memberi penalti -{{ $penalty }} XP ke pelapor.
-            @endif
-        </p>
+    <header class="flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+            <h1 class="font-headline text-headline">Moderasi laporan</h1>
+            <p class="text-body text-on-surface-variant">Laporan yang ditolak mengurangi {{ $penalty }} XP dari pelapornya. Tiket yang diloloskan tetap di antrean teknisi.</p>
+        </div>
+        <nav class="flex flex-wrap border-b border-outline-variant" aria-label="Jenis laporan">
+            @foreach (['ditandai' => 'Ditandai', 'semua' => 'Semua laporan aktif'] as $key => $label)
+                <a href="{{ route('admin.moderation', $key === 'semua' ? ['tab' => 'semua'] : []) }}" @class(['tab', 'tab-active' => $tab === $key]) @if ($tab === $key) aria-current="page" @endif>
+                    {{ $label }} ({{ $counts[$key] }})
+                </a>
+            @endforeach
+        </nav>
     </header>
 
     @if ($queue->isEmpty())
         <section class="card px-lg py-3xl text-center">
             <x-icon name="check_circle" class="mx-auto h-10 w-10 text-primary" />
-            <p class="mt-sm font-title text-title">Antrean moderasi kosong</p>
-            <p class="meta mt-xs">Laporan yang ditandai teknisi atau sistem akan muncul di sini.</p>
+            @if ($tab === 'ditandai')
+                <p class="mt-sm font-title text-title">Tidak ada laporan yang ditandai</p>
+                <p class="meta mt-xs">Teknisi menandai laporan dari tiket lapangan. Sistem menandai akun yang mengirim {{ config('kampusquest.auto_flag.max_reports') }} laporan dalam {{ config('kampusquest.auto_flag.window_minutes') }} menit.</p>
+                @if ($counts['semua'])
+                    <a href="{{ route('admin.moderation', ['tab' => 'semua']) }}" class="btn-secondary btn-sm mt-lg">Tinjau {{ $counts['semua'] }} laporan aktif</a>
+                @endif
+            @else
+                <p class="mt-sm font-title text-title">Tidak ada laporan aktif</p>
+                <p class="meta mt-xs">Semua laporan sudah selesai atau ditolak.</p>
+            @endif
         </section>
     @else
         <div class="grid items-start gap-xl lg:grid-cols-[380px_1fr]">
-            <section class="card overflow-hidden" aria-label="Laporan yang ditandai">
-                <ul class="divide-y divide-outline-variant">
+            <section class="card overflow-hidden" aria-label="{{ $tab === 'semua' ? 'Laporan aktif' : 'Laporan yang ditandai' }}">
+                <ul class="divide-y divide-outline-variant lg:max-h-[640px] lg:overflow-y-auto">
                     @foreach ($queue as $item)
                         @php($isSelected = $selected->id === $item->id)
                         <li>
-                            <a href="{{ route('admin.moderation', ['pilih' => $item->number]) }}" @class(['flex flex-col gap-xs px-lg py-md', 'bg-primary-container' => $isSelected, 'hover:bg-background' => ! $isSelected]) @if ($isSelected) aria-current="true" @endif>
+                            <a href="{{ route('admin.moderation', array_filter(['tab' => $tab === 'semua' ? 'semua' : null, 'pilih' => $item->number])) }}" @class(['flex flex-col gap-xs px-lg py-md', 'bg-primary-container' => $isSelected, 'hover:bg-background' => ! $isSelected]) @if ($isSelected) aria-current="true" @endif>
                                 <span class="flex items-center justify-between gap-sm">
                                     <span class="font-code text-code-sm">{{ $item->number }}</span>
-                                    <span class="meta">{{ Format::date($item->flagged_at) }}, {{ Format::time($item->flagged_at) }}</span>
+                                    <span class="meta">{{ Format::date($item->flagged_at ?? $item->created_at) }}, {{ Format::time($item->flagged_at ?? $item->created_at) }}</span>
                                 </span>
                                 <span class="font-label text-label">{{ $item->room->code }}, {{ $item->room->name }}</span>
-                                <span class="meta">{{ $item->flagged_reason }}</span>
+                                <span class="meta">{{ $item->flagged_at ? $item->flagged_reason : $item->categoryShort().', '.$item->confirmations_count.' konfirmasi' }}</span>
                             </a>
                         </li>
                     @endforeach
@@ -55,7 +66,10 @@
                             <dt class="meta">Waktu lapor</dt><dd>{{ Format::date($selected->created_at) }}, {{ Format::time($selected->created_at) }}</dd>
                             <dt class="meta">Pelapor</dt><dd>{{ $selected->reporter->name }}, <span class="font-code">{{ $selected->reporter->identifier }}</span></dd>
                             <dt class="meta">Riwayat pelapor</dt><dd>{{ $history['valid'] }} laporan valid, {{ $history['rejected'] }} ditolak</dd>
-                            <dt class="meta">Alasan ditandai</dt><dd>{{ $selected->flagged_reason }}</dd>
+                            <dt class="meta">Konfirmasi</dt><dd>{{ $selected->confirmations_count }} mahasiswa</dd>
+                            @if ($selected->flagged_at)
+                                <dt class="meta">Alasan ditandai</dt><dd>{{ $selected->flagged_reason }}</dd>
+                            @endif
                         </dl>
                     </div>
                 </div>
@@ -66,10 +80,13 @@
                     </div>
                 @endif
                 <div class="flex flex-wrap gap-sm border-t border-outline-variant pt-lg">
-                    <form method="POST" action="{{ route('admin.moderation.approve', $selected) }}">
-                        @csrf
-                        <button type="submit" class="btn-secondary btn-sm">Loloskan Laporan</button>
-                    </form>
+                    @if ($selected->flagged_at)
+                        <form method="POST" action="{{ route('admin.moderation.approve', $selected) }}">
+                            @csrf
+                            <input type="hidden" name="tab" value="{{ $tab }}">
+                            <button type="submit" class="btn-secondary btn-sm">Loloskan Laporan</button>
+                        </form>
+                    @endif
                     <button type="button" class="btn-danger-outline btn-sm" data-dialog-open="reject-dialog" aria-haspopup="dialog">Tolak sebagai Spam (-{{ $penalty }} XP)</button>
                 </div>
             </section>
@@ -78,6 +95,7 @@
         <dialog id="reject-dialog" class="dialog" aria-labelledby="reject-title" @if ($errors->reject->any()) data-open-on-load @endif>
             <form method="POST" action="{{ route('admin.moderation.reject', $selected) }}" class="flex flex-col gap-lg p-xl">
                 @csrf
+                <input type="hidden" name="tab" value="{{ $tab }}">
                 <div class="flex items-start justify-between gap-md">
                     <h2 id="reject-title" class="section-title">Tolak laporan {{ $selected->number }}?</h2>
                     <button type="button" class="btn-icon -mr-sm -mt-sm" data-dialog-close aria-label="Tutup"><x-icon name="close" /></button>
@@ -95,7 +113,7 @@
                     <label for="note" class="field-label">Catatan untuk mahasiswa (opsional)</label>
                     <textarea id="note" name="note" rows="3" maxlength="500" class="input">{{ old('note') }}</textarea>
                 </div>
-                <p class="notice-error">-{{ $penalty }} XP akan dikurangi dari {{ $selected->reporter->name }}. Keputusan ini tercatat di riwayat moderasi.</p>
+                <p class="notice-error">{{ $penalty }} XP dikurangi dari {{ $selected->reporter->name }}, dan tiket ini keluar dari antrean teknisi.</p>
                 <div class="flex flex-wrap justify-end gap-sm">
                     <button type="button" class="btn-secondary btn-sm" data-dialog-close>Batal</button>
                     <button type="submit" class="btn-danger btn-sm">Tolak Laporan</button>

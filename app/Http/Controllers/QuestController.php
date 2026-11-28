@@ -78,6 +78,7 @@ class QuestController extends Controller
         return view('student.join', [
             'quest' => $quest,
             'confirmed' => $quest->isConfirmedBy($request->user()),
+            'scanned' => $this->recentlyScanned($request, $quest->room),
             'recent' => $quest->recentConfirmations(),
             'party' => $quest->confirmations()->with('user')->latest()->take(8)->get()->pluck('user'),
         ]);
@@ -85,6 +86,11 @@ class QuestController extends Controller
 
     public function confirm(Request $request, Quest $quest)
     {
+        // Sama seperti melapor: konfirmasi hanya dari ruangan yang QR-nya baru dipindai.
+        if (! $this->recentlyScanned($request, $quest->room)) {
+            return redirect()->route('scan')->with('status', "Pindai QR di ruangan {$quest->room->code} untuk mengonfirmasi laporan ini.");
+        }
+
         try {
             $raid = $this->quests->confirm($request->user(), $quest);
         } catch (InvalidArgumentException $e) {

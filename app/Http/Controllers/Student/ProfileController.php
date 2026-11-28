@@ -36,6 +36,6 @@ class ProfileController extends Controller
             return redirect()->route('profile')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('profile')->with('status', "Sertifikat diterbitkan dengan nomor seri {$certificate->serial}.");
+        return redirect()->route('profile')->with('status', "Sertifikatmu terbit dengan nomor seri {$certificate->serial}.");
     }
 }

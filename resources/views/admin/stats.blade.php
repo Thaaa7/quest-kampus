@@ -101,7 +101,7 @@
         <section class="card flex flex-col gap-md p-lg" aria-labelledby="raid-title">
             <div class="flex flex-col gap-xs">
                 <h2 id="raid-title" class="section-title">Berapa Raid Boss muncul tiap minggu?</h2>
-                <p class="meta">Jumlah quest yang naik jadi Raid Boss, 8 minggu terakhir. Arahkan kursor ke titik untuk melihat angkanya.</p>
+                <p class="meta">Jumlah quest yang naik jadi Raid Boss, 8 minggu terakhir.</p>
             </div>
             <svg viewBox="0 0 {{ $w }} {{ $h }}" class="h-auto w-full max-h-[260px]" role="img" aria-labelledby="raid-title">
                 @foreach ([0, $maxWeek] as $tick)
@@ -120,13 +120,16 @@
                 @php($last = $points->last())
                 <text x="{{ $last['x'] }}" y="{{ $last['y'] - 12 }}" text-anchor="end" font-size="12" font-weight="600" fill="#1B2420" font-family="IBM Plex Mono, monospace">{{ $last['total'] }}</text>
             </svg>
-            <table class="sr-only">
-                <caption>Raid Boss per minggu</caption>
-                <thead><tr><th scope="col">Minggu mulai</th><th scope="col">Jumlah</th></tr></thead>
-                <tbody>
-                    @foreach ($weeks as $wk)<tr><td>{{ $wk['label'] }}</td><td>{{ $wk['total'] }}</td></tr>@endforeach
-                </tbody>
-            </table>
+            <details class="border-t border-outline-variant pt-md">
+                <summary class="font-label text-label text-on-surface-variant">Lihat angka per minggu</summary>
+                <table class="mt-sm w-full max-w-[360px] border-collapse">
+                    <caption class="sr-only">Raid Boss per minggu</caption>
+                    <thead><tr class="border-b border-outline-variant"><th scope="col" class="th">Minggu mulai</th><th scope="col" class="th text-right">Raid Boss</th></tr></thead>
+                    <tbody class="divide-y divide-outline-variant">
+                        @foreach ($weeks as $wk)<tr><td class="td">{{ $wk['label'] }}</td><td class="td text-right font-code tabular-nums">{{ $wk['total'] }}</td></tr>@endforeach
+                    </tbody>
+                </table>
+            </details>
         </section>
     @endif
 </x-layouts.admin>

@@ -59,9 +59,9 @@
     @endif
 
     @if ($quest->status === 'active')
-        <form method="POST" action="{{ route('technician.start', $quest) }}" data-submitting="Memulai...">
+        <form method="POST" action="{{ route('technician.start', $quest) }}" data-submitting="Menandai...">
             @csrf
-            <button type="submit" class="btn-primary w-full">Mulai Kerjakan</button>
+            <button type="submit" class="btn-primary w-full">Tandai Sedang Dikerjakan</button>
         </form>
     @elseif ($quest->status === 'in_progress')
         <form id="resolve-form" method="POST" action="{{ route('technician.resolve', $quest) }}" enctype="multipart/form-data" class="flex flex-col gap-lg" data-submitting="Mengunggah...">

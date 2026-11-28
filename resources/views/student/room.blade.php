@@ -70,7 +70,7 @@
                 </footer>
             </article>
         @empty
-            <p class="notice-info">Belum ada kerusakan aktif di ruangan ini. Kalau kamu menemukan masalah, laporkan di sini.</p>
+            <p class="notice-info">Belum ada kerusakan aktif di ruangan ini. Kalau kamu menemukan masalah, tekan Laporkan Kerusakan di bawah.</p>
         @endforelse
     </section>
 

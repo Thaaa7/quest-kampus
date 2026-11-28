@@ -49,12 +49,15 @@
             </button>
             <p class="meta text-center">Kamu masuk party ini. +{{ $xp['party'] }} XP menunggu quest selesai.</p>
             <a href="{{ route('quest.show', $quest) }}" class="btn-ghost w-full">Pantau Progres Quest</a>
-        @elseif ($quest->isOpen())
+        @elseif ($quest->isOpen() && $scanned)
             <form method="POST" action="{{ route('quest.confirm', $quest) }}" data-submitting="Mengonfirmasi...">
                 @csrf
                 <button type="submit" class="btn-primary w-full">Konfirmasi Masalah Ini (+1 Party)</button>
             </form>
             <p class="meta text-center">+{{ $xp['party'] }} XP cair saat quest ini selesai.</p>
+        @elseif ($quest->isOpen())
+            <p class="notice-info">Konfirmasi hanya bisa dari lokasi. Pindai stiker QR di pintu {{ $quest->room->code }} untuk ikut party laporan ini.</p>
+            <a href="{{ route('scan') }}" class="btn-primary w-full"><x-icon name="qr_code_scanner" class="h-5 w-5" /> Pindai QR {{ $quest->room->code }}</a>
         @else
             <p class="notice-info">Quest ini sudah ditutup, jadi tidak bisa dikonfirmasi lagi.</p>
         @endif

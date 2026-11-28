@@ -89,7 +89,7 @@ class QuestService
     public function resolve(User $technician, Quest $quest, UploadedFile $photoAfter, ?string $note): int
     {
         if ($quest->status !== Quest::IN_PROGRESS) {
-            throw new InvalidArgumentException('Tekan Mulai Kerjakan dulu sebelum menyelesaikan quest.');
+            throw new InvalidArgumentException('Tekan Tandai Sedang Dikerjakan dulu, baru selesaikan quest.');
         }
 
         $path = PhotoStore::store($photoAfter);

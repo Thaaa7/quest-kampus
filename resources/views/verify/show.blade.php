@@ -27,7 +27,7 @@
                 <dt class="meta">Rekomendasi</dt><dd class="font-semibold text-primary">{{ $info['skp'] }} SKP</dd>
             </dl>
         </section>
-        <p class="meta">Data diambil langsung dari sistem Kampus Quest saat halaman ini dibuka, {{ Format::longDate(now()) }} pukul {{ Format::time(now()) }}.</p>
+        <p class="meta">Halaman ini membaca data langsung dari sistem Kampus Quest, {{ Format::longDate(now()) }} pukul {{ Format::time(now()) }}.</p>
     @elseif ($serial)
         <section class="card flex flex-col gap-md p-lg" role="alert">
             <x-stamp status="notfound" size="lg" class="self-start" />

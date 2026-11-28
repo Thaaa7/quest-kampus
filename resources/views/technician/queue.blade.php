@@ -51,9 +51,9 @@
             </div>
             <div class="flex flex-col gap-md md:items-end">
                 <x-hp-meter :hp="$raid->room->hp()" size="sm" />
-                <form method="POST" action="{{ route('technician.start', $raid) }}" data-submitting="Memulai...">
+                <form method="POST" action="{{ route('technician.start', $raid) }}" data-submitting="Menandai...">
                     @csrf
-                    <button type="submit" class="btn-primary btn-sm w-full md:w-auto">Mulai Kerjakan</button>
+                    <button type="submit" class="btn-primary btn-sm w-full md:w-auto">Tandai Sedang Dikerjakan</button>
                 </form>
             </div>
         </section>
@@ -106,9 +106,9 @@
                                 <td class="td"><x-hp-meter :hp="$row->room->hp()" size="sm" /></td>
                                 <td class="td pr-lg text-right">
                                     @if ($row->status === 'active')
-                                        <form method="POST" action="{{ route('technician.start', $row) }}" data-submitting="Memulai...">
+                                        <form method="POST" action="{{ route('technician.start', $row) }}" data-submitting="Menandai...">
                                             @csrf
-                                            <button type="submit" class="btn-secondary btn-sm">Mulai Kerjakan</button>
+                                            <button type="submit" class="btn-secondary btn-sm">Tandai Sedang Dikerjakan</button>
                                         </form>
                                     @elseif ($row->status === 'in_progress')
                                         <a href="{{ route('technician.ticket', $row) }}" class="btn-primary btn-sm">Selesaikan Quest</a>
@@ -136,9 +136,9 @@
                         <p class="notice-info">Sedang ditinjau admin: {{ $selected->flagged_reason }}</p>
                     @endif
                     @if ($selected->status === 'active')
-                        <form method="POST" action="{{ route('technician.start', $selected) }}" data-submitting="Memulai...">
+                        <form method="POST" action="{{ route('technician.start', $selected) }}" data-submitting="Menandai...">
                             @csrf
-                            <button type="submit" class="btn-primary w-full">Mulai Kerjakan</button>
+                            <button type="submit" class="btn-primary w-full">Tandai Sedang Dikerjakan</button>
                         </form>
                     @endif
                     <a href="{{ route('technician.ticket', $selected) }}" class="btn-ghost w-full">Buka Tiket Lapangan</a>

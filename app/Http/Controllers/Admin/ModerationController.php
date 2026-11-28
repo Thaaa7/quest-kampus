@@ -22,10 +22,19 @@ class ModerationController extends Controller
 
     public function index(Request $request)
     {
+        // Tab "ditandai": laporan yang ditandai teknisi atau sistem. Tab "semua": seluruh laporan aktif,
+        // supaya admin juga bisa menolak spam yang belum ditandai siapa pun.
+        $tab = $request->query('tab') === 'semua' ? 'semua' : 'ditandai';
+        $counts = [
+            'ditandai' => Quest::open()->whereNotNull('flagged_at')->count(),
+            'semua' => Quest::open()->count(),
+        ];
+
         $queue = Quest::open()
-            ->whereNotNull('flagged_at')
+            ->when($tab === 'ditandai', fn ($q) => $q->whereNotNull('flagged_at')->oldest('flagged_at'))
+            ->when($tab === 'semua', fn ($q) => $q->latest())
             ->with('room.building', 'reporter')
-            ->oldest('flagged_at')
+            ->withCount('confirmations')
             ->get();
 
         $selected = $queue->firstWhere('number', $request->query('pilih')) ?? $queue->first();
@@ -39,6 +48,8 @@ class ModerationController extends Controller
         }
 
         return view('admin.moderation', [
+            'tab' => $tab,
+            'counts' => $counts,
             'queue' => $queue,
             'selected' => $selected,
             'history' => $history,
@@ -50,7 +61,7 @@ class ModerationController extends Controller
     {
         $this->quests->approve($request->user(), $quest);
 
-        return redirect()->route('admin.moderation')->with('status', "Laporan {$quest->number} diloloskan dan tetap ada di antrean teknisi.");
+        return redirect()->route('admin.moderation', $this->tab($request))->with('status', "Laporan {$quest->number} diloloskan. Tiketnya tetap di antrean teknisi.");
     }
 
     public function reject(Request $request, Quest $quest)
@@ -63,9 +74,15 @@ class ModerationController extends Controller
         try {
             $this->quests->reject($request->user(), $quest, $data['reason'], $data['note'] ?? null);
         } catch (InvalidArgumentException $e) {
-            return redirect()->route('admin.moderation')->with('error', $e->getMessage());
+            return redirect()->route('admin.moderation', $this->tab($request))->with('error', $e->getMessage());
         }
 
-        return redirect()->route('admin.moderation')->with('status', "Laporan {$quest->number} ditolak. ".abs(config('kampusquest.xp.penalty'))." XP dikurangi dari pelapor.");
+        return redirect()->route('admin.moderation', $this->tab($request))->with('status', "Laporan {$quest->number} ditolak. ".abs(config('kampusquest.xp.penalty'))." XP dikurangi dari {$quest->reporter->name}.");
+    }
+
+    /** Tetap di tab yang sama setelah meloloskan atau menolak. */
+    private function tab(Request $request): array
+    {
+        return $request->input('tab') === 'semua' ? ['tab' => 'semua'] : [];
     }
 }

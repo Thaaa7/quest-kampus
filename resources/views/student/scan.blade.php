@@ -14,7 +14,7 @@
             <p class="text-center font-label text-label">Arahkan kamera ke stiker QR di pintu atau dinding ruangan.</p>
             <div class="flex w-full items-start gap-sm rounded-lg bg-surface p-md text-on-surface">
                 <x-icon name="info" class="h-5 w-5 text-primary" />
-                <p class="font-label text-label">Laporan hanya bisa dibuat dari lokasi ruangan, supaya tidak ada laporan palsu.</p>
+                <p class="font-label text-label">Kamu hanya bisa melapor dan mengonfirmasi dari ruangan yang QR-nya kamu pindai. Aturan ini mencegah laporan palsu.</p>
             </div>
         </section>
 

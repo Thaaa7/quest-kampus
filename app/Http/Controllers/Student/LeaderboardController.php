@@ -24,6 +24,8 @@ class LeaderboardController extends Controller
         $students = User::query()
             ->where('role', User::MAHASISWA)
             ->where('faculty', $user->faculty)
+            // Tier 1 membuka akses papan peringkat, jadi hanya mahasiswa Tier 1 ke atas yang masuk daftar.
+            ->where('xp', '>=', $required)
             ->when($period === 'bulan', function ($q) {
                 $q->addSelect(['users.*', 'score' => DB::table('xp_transactions')
                     ->selectRaw('COALESCE(SUM(amount), 0)')

@@ -1,7 +1,7 @@
 <x-layouts.mobile title="Masuk">
     <div class="flex flex-col gap-sm pt-2xl">
         <p class="font-headline text-display font-bold text-primary">Kampus Quest</p>
-        <p class="text-body text-on-surface-variant">Laporkan kerusakan fasilitas, pantau perbaikannya, kumpulkan XP.</p>
+        <p class="text-body text-on-surface-variant">Lapor kerusakan fasilitas dari QR di pintu ruangan. XP-mu cair saat teknisi selesai memperbaikinya.</p>
     </div>
 
     <form method="POST" action="{{ route('login.attempt') }}" class="card flex flex-col gap-lg p-lg" data-submitting="Memeriksa...">

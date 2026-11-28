@@ -31,6 +31,14 @@ class QuestFlowTest extends TestCase
         return UploadedFile::fake()->image('foto.jpg', 800, 600);
     }
 
+    /** Mahasiswa memindai QR ruangan lalu menekan Konfirmasi Masalah Ini. */
+    private function scanAndConfirm(User $user, Quest $quest)
+    {
+        $this->actingAs($user)->get(route('room.show', $this->room->qr_token))->assertOk();
+
+        return $this->post(route('quest.confirm', $quest));
+    }
+
     private function scanAndReport(User $user, string $category = 'ac'): Quest
     {
         $this->actingAs($user)->get(route('room.show', $this->room->qr_token))->assertOk();
@@ -116,26 +124,40 @@ class QuestFlowTest extends TestCase
         $party = User::factory()->count(10)->create();
 
         foreach ($party->take(9) as $member) {
-            $this->actingAs($member)->post(route('quest.confirm', $quest))->assertRedirect(route('quest.join', $quest));
+            $this->scanAndConfirm($member, $quest)->assertRedirect(route('quest.join', $quest));
         }
         $this->assertFalse($quest->fresh()->is_raid_boss);
 
-        $this->actingAs($party->last())->post(route('quest.confirm', $quest))->assertSessionHas('status');
+        $this->scanAndConfirm($party->last(), $quest)->assertSessionHas('status');
         $quest->refresh();
         $this->assertTrue($quest->is_raid_boss);
         $this->assertNotNull($quest->raid_boss_at);
         $this->assertSame(20, $this->room->fresh()->hp());
 
         // Konfirmasi ganda tidak menambah party.
-        $this->actingAs($party->last())->post(route('quest.confirm', $quest));
+        $this->scanAndConfirm($party->last(), $quest);
         $this->assertSame(10, $quest->confirmations()->count());
+    }
+
+    public function test_confirming_requires_scanning_the_room_qr(): void
+    {
+        $quest = $this->scanAndReport(User::factory()->create());
+        $remote = User::factory()->create();
+        $this->flushSession(); // mahasiswa lain memakai sesi browser sendiri
+
+        $this->actingAs($remote)->get(route('quest.join', $quest))->assertOk()->assertSee('Pindai QR C-302');
+        $this->post(route('quest.confirm', $quest))->assertRedirect(route('scan'));
+        $this->assertSame(0, $quest->confirmations()->count());
+
+        $this->scanAndConfirm($remote, $quest)->assertRedirect(route('quest.join', $quest));
+        $this->assertSame(1, $quest->confirmations()->count());
     }
 
     public function test_reporter_cannot_confirm_own_quest(): void
     {
         $reporter = User::factory()->create();
         $quest = $this->scanAndReport($reporter);
-        $this->actingAs($reporter)->post(route('quest.confirm', $quest))->assertSessionHas('error');
+        $this->scanAndConfirm($reporter, $quest)->assertSessionHas('error');
         $this->assertSame(0, $quest->confirmations()->count());
     }
 
@@ -144,7 +166,7 @@ class QuestFlowTest extends TestCase
         $reporter = User::factory()->create();
         $quest = $this->scanAndReport($reporter);
         $member = User::factory()->create();
-        $this->actingAs($member)->post(route('quest.confirm', $quest));
+        $this->scanAndConfirm($member, $quest);
 
         $tech = User::factory()->technician()->create();
         $this->actingAs($tech)->get(route('technician.queue'))->assertOk()->assertSee($quest->number);
