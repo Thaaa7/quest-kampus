@@ -33,16 +33,16 @@
 
     <section class="flex flex-col gap-md" aria-labelledby="tier-title">
         <h2 id="tier-title" class="sr-only">Jalur tier</h2>
-        <div class="relative h-sm rounded-sm bg-meter-empty" role="img" aria-label="{{ Format::xp($user->xp) }} dari {{ Format::xp($max) }}">
-            <div class="absolute inset-y-0 left-0 rounded-sm bg-primary" style="width: {{ $progress }}%"></div>
+        <div class="hp-empty relative h-[16px] border-2 border-ink" role="img" aria-label="{{ Format::xp($user->xp) }} dari {{ Format::xp($max) }}">
+            <div class="absolute inset-y-0 left-0 bg-primary" style="width: {{ $progress }}%"></div>
             @foreach ($tiers as $t)
-                <span @class(['absolute top-1/2 h-[16px] w-[3px] -translate-y-1/2', 'bg-primary' => $user->xp >= $t['xp'], 'bg-outline' => $user->xp < $t['xp']]) style="left: calc({{ $t['xp'] / $max * 100 }}% - 2px)"></span>
+                <span @class(['absolute top-1/2 h-[24px] w-[4px] -translate-y-1/2 bg-ink']) style="left: calc({{ $t['xp'] / $max * 100 }}% - 2px)"></span>
             @endforeach
         </div>
         <ol class="grid grid-cols-3 gap-sm">
             @foreach ($tiers as $t)
                 <li @class(['flex flex-col', 'text-right' => $loop->last, 'text-center' => ! $loop->first && ! $loop->last])>
-                    <span @class(['font-code text-code-sm', 'text-primary' => $user->xp >= $t['xp'], 'text-on-surface-variant' => $user->xp < $t['xp']])>{{ Format::number($t['xp']) }}</span>
+                    <span @class(['font-code text-code-sm', 'text-on-primary-container' => $user->xp >= $t['xp'], 'text-on-surface-variant' => $user->xp < $t['xp']])>{{ Format::number($t['xp']) }}</span>
                     <span class="meta">{{ $t['name'] }}</span>
                 </li>
             @endforeach

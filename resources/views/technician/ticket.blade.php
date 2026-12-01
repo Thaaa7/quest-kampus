@@ -40,11 +40,11 @@
     @if ($quest->photo_after)
         <section class="grid grid-cols-2 gap-sm">
             <figure class="flex flex-col gap-xs">
-                <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto sebelum perbaikan" width="220" height="165" class="aspect-[4/3] w-full rounded-lg border border-outline-variant object-cover">
+                <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto sebelum perbaikan" width="220" height="165" class="aspect-[4/3] w-full border-2 border-ink object-cover">
                 <figcaption class="meta">Before</figcaption>
             </figure>
             <figure class="flex flex-col gap-xs">
-                <img src="{{ route('photo', [$quest, 'after']) }}" alt="Foto bukti setelah perbaikan" width="220" height="165" class="aspect-[4/3] w-full rounded-lg border border-outline-variant object-cover">
+                <img src="{{ route('photo', [$quest, 'after']) }}" alt="Foto bukti setelah perbaikan" width="220" height="165" class="aspect-[4/3] w-full border-2 border-ink object-cover">
                 <figcaption class="meta">After</figcaption>
             </figure>
         </section>
@@ -53,7 +53,7 @@
         @endif
     @else
         <figure class="flex flex-col gap-xs">
-            <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto kerusakan dari pelapor" width="480" height="360" class="aspect-[4/3] w-full rounded-lg border border-outline-variant object-cover">
+            <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto kerusakan dari pelapor" width="480" height="360" class="aspect-[4/3] w-full border-2 border-ink object-cover">
             <figcaption class="meta">Foto dari pelapor ({{ $quest->reporter->name }}, {{ Format::time($quest->created_at) }})</figcaption>
         </figure>
     @endif

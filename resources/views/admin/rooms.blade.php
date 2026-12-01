@@ -20,7 +20,7 @@
                     @foreach ($buildings as $b)
                         @php($isActive = $building && $building->id === $b->id)
                         <li>
-                            <a href="{{ route('admin.rooms', ['gedung' => $b->id]) }}" @class(['flex min-h-[48px] items-center justify-between px-lg py-md font-label text-label', 'bg-primary-container font-semibold text-primary' => $isActive, 'hover:bg-background' => ! $isActive]) @if ($isActive) aria-current="page" @endif>
+                            <a href="{{ route('admin.rooms', ['gedung' => $b->id]) }}" @class(['flex min-h-[48px] items-center justify-between px-lg py-md font-label text-label', 'bg-primary-container font-semibold text-on-primary-container' => $isActive, 'hover:bg-surface-muted' => ! $isActive]) @if ($isActive) aria-current="page" @endif>
                                 <span>{{ $b->name }}</span>
                                 <span class="font-code text-code-sm">{{ $b->rooms_count }}</span>
                             </a>
@@ -56,7 +56,7 @@
                                         <td class="td pl-lg"><input type="checkbox" name="rooms[]" value="{{ $room->id }}" aria-label="Pilih {{ $room->code }}" class="h-5 w-5 rounded-sm border-outline text-primary focus:ring-primary"></td>
                                         <td class="td"><a href="{{ route('admin.rooms', ['gedung' => $building->id, 'ruang' => $room->id]) }}" class="whitespace-nowrap font-code text-code-sm underline-offset-2 hover:underline" @if ($isPreview) aria-current="true" @endif>{{ $room->code }}</a></td>
                                         <td class="td min-w-[160px] font-label text-label">{{ $room->name }}</td>
-                                        <td class="td meta">{{ $room->floor }}</td>
+                                        <td class="td meta">{{ $room->floor ?? '-' }}</td>
                                         <td class="td"><x-hp-meter :hp="$room->hp()" size="sm" /></td>
                                         <td class="td font-code text-code-sm">{{ $room->openQuests->count() }}</td>
                                         <td class="td">

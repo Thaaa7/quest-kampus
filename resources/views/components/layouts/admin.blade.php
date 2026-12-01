@@ -8,7 +8,7 @@
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten</a>
 <div class="flex min-h-screen">
-    <aside class="hidden w-[240px] shrink-0 flex-col justify-between border-r border-outline-variant bg-surface p-lg lg:flex">
+    <aside class="hidden w-[240px] shrink-0 flex-col justify-between border-r-4 border-ink bg-surface p-lg lg:flex">
         <div class="flex flex-col gap-xl">
             <div class="flex flex-col gap-xs">
                 <a href="{{ route('admin.stats') }}" class="font-headline text-title font-bold text-primary">Kampus Quest</a>
@@ -29,7 +29,7 @@
     </aside>
 
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="flex min-h-[64px] items-center justify-between border-b border-outline-variant bg-surface px-lg lg:hidden">
+        <header class="flex min-h-[64px] items-center justify-between border-b-4 border-ink bg-surface px-lg lg:hidden">
             <a href="{{ route('admin.stats') }}" class="font-headline text-title font-bold text-primary">Kampus Quest</a>
             <button type="button" class="btn-secondary btn-sm" data-dialog-open="admin-menu" aria-haspopup="dialog">Menu</button>
         </header>

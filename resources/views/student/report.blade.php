@@ -14,7 +14,7 @@
             <legend class="section-title mb-md">1. Apa yang rusak?</legend>
             <div class="grid grid-cols-2 gap-sm">
                 @foreach ($categories as $key => $cat)
-                    <label class="group relative flex min-h-[72px] items-center gap-sm rounded-lg border border-outline-variant bg-surface p-md has-[:checked]:border-2 has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary">
+                    <label class="px-notch group relative flex min-h-[72px] items-center gap-sm border-4 border-ink bg-surface p-md hover:bg-surface-muted has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:-outline-offset-[10px] has-[:focus-visible]:outline-primary">
                         <input type="radio" name="category" value="{{ $key }}" class="sr-only" @checked(old('category', $forced) === $key)
                                @if (isset($duplicates[$key])) data-join-url="{{ $duplicates[$key] }}" @endif data-short="{{ $cat['short'] }}">
                         <x-icon :name="$cat['icon']" class="h-6 w-6 text-on-surface-variant group-has-[:checked]:text-primary" />

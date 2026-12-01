@@ -1,16 +1,29 @@
 /* Font disimpan sendiri (bukan Google Fonts) supaya tetap jalan di jaringan kampus tanpa internet. */
-@import '@fontsource/plus-jakarta-sans/latin-400.css';
-@import '@fontsource/plus-jakarta-sans/latin-500.css';
-@import '@fontsource/plus-jakarta-sans/latin-600.css';
-@import '@fontsource/plus-jakarta-sans/latin-700.css';
-@import '@fontsource/ibm-plex-mono/latin-500.css';
-@import '@fontsource/ibm-plex-mono/latin-600.css';
+@import '@fontsource/press-start-2p/latin-400.css';
+@import '@fontsource/vt323/latin-400.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+    /* Variabel sistem dari panduan Pixel Art. Satu "piksel" UI = 4 px layar. */
+    :root {
+        --pixel-size: 4px;
+        --font: 'Press Start 2P', ui-monospace, monospace;
+        --ink: #1A1A1A;
+        --border-style: inset calc(var(--pixel-size) * -1) calc(var(--pixel-size) * -1) 0 0 rgb(26 26 26 / 0.28);
+        --border-style-pressed: inset var(--pixel-size) var(--pixel-size) 0 0 rgb(26 26 26 / 0.28);
+        --anti-alias: none;
+        /* Sudut bertakik: satu kotak piksel dipotong di tiap sudut. */
+        --notch: polygon(
+            0 var(--pixel-size), var(--pixel-size) var(--pixel-size), var(--pixel-size) 0,
+            calc(100% - var(--pixel-size)) 0, calc(100% - var(--pixel-size)) var(--pixel-size), 100% var(--pixel-size),
+            100% calc(100% - var(--pixel-size)), calc(100% - var(--pixel-size)) calc(100% - var(--pixel-size)), calc(100% - var(--pixel-size)) 100%,
+            var(--pixel-size) 100%, var(--pixel-size) calc(100% - var(--pixel-size)), 0 calc(100% - var(--pixel-size))
+        );
+    }
+
     /* Atribut hidden harus menang dari class display seperti flex atau grid. */
     [hidden] {
         display: none !important;
@@ -21,7 +34,19 @@
     }
 
     body {
-        @apply bg-background text-on-surface font-body text-body antialiased;
+        @apply bg-background text-on-surface font-body text-body;
+        /* Huruf piksel tidak boleh ditebalkan atau dimiringkan palsu oleh browser. */
+        font-synthesis: none;
+        -webkit-font-smoothing: var(--anti-alias);
+    }
+
+    img, canvas, svg {
+        image-rendering: pixelated;
+    }
+
+    /* Foto kerusakan tetap halus saat diperkecil; hanya grafik dan QR yang dibuat tajam. */
+    img[src^="data:image/jpeg"], img[src*="/foto"], img[src*=".jpg"], img[data-photo] {
+        image-rendering: auto;
     }
 
     /* Semua kontrol yang bisa dipakai menunjukkan kursor tangan. */
@@ -36,7 +61,7 @@
     }
 
     :focus-visible {
-        outline: 2px solid theme('colors.primary');
+        outline: var(--pixel-size) solid theme('colors.primary');
         outline-offset: 2px;
     }
 
@@ -45,7 +70,7 @@
     }
 
     dialog::backdrop {
-        background: rgb(27 36 32 / 0.45);
+        background: rgb(26 26 26 / 0.6);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -59,56 +84,87 @@
 
 @layer components {
     .skip-link {
-        @apply sr-only focus:not-sr-only focus:fixed focus:left-lg focus:top-lg focus:z-50 focus:rounded-md focus:bg-surface focus:px-lg focus:py-sm focus:text-primary focus:shadow;
+        @apply sr-only focus:not-sr-only focus:fixed focus:left-lg focus:top-lg focus:z-50 focus:border-4 focus:border-ink focus:bg-surface focus:px-lg focus:py-sm focus:text-primary;
     }
 
-    /* Tombol: radius 6px, tinggi minimal 48px di mobile dan 40px di desktop. */
+    .px-notch {
+        clip-path: var(--notch);
+    }
+
+    /* Tombol arcade: bingkai tinta 4 px, bayangan dalam di kanan bawah, saat ditekan bayangan pindah ke kiri atas.
+       Fokus digambar di dalam tombol karena sudut bertakik memotong apa pun di luar bingkai. */
     .btn {
-        @apply inline-flex min-h-[48px] items-center justify-center gap-sm rounded-md px-lg font-label text-label transition-colors duration-state-change ease-state-change;
+        @apply px-notch inline-flex min-h-[48px] items-center justify-center gap-sm border-4 border-ink px-lg py-sm text-center font-display text-[12px] leading-[18px] transition duration-state-change ease-state-change;
+        box-shadow: var(--border-style);
     }
 
-    .btn-sm {
-        @apply min-h-[40px];
+    .btn:active:not(:disabled) {
+        box-shadow: var(--border-style-pressed);
+        transform: translateY(2px);
+    }
+
+    .btn:focus-visible {
+        outline: 2px dashed currentColor;
+        outline-offset: -10px;
+    }
+
+    .btn:disabled {
+        box-shadow: none;
     }
 
     .btn-primary {
-        @apply btn bg-primary text-on-primary hover:bg-[#174a3c] active:bg-[#123b30] disabled:bg-meter-empty disabled:text-on-surface-variant;
+        @apply btn bg-primary text-on-primary hover:bg-primary-hover disabled:border-outline-variant disabled:bg-meter-empty disabled:text-on-surface-variant;
     }
 
     .btn-secondary {
-        @apply btn border border-primary bg-surface text-primary hover:bg-primary-container active:bg-[#d3e4de] disabled:border-outline-variant disabled:text-on-surface-variant disabled:hover:bg-surface;
+        @apply btn bg-surface text-primary hover:bg-primary-container hover:text-on-primary-container disabled:border-outline-variant disabled:text-on-surface-variant disabled:hover:bg-surface;
+        box-shadow: inset calc(var(--pixel-size) * -1) calc(var(--pixel-size) * -1) 0 0 #E0E0E0;
     }
 
     .btn-danger {
-        @apply btn bg-accent text-on-accent hover:bg-[#9a3019] active:bg-[#822814];
+        @apply btn bg-accent text-on-accent hover:bg-[#B02000];
     }
 
     .btn-danger-outline {
-        @apply btn border border-accent bg-surface text-accent hover:bg-accent-container active:bg-[#f2d6ce];
+        @apply btn bg-surface text-on-accent-container hover:bg-accent-container;
+        box-shadow: inset calc(var(--pixel-size) * -1) calc(var(--pixel-size) * -1) 0 0 #E0E0E0;
     }
 
     .btn-ghost {
-        @apply btn px-md text-primary hover:bg-primary-container active:bg-[#d3e4de];
+        @apply btn border-transparent px-md text-primary hover:bg-primary-container hover:text-on-primary-container;
+        box-shadow: none;
     }
 
     .btn-icon {
-        @apply inline-flex h-[44px] w-[44px] items-center justify-center rounded-md text-on-surface transition-colors duration-state-change hover:bg-primary-container active:bg-[#d3e4de];
+        @apply inline-flex h-[44px] w-[44px] items-center justify-center text-on-surface transition duration-state-change ease-state-change hover:bg-primary-container active:bg-[#CCDDFF];
+    }
+
+    /* Ditaruh setelah semua varian supaya ukuran kecilnya menang. */
+    .btn-sm {
+        @apply min-h-[40px] px-md text-[10px] leading-[16px];
+    }
+
+    /* Angka dan kode tanpa ukuran sendiri: Press Start 2P jauh lebih lebar, jadi diperkecil relatif ke teks sekitarnya. */
+    .font-code {
+        font-size: 0.6em;
     }
 
     .card {
-        @apply rounded-lg border border-outline-variant bg-surface;
+        @apply px-notch border-4 border-ink bg-surface;
     }
 
     .field-label {
         @apply font-label text-label text-on-surface;
     }
 
+    /* Kolom isian: bingkai tinta dengan bayangan dalam di kiri atas, seperti lubang di layar. */
     .input {
-        @apply block w-full rounded-md border border-outline bg-surface px-md py-md font-body text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary;
+        @apply block w-full border-4 border-ink bg-surface px-md py-md font-body text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0;
+        box-shadow: inset var(--pixel-size) var(--pixel-size) 0 0 #E6E6E6;
     }
 
     .input-error {
-        @apply border-accent focus:border-accent focus:ring-accent;
+        @apply border-accent focus:border-accent;
     }
 
     .field-error {
@@ -116,7 +172,7 @@
     }
 
     .link {
-        @apply font-label text-label text-primary underline decoration-1 underline-offset-2 hover:text-[#123b30];
+        @apply font-label text-label text-primary underline decoration-2 underline-offset-4 hover:text-on-primary-container;
     }
 
     .section-title {
@@ -128,11 +184,11 @@
     }
 
     .notice {
-        @apply rounded-lg border px-lg py-md font-label text-label;
+        @apply px-notch border-4 px-lg py-md font-label text-label;
     }
 
     .notice-success {
-        @apply notice border-primary bg-primary-container text-on-primary-container;
+        @apply notice border-success bg-success-container text-success;
     }
 
     .notice-error {
@@ -140,50 +196,75 @@
     }
 
     .notice-info {
-        @apply notice border-outline-variant bg-surface text-on-surface;
+        @apply notice border-ink bg-surface text-on-surface;
     }
 
     .tab {
-        @apply inline-flex min-h-[44px] items-center border-b-2 border-transparent px-md font-label text-label text-on-surface-variant hover:text-on-surface;
+        @apply inline-flex min-h-[44px] items-center border-b-4 border-transparent px-md font-label text-label text-on-surface-variant hover:text-on-surface;
     }
 
     .tab-active {
-        @apply border-primary font-semibold text-primary;
+        @apply border-primary font-semibold text-on-primary-container;
     }
 
     .chip {
-        @apply inline-flex min-h-[40px] items-center rounded-md border border-outline-variant bg-surface px-md font-label text-label text-on-surface hover:border-outline;
+        @apply px-notch inline-flex min-h-[40px] items-center border-4 border-ink bg-surface px-md font-label text-label text-on-surface hover:bg-surface-muted;
     }
 
     .chip-active {
-        @apply border-primary bg-primary-container text-primary;
+        @apply border-primary bg-primary-container text-on-primary-container;
     }
 
+    /* Dialog melayang: satu-satunya elemen dengan bayangan, karena memang berada di atas halaman. */
     .dialog {
-        @apply w-[min(560px,calc(100vw-32px))] rounded-lg border border-outline-variant bg-surface p-0 text-on-surface shadow-[0_8px_24px_rgba(27,36,32,0.12)];
+        @apply w-[min(560px,calc(100vw-32px))] border-4 border-ink bg-surface p-0 text-on-surface;
+        box-shadow: calc(var(--pixel-size) * 2) calc(var(--pixel-size) * 2) 0 0 var(--ink);
     }
 
     .th {
-        @apply px-sm py-sm text-left font-caption text-caption text-on-surface-variant;
+        @apply bg-surface-muted px-sm py-sm text-left font-caption text-caption text-on-surface-variant;
     }
 
     .td {
         @apply px-sm py-md align-middle;
     }
 
-    /* Bingkai pemindai: hanya empat sudut. */
+    /* Kursor kedip seperti layar konsol. Berhenti setelah 5 detik (WCAG 2.2.2). */
+    .pixel-cursor::after {
+        content: '';
+        display: inline-block;
+        width: 0.6em;
+        height: 0.9em;
+        margin-left: 0.25em;
+        vertical-align: -0.05em;
+        background: currentColor;
+        animation: pixel-blink 1s steps(1, end) 5;
+    }
+
+    /* Ruas HP kosong diarsir pola papan catur 2 px (dithering). */
+    .hp-empty {
+        background-color: #F2F2F2;
+        background-image: conic-gradient(#CCCCCC 25%, transparent 0 50%, #CCCCCC 0 75%, transparent 0);
+        background-size: 4px 4px;
+    }
+
+    /* Bingkai pemindai: empat sudut berundak. */
     .scan-frame {
         background:
-            linear-gradient(#fff, #fff) top left / 32px 4px no-repeat,
-            linear-gradient(#fff, #fff) top left / 4px 32px no-repeat,
-            linear-gradient(#fff, #fff) top right / 32px 4px no-repeat,
-            linear-gradient(#fff, #fff) top right / 4px 32px no-repeat,
-            linear-gradient(#fff, #fff) bottom left / 32px 4px no-repeat,
-            linear-gradient(#fff, #fff) bottom left / 4px 32px no-repeat,
-            linear-gradient(#fff, #fff) bottom right / 32px 4px no-repeat,
-            linear-gradient(#fff, #fff) bottom right / 4px 32px no-repeat;
-        box-shadow: 0 0 0 9999px rgb(18 24 22 / 0.55);
+            linear-gradient(#fff, #fff) top left / 32px 8px no-repeat,
+            linear-gradient(#fff, #fff) top left / 8px 32px no-repeat,
+            linear-gradient(#fff, #fff) top right / 32px 8px no-repeat,
+            linear-gradient(#fff, #fff) top right / 8px 32px no-repeat,
+            linear-gradient(#fff, #fff) bottom left / 32px 8px no-repeat,
+            linear-gradient(#fff, #fff) bottom left / 8px 32px no-repeat,
+            linear-gradient(#fff, #fff) bottom right / 32px 8px no-repeat,
+            linear-gradient(#fff, #fff) bottom right / 8px 32px no-repeat;
+        box-shadow: 0 0 0 9999px rgb(26 26 26 / 0.6);
     }
+}
+
+@keyframes pixel-blink {
+    50% { opacity: 0; }
 }
 
 @media print {

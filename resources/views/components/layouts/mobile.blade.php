@@ -27,7 +27,7 @@
 <a href="#konten" class="skip-link">Lewati ke konten</a>
 <div @class(['mx-auto flex min-h-screen w-full max-w-[480px] flex-col', 'bg-background' => ! $dark, 'bg-camera-surface text-on-camera-surface' => $dark])>
     @if ($heading || $back || $wordmark)
-        <header @class(['sticky top-0 z-20 flex min-h-[64px] items-center gap-sm px-sm py-sm', 'border-b border-outline-variant bg-surface' => ! $dark, 'bg-camera-surface' => $dark])>
+        <header @class(['sticky top-0 z-20 flex min-h-[64px] items-center gap-sm px-sm py-sm', 'border-b-4 border-ink bg-surface' => ! $dark, 'bg-camera-surface' => $dark])>
             @if ($back)
                 <a href="{{ $back }}" @class(['btn-icon', 'text-on-camera-surface hover:bg-white/10' => $dark]) aria-label="{{ $backLabel }}">
                     <x-icon name="{{ $dark ? 'close' : 'arrow_back' }}" />
@@ -58,7 +58,7 @@
     @if ($hasSticky || $nav)
         <div class="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[480px]">
             @if ($hasSticky)
-                <div class="border-t border-outline-variant bg-background px-lg py-md">
+                <div class="border-t-4 border-ink bg-surface px-lg py-md">
                     {{ $sticky }}
                 </div>
             @endif

@@ -38,7 +38,7 @@
                     @foreach ($queue as $item)
                         @php($isSelected = $selected->id === $item->id)
                         <li>
-                            <a href="{{ route('admin.moderation', array_filter(['tab' => $tab === 'semua' ? 'semua' : null, 'pilih' => $item->number])) }}" @class(['flex flex-col gap-xs px-lg py-md', 'bg-primary-container' => $isSelected, 'hover:bg-background' => ! $isSelected]) @if ($isSelected) aria-current="true" @endif>
+                            <a href="{{ route('admin.moderation', array_filter(['tab' => $tab === 'semua' ? 'semua' : null, 'pilih' => $item->number])) }}" @class(['flex flex-col gap-xs px-lg py-md', 'bg-primary-container' => $isSelected, 'hover:bg-surface-muted' => ! $isSelected]) @if ($isSelected) aria-current="true" @endif>
                                 <span class="flex items-center justify-between gap-sm">
                                     <span class="font-code text-code-sm">{{ $item->number }}</span>
                                     <span class="meta">{{ Format::date($item->flagged_at ?? $item->created_at) }}, {{ Format::time($item->flagged_at ?? $item->created_at) }}</span>
@@ -74,7 +74,7 @@
                     </div>
                 </div>
                 @if ($selected->technician_note)
-                    <div class="rounded-lg border border-outline-variant bg-background p-md">
+                    <div class="border-2 border-outline-variant bg-surface-muted p-md">
                         <p class="meta">Catatan teknisi</p>
                         <p class="font-label text-label">{{ $selected->technician_note }}</p>
                     </div>

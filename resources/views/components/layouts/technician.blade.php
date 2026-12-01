@@ -6,7 +6,7 @@
 </head>
 <body>
 <a href="#konten" class="skip-link">Lewati ke konten</a>
-<header class="border-b border-outline-variant bg-surface">
+<header class="border-b-4 border-ink bg-surface">
     <div class="mx-auto flex min-h-[64px] max-w-[1440px] flex-wrap items-center gap-lg px-lg">
         <a href="{{ route('technician.queue') }}" class="font-headline text-title font-bold text-primary">Kampus Quest</a>
         <span class="meta hidden sm:inline">Teknisi Sarpras</span>

@@ -34,7 +34,7 @@
             @if ($quest->moderation_note)<p class="font-body">{{ $quest->moderation_note }}</p>@endif
         </section>
     @elseif ($quest->stamp() === 'raid')
-        <section class="flex flex-col gap-sm rounded-lg border border-accent bg-accent-container p-lg">
+        <section class="px-notch flex flex-col gap-sm border-4 border-accent bg-accent-container p-lg">
             <x-stamp status="raid" class="self-start" />
             <p class="font-label text-label text-on-accent-container">{{ $count }} mahasiswa mengonfirmasi kerusakan ini. Tiket ada di urutan teratas antrean teknisi.</p>
         </section>
@@ -74,17 +74,17 @@
     @if ($quest->photo_after)
         <section class="grid grid-cols-2 gap-sm">
             <figure class="flex flex-col gap-xs">
-                <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto sebelum perbaikan" width="240" height="180" loading="lazy" class="aspect-[4/3] w-full rounded-lg border border-outline-variant object-cover">
+                <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto sebelum perbaikan" width="240" height="180" loading="lazy" class="aspect-[4/3] w-full border-2 border-ink object-cover">
                 <figcaption class="meta">Before</figcaption>
             </figure>
             <figure class="flex flex-col gap-xs">
-                <img src="{{ route('photo', [$quest, 'after']) }}" alt="Foto bukti setelah perbaikan" width="240" height="180" loading="lazy" class="aspect-[4/3] w-full rounded-lg border border-outline-variant object-cover">
+                <img src="{{ route('photo', [$quest, 'after']) }}" alt="Foto bukti setelah perbaikan" width="240" height="180" loading="lazy" class="aspect-[4/3] w-full border-2 border-ink object-cover">
                 <figcaption class="meta">After</figcaption>
             </figure>
         </section>
     @else
         <figure class="flex flex-col gap-xs">
-            <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto kerusakan dari pelapor" width="480" height="360" class="aspect-[4/3] w-full rounded-lg border border-outline-variant object-cover">
+            <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto kerusakan dari pelapor" width="480" height="360" class="aspect-[4/3] w-full border-2 border-ink object-cover">
             <figcaption class="meta">Foto kerusakan (Before)</figcaption>
         </figure>
     @endif

@@ -13,7 +13,7 @@
 <x-layouts.admin title="Statistik Fasilitas" active="stats">
     <header class="flex flex-wrap items-center justify-between gap-md">
         <h1 class="font-headline text-headline">Statistik fasilitas</h1>
-        <form method="GET" action="{{ route('admin.stats') }}" class="flex items-center gap-sm">
+        <form method="GET" action="{{ route('admin.stats') }}" class="flex flex-wrap items-center gap-sm">
             <label for="periode" class="meta">Periode</label>
             <select id="periode" name="periode" class="input w-auto py-sm pr-2xl font-label text-label">
                 @foreach ($periods as $value => $label)
@@ -68,7 +68,7 @@
                             <li class="grid grid-cols-[120px_1fr] items-center gap-md" title="{{ $row['building']->name }}: median {{ Format::duration($row['median']) }} dari {{ $row['count'] }} quest">
                                 <span class="truncate font-label text-label">{{ $row['building']->name }}</span>
                                 <span class="flex items-center gap-sm">
-                                    <span class="h-[16px] rounded-r-[4px] bg-primary" style="width: {{ max(2, $row['median'] / $maxDuration * 75) }}%"></span>
+                                    <span class="h-[16px] bg-primary" style="width: {{ max(2, $row['median'] / $maxDuration * 75) }}%"></span>
                                     <span class="whitespace-nowrap font-code text-code-sm">{{ Format::duration($row['median']) }}</span>
                                 </span>
                             </li>
@@ -84,11 +84,11 @@
                 </div>
                 <ul class="flex flex-col gap-sm">
                     @foreach ($categories as $row)
-                        <li class="grid grid-cols-[160px_1fr] items-center gap-md" title="{{ $row['label'] }}: {{ $row['total'] }} laporan">
+                        <li class="grid grid-cols-[190px_1fr] items-center gap-md" title="{{ $row['label'] }}: {{ $row['total'] }} laporan">
                             <span class="flex items-center gap-sm truncate font-label text-label"><x-icon :name="$row['icon']" class="h-5 w-5 text-on-surface-variant" />{{ $row['label'] }}</span>
                             <span class="flex items-center gap-sm">
                                 @if ($row['total'] > 0)
-                                    <span class="h-[16px] rounded-r-[4px] bg-primary" style="width: {{ $row['total'] / $maxCategory * 80 }}%"></span>
+                                    <span class="h-[16px] bg-primary" style="width: {{ $row['total'] / $maxCategory * 80 }}%"></span>
                                 @endif
                                 <span class="font-code text-code-sm">{{ $row['total'] }}</span>
                             </span>

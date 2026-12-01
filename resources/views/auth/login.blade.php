@@ -1,6 +1,6 @@
 <x-layouts.mobile title="Masuk">
     <div class="flex flex-col gap-sm pt-2xl">
-        <p class="font-headline text-display font-bold text-primary">Kampus Quest</p>
+        <p class="pixel-cursor font-headline text-display text-primary">Kampus Quest</p>
         <p class="text-body text-on-surface-variant">Lapor kerusakan fasilitas dari QR di pintu ruangan. XP-mu cair saat teknisi selesai memperbaikinya.</p>
     </div>
 

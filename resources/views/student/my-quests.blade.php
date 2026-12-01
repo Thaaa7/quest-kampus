@@ -36,7 +36,7 @@
                     $got = (int) ($earned[$quest->id] ?? 0);
                 @endphp
                 <li>
-                    <a href="{{ route('quest.show', $quest) }}" class="flex items-start gap-md px-lg py-md hover:bg-background">
+                    <a href="{{ route('quest.show', $quest) }}" class="flex items-start gap-md px-lg py-md hover:bg-surface-muted">
                         <div class="flex min-w-0 flex-1 flex-col gap-xs">
                             <div class="flex flex-wrap items-center gap-sm">
                                 <span class="font-code text-code-sm text-on-surface-variant">{{ $quest->number }}</span>

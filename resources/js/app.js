@@ -216,6 +216,25 @@ function setupCameraCapture() {
     });
 }
 
+/* Foto HP (4000 px) yang langsung diperkecil ke ~1000 px jadi bergerigi dan QR-nya tidak terbaca.
+   Diperkecil bertahap setengah demi setengah dengan penghalusan kualitas tinggi. */
+function drawScaled(ctx, source, sx, sy, sw, sh, w, h) {
+    let src = source;
+    let box = [sx, sy, sw, sh];
+    while (box[2] > w * 2 && box[3] > h * 2) {
+        const step = document.createElement('canvas');
+        step.width = Math.round(box[2] / 2);
+        step.height = Math.round(box[3] / 2);
+        const sctx = step.getContext('2d');
+        sctx.imageSmoothingQuality = 'high';
+        sctx.drawImage(src, ...box, 0, 0, step.width, step.height);
+        src = step;
+        box = [0, 0, step.width, step.height];
+    }
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, ...box, 0, 0, w, h);
+}
+
 /* Baca QR dari bagian tengah gambar (crop 1 = seluruh gambar), diperkecil supaya cepat. */
 function decodeQr(source, width, height, ctx, { crop = 1, maxSide = 720, inversion = 'dontInvert' } = {}) {
     const sw = width * crop;
@@ -225,7 +244,7 @@ function decodeQr(source, width, height, ctx, { crop = 1, maxSide = 720, inversi
     const h = Math.max(1, Math.round(sh * scale));
     ctx.canvas.width = w;
     ctx.canvas.height = h;
-    ctx.drawImage(source, (width - sw) / 2, (height - sh) / 2, sw, sh, 0, 0, w, h);
+    drawScaled(ctx, source, (width - sw) / 2, (height - sh) / 2, sw, sh, w, h);
     const data = ctx.getImageData(0, 0, w, h);
     return jsQR(data.data, w, h, { inversionAttempts: inversion })?.data ?? null;
 }
@@ -263,12 +282,28 @@ function setupScanner() {
     let lastWrong = '';
     let frame = 0;
 
+    /* Stiker diterima bila host-nya sama dan path-nya /r/<kode>. Skema (http/https) mengikuti halaman ini,
+       supaya stiker yang tercetak dengan http tetap terbuka saat situs berjalan di https. */
+    const roomUrl = (text) => {
+        try {
+            const url = new URL(text);
+            const base = new URL(prefix, window.location.href);
+            if (url.host === base.host && /^\/r\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) {
+                return base.origin + url.pathname.replace(/\/$/, '');
+            }
+        } catch {
+            /* bukan alamat web */
+        }
+        return null;
+    };
+
     const handle = (raw) => {
         const text = raw?.trim();
         if (!text) return false;
-        if (text.startsWith(prefix)) {
+        const target = roomUrl(text);
+        if (target) {
             busy = true;
-            window.location.href = text;
+            window.location.href = target;
             return true;
         }
         if (text !== lastWrong) {
@@ -315,9 +350,10 @@ function setupScanner() {
             if (detector) {
                 text = (await detector.detect(image).catch(() => []))[0]?.rawValue ?? null;
             }
-            for (const crop of [1, 0.6]) {
+            // Dua ukuran: QR kecil di foto butuh resolusi tinggi, foto buram lebih mudah terbaca saat diperkecil.
+            for (const [crop, maxSide] of [[1, 1200], [0.6, 1200], [1, 800], [0.6, 800]]) {
                 if (text) break;
-                text = decodeQr(image, image.width, image.height, ctx, { crop, maxSide: 1200, inversion: 'attemptBoth' });
+                text = decodeQr(image, image.width, image.height, ctx, { crop, maxSide, inversion: 'attemptBoth' });
             }
             image.close?.();
             if (handle(text)) {

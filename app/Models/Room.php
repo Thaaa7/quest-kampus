@@ -53,7 +53,7 @@ class Room extends Model
 
     public function location(): string
     {
-        return $this->building->name.', Lantai '.$this->floor;
+        return $this->building->name.($this->floor === null ? '' : ', Lantai '.$this->floor);
     }
 
     /**

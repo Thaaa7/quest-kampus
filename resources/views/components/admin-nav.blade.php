@@ -16,10 +16,10 @@
             <span class="px-sm font-caption text-caption text-on-surface-variant">{{ $group }}</span>
             @foreach ($items as $key => [$label, $icon, $url, $badge])
                 <a href="{{ $url }}" @if ($active === $key) aria-current="page" @endif
-                   @class(['flex min-h-[44px] items-center justify-between gap-sm rounded-md px-sm font-label text-label', 'bg-primary-container font-semibold text-primary' => $active === $key, 'text-on-surface-variant hover:bg-background hover:text-on-surface' => $active !== $key])>
+                   @class(['flex min-h-[44px] items-center justify-between gap-sm rounded-md px-sm font-label text-label', 'bg-primary-container font-semibold text-on-primary-container' => $active === $key, 'text-on-surface-variant hover:bg-surface-muted hover:text-on-surface' => $active !== $key])>
                     <span class="flex items-center gap-sm"><x-icon :name="$icon" :fill="$active === $key" class="h-5 w-5" />{{ $label }}</span>
                     @if ($badge)
-                        <span class="rounded-sm bg-accent-container px-sm py-xs font-code text-caption text-accent"><span class="sr-only">Menunggu ditinjau: </span>{{ $badge }}</span>
+                        <span class="border-2 border-accent bg-accent-container px-sm py-xs font-code text-code-sm text-on-accent-container"><span class="sr-only">Menunggu ditinjau: </span>{{ $badge }}</span>
                     @endif
                 </a>
             @endforeach

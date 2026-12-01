@@ -1,6 +1,6 @@
 # Cek antislop (Delivery Gate)
 
-Mode: DURING. Arah desain: kampus resmi, gamifikasi halus (pilihan pemilik), dial ENERGY 1, RHYTHM 2, MOTION 1.
+Mode: DURING. Arah desain sejak 1 Desember 2026: Pixel Art dari design.md pemilik (lihat bagian paling bawah). Arah sebelumnya: kampus resmi, gamifikasi halus.
 Diperiksa pertama 20 November 2026, diperiksa ulang 27 November 2026 dengan headless Chrome (390 px dan 1440 px), 17 feature test, dan uji klik alur lengkap 37 langkah (lihat bagian bawah).
 
 ## Hard Gate
@@ -75,3 +75,57 @@ Uji klik memakai Chromium dengan kamera palsu yang menayangkan QR ruangan A-201,
 11. Peringkat tidak memuat mahasiswa di bawah 500 XP. Keluar kembali ke halaman masuk.
 
 Belum diuji: klik di HP fisik pengguna. Kamera palsu Chromium tidak meniru perilaku izin kamera tiap merek HP.
+
+## Ganti gaya ke Pixel Art, 1 Desember 2026
+
+Arah dari pemilik: file design.md "Pixel Art" dan instruksi gaya (Press Start 2P, `image-rendering: pixelated`, bingkai piksel, palet terbatas, variabel `--pixel-size: 4px`). Pilihan pemilik di sesi ini: ganti gaya semua halaman tanpa mengubah fungsi, Press Start 2P hanya untuk judul, tombol, dan angka, isi teks memakai font piksel yang mudah dibaca, pratinjau sebelum deploy.
+
+### Keputusan dan alasannya
+
+| Keputusan | Alasan |
+| --- | --- |
+| Palet: tinta #1A1A1A, putih, biru #0066FF untuk aksi. Hijau #007A33, kuning #F8B800, merah #D82800 hanya untuk status HP, Raid Boss, dan selesai. | Palet terbatas sesuai .md. Warna status tetap punya arti, bukan dekorasi (R-01, R-29). |
+| Isi teks memakai VT323, bukan Pixelify Sans. | Pixelify Sans dicoba lebih dulu. Di HP, huruf B, C, dan angka 5 terbaca seperti 8, 0, dan S, jadi "C-302" terbaca "0-302" dan "1.585 XP" terbaca "1.S8S XP". VT323 membedakan semuanya (uji perbandingan 7 font). |
+| Sudut bertakik lewat `clip-path`, fokus tombol digambar sebagai garis putus-putus di dalam tombol. | Takik adalah ciri piksel. `clip-path` memotong apa pun di luar bingkai, jadi cincin fokus dipindah ke dalam supaya tetap terlihat (R-32). |
+| Tombol bergaya arcade: bayangan dalam kanan bawah, saat ditekan pindah ke kiri atas dan turun 2 px. | Umpan balik tekan yang jelas, tanpa animasi meluncur. |
+| Bar HP berbingkai tinta, ruas kosong diarsir pola papan catur. | Arsiran (dithering) dari panduan, dipakai untuk satu arti saja: kapasitas yang hilang. |
+| Gerak: kursor kedip di judul masuk dan pemindai (berhenti setelah 5 detik), ruas HP merah berkedip 3 kali saat kritis, transisi bertahap `steps()`. | Gerak instan dan kedip dari panduan. Batas 5 detik mengikuti WCAG 2.2.2. Animasi masuk fade-up dan hover scale dari .md tidak dipakai karena bertentangan dengan "instant transitions" dan termasuk animasi template (R-19). |
+| Satu tema terang. | .md mendukung terang dan gelap, tapi pemilik tidak memintanya di sesi ini. Tema gelap bisa ditambah nanti. |
+| Testimoni, paket harga, dan landing page dari template tidak dibuat. | Pemilik memilih mengganti gaya halaman yang ada. Testimoni dan harga tanpa data asli melanggar R-17, R-18. |
+| PDF e-sertifikat tidak diubah. | Dokumen resmi untuk SKP BEM, dibuat dompdf terpisah dari CSS aplikasi. |
+
+### Bukti
+
+| Cek | Hasil |
+| --- | --- |
+| Kontras teks | Tinta di putih 17.4:1, abu #4A4A4A 8.9:1, putih di biru 4.83:1, biru tua di biru muda 7.05:1, hijau 5.48:1, kuning tua 5.93:1, merah 4.97:1, merah tua di merah muda 5.12:1. Pasangan biru di biru muda (4.14:1) dan merah di merah muda (4.23:1) diganti. |
+| Overflow 390 px | 13 halaman dicek. Dua form filter (antrean teknisi, statistik) sempat melebar karena Press Start 2P; diperbaiki dengan `flex-wrap`. |
+| Fungsi | 17 feature test lulus. Uji klik alur lengkap 37 dari 37 lulus, console tanpa error. |
+| Fokus keyboard | Tab ke tombol Masuk: garis putus-putus putih di dalam tombol terlihat. |
+| Font | Press Start 2P dan VT323 di-host sendiri lewat @fontsource; dicek termuat di setiap halaman. |
+
+### Uji pindai QR ruangan (1 Desember 2026)
+
+Stiker asli dari halaman cetak, dipasang di gambar dinding 1280 x 720 dan diumpankan sebagai kamera ke Chromium. Pemindai membaca dengan jsQR (Chromium di Linux tidak punya BarcodeDetector, jadi jalur cadangan ini yang diuji).
+
+| Kondisi | Hasil |
+| --- | --- |
+| Kamera: stiker dekat | Ruangan terbuka, 0,5 detik |
+| Kamera: stiker kecil di pinggir bingkai | Terbuka, 0,4 detik |
+| Kamera: miring 22 derajat dengan perspektif | Terbuka, 0,5 detik |
+| Kamera: buram dan redup | Terbuka, 0,8 detik |
+| Kamera: silau, kontras rendah | Terbuka, 0,5 detik |
+| Kamera: QR situs lain | Dialog "QR asing", tetap di halaman pindai |
+| Kamera: QR Kampus Quest dari domain lain | Dialog "QR asing" |
+| Kamera: alamat benar tapi https di halaman http | Sebelumnya ditolak sebagai QR asing. Diperbaiki: host dan path /r/kode dicocokkan, skema mengikuti halaman. Sekarang terbuka. |
+| Kamera: alamat dengan garis miring di akhir | Terbuka |
+| Foto QR (kamera ditolak), foto HP 3024 x 4032: stiker kecil, miring, redup | Semua terbuka. Sebelumnya foto kecil dan redup gagal karena foto 4000 px diperkecil sekali jalan sehingga bergerigi; sekarang diperkecil bertahap dengan penghalusan tinggi dan dicoba di dua ukuran. |
+| Foto QR: foto terlalu buram | Pesan "QR belum terbaca. Foto lebih dekat..." |
+| Kamera bawaan HP: buka alamat stiker saat belum masuk | Diarahkan ke halaman masuk, setelah masuk kembali ke ruangan, form lapor terbuka |
+| Fokus keyboard tombol Foto QR | Cincin fokus sebelumnya terpotong sudut bertakik; dipindah ke dalam tombol |
+
+### Ruangan asli FTK (1 Desember 2026)
+
+Sumber: RUANGAN.pdf dari pemilik (jadwal aSc Timetables FTK Undiksha, 30 halaman). Dipakai 22 ruangan fisik; 8 Virtual Class tidak dimasukkan karena tidak punya pintu untuk ditempeli QR. Gedung dan lantai dibaca dari kode (FTK.C.2.03.L = Gedung C, lantai 2). Empat kode tanpa lantai (FTK.H.01 sampai 03, FTK ILKOM.A.02) disimpan tanpa lantai, tidak ditebak (R-17, R-38). Nama ditulis seperti di PDF dengan huruf besar-kecil biasa; singkatan (SI, PTI, TRPL, ILKOM, IKI, LCI, MI) dan "DAN" pada "Lab SI DAN (Hybrid)" dibiarkan apa adanya karena artinya tidak jelas dari sumber.
+
+Database yang sudah berjalan diubah lewat migrasi di tempat: 12 ruangan contoh diganti ruangan asli tanpa menghapus laporan, konfirmasi, XP, atau token QR; 10 ruangan sisanya dibuat baru. Diuji di Postgres berisi data lama (21 quest, 59 konfirmasi, total XP sama sebelum dan sesudah) dan di database kosong (22 ruangan, 7 gedung). Tes otomatis 20 lulus, uji klik 37 dari 37 lulus.

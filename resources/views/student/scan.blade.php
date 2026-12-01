@@ -11,8 +11,8 @@
                 <video class="aspect-[3/4] w-full bg-black object-cover" autoplay playsinline muted aria-label="Tampilan kamera"></video>
                 <div class="scan-frame pointer-events-none absolute left-1/2 top-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2" aria-hidden="true"></div>
             </div>
-            <p class="text-center font-label text-label">Arahkan kamera ke stiker QR di pintu atau dinding ruangan.</p>
-            <div class="flex w-full items-start gap-sm rounded-lg bg-surface p-md text-on-surface">
+            <p class="pixel-cursor text-center font-label text-label">Arahkan kamera ke stiker QR di pintu atau dinding ruangan.</p>
+            <div class="px-notch flex w-full items-start gap-sm border-4 border-ink bg-surface p-md text-on-surface">
                 <x-icon name="info" class="h-5 w-5 text-primary" />
                 <p class="font-label text-label">Kamu hanya bisa melapor dan mengonfirmasi dari ruangan yang QR-nya kamu pindai. Aturan ini mencegah laporan palsu.</p>
             </div>
@@ -27,7 +27,7 @@
 
         <section class="flex flex-col gap-sm" aria-labelledby="scan-photo-title">
             <h2 id="scan-photo-title" class="font-label text-label">Kamera tidak menangkap QR?</h2>
-            <label class="btn-secondary w-full cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-on-camera-surface">
+            <label class="btn-secondary w-full cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-dashed focus-within:-outline-offset-[10px] focus-within:outline-primary">
                 <x-icon name="photo_camera" class="h-5 w-5" />
                 Foto QR
                 <input type="file" accept="image/*" capture="environment" class="sr-only" data-scan-photo>

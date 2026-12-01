@@ -24,7 +24,7 @@
     <section class="flex flex-col gap-md" aria-labelledby="active-title">
         <h3 id="active-title" class="section-title">Kerusakan aktif ({{ $open->count() }})</h3>
         @forelse ($open as $quest)
-            <article @class(['card flex flex-col gap-md p-lg', 'border-[1.5px] border-accent' => $quest->is_raid_boss && $quest->status === 'active'])>
+            <article @class(['card flex flex-col gap-md p-lg', 'border-accent' => $quest->is_raid_boss && $quest->status === 'active'])>
                 <header class="flex items-center justify-between gap-sm">
                     <span class="font-code text-code-sm text-on-surface-variant">No. {{ $quest->number }}</span>
                     <x-stamp :status="$quest->stamp()" />

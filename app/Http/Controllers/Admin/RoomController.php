@@ -39,7 +39,7 @@ class RoomController extends Controller
             'building_id' => ['required', 'exists:buildings,id'],
             'code' => ['required', 'string', 'max:20', 'unique:rooms,code'],
             'name' => ['required', 'string', 'max:100'],
-            'floor' => ['required', 'integer', 'min:0', 'max:50'],
+            'floor' => ['nullable', 'integer', 'min:0', 'max:50'],
         ], ['code.unique' => 'Kode :input sudah dipakai ruangan lain.'], ['building_id' => 'gedung', 'code' => 'kode ruangan', 'name' => 'nama ruangan', 'floor' => 'lantai']);
 
         $room = Room::create($data);
@@ -73,7 +73,7 @@ class RoomController extends Controller
             'building_id' => ['required', 'exists:buildings,id'],
             'code' => ['required', 'string', 'max:20', Rule::unique('rooms', 'code')->ignore($room->id)],
             'name' => ['required', 'string', 'max:100'],
-            'floor' => ['required', 'integer', 'min:0', 'max:50'],
+            'floor' => ['nullable', 'integer', 'min:0', 'max:50'],
         ], ['code.unique' => 'Kode :input sudah dipakai ruangan lain.'], ['building_id' => 'gedung', 'code' => 'kode ruangan', 'name' => 'nama ruangan', 'floor' => 'lantai']);
 
         $room->fill($data);

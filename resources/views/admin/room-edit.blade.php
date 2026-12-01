@@ -5,7 +5,7 @@
         @csrf
         @method('PUT')
         @include('admin.partials.room-fields', ['bag' => $errors, 'room' => $room, 'selectedBuilding' => $room->building_id])
-        <label class="flex items-start gap-sm rounded-lg border border-outline-variant p-md font-label text-label">
+        <label class="px-notch flex items-start gap-sm border-4 border-ink p-md font-label text-label">
             <input type="checkbox" name="reset_token" value="1" class="mt-[2px] h-5 w-5 rounded-sm border-outline text-accent focus:ring-accent">
             <span class="flex flex-col gap-xs">
                 Ganti token QR

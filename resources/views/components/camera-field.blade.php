@@ -8,7 +8,7 @@
         <button type="button" class="btn-secondary btn-sm" data-camera-open>{{ $button }}</button>
     </div>
     <div data-camera-preview hidden class="flex flex-col gap-sm">
-        <img alt="Pratinjau foto yang baru diambil" class="aspect-[4/3] w-full rounded-lg border border-outline-variant object-cover" width="400" height="300">
+        <img alt="Pratinjau foto yang baru diambil" class="aspect-[4/3] w-full border-2 border-ink object-cover" width="400" height="300">
         <button type="button" class="btn-ghost btn-sm self-start" data-camera-open>
             <x-icon name="refresh" class="h-5 w-5" /> Ambil Ulang
         </button>

@@ -21,7 +21,7 @@
             <a href="{{ route('technician.queue', array_filter(['tab' => $tab === 'antrean' ? null : $tab, 'kategori' => $category, 'gedung' => $b->id])) }}" @class(['chip', 'chip-active' => $building === $b->id]) @if ($building === $b->id) aria-current="true" @endif>{{ $b->name }}</a>
         @endforeach
     </nav>
-    <form method="GET" action="{{ route('technician.queue') }}" class="-mt-md flex items-center gap-sm">
+    <form method="GET" action="{{ route('technician.queue') }}" class="-mt-md flex flex-wrap items-center gap-sm">
         @if ($tab !== 'antrean')<input type="hidden" name="tab" value="{{ $tab }}">@endif
         @if ($building)<input type="hidden" name="gedung" value="{{ $building }}">@endif
         <label for="kategori" class="meta">Kategori</label>
@@ -35,7 +35,7 @@
     </form>
 
     @foreach ($raids as $raid)
-        <section class="card grid gap-lg border-[1.5px] border-accent p-lg md:grid-cols-[1fr_auto_auto] md:items-center" aria-label="Raid Boss {{ $raid->number }}">
+        <section class="card grid gap-lg border-accent p-lg md:grid-cols-[1fr_auto_auto] md:items-center" aria-label="Raid Boss {{ $raid->number }}">
             <div class="flex flex-col gap-xs">
                 <div class="flex flex-wrap items-center gap-sm">
                     <x-stamp status="raid" />
