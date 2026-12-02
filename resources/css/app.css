@@ -1,29 +1,16 @@
-/* Font disimpan sendiri (bukan Google Fonts) supaya tetap jalan di jaringan kampus tanpa internet. */
-@import '@fontsource/press-start-2p/latin-400.css';
-@import '@fontsource/vt323/latin-400.css';
+/* Font disimpan sendiri (bukan Google Fonts) supaya tetap jalan di jaringan kampus tanpa internet. Lisensi keduanya OFL-1.1. */
+@import '@fontsource/pixelify-sans/latin-500.css';
+@import '@fontsource/pixelify-sans/latin-600.css';
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-600.css';
+@import '@fontsource/space-grotesk/latin-700.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-    /* Variabel sistem dari panduan Pixel Art. Satu "piksel" UI = 4 px layar. */
-    :root {
-        --pixel-size: 4px;
-        --font: 'Press Start 2P', ui-monospace, monospace;
-        --ink: #1A1A1A;
-        --border-style: inset calc(var(--pixel-size) * -1) calc(var(--pixel-size) * -1) 0 0 rgb(26 26 26 / 0.28);
-        --border-style-pressed: inset var(--pixel-size) var(--pixel-size) 0 0 rgb(26 26 26 / 0.28);
-        --anti-alias: none;
-        /* Sudut bertakik: satu kotak piksel dipotong di tiap sudut. */
-        --notch: polygon(
-            0 var(--pixel-size), var(--pixel-size) var(--pixel-size), var(--pixel-size) 0,
-            calc(100% - var(--pixel-size)) 0, calc(100% - var(--pixel-size)) var(--pixel-size), 100% var(--pixel-size),
-            100% calc(100% - var(--pixel-size)), calc(100% - var(--pixel-size)) calc(100% - var(--pixel-size)), calc(100% - var(--pixel-size)) 100%,
-            var(--pixel-size) 100%, var(--pixel-size) calc(100% - var(--pixel-size)), 0 calc(100% - var(--pixel-size))
-        );
-    }
-
     /* Atribut hidden harus menang dari class display seperti flex atau grid. */
     [hidden] {
         display: none !important;
@@ -31,25 +18,21 @@
 
     html {
         -webkit-text-size-adjust: 100%;
+        color-scheme: dark;
     }
 
+    /* Langit malam dengan titik bintang sangat halus, sesuai DESIGN.md. */
     body {
-        @apply bg-background text-on-surface font-body text-body;
-        /* Huruf piksel tidak boleh ditebalkan atau dimiringkan palsu oleh browser. */
-        font-synthesis: none;
-        -webkit-font-smoothing: var(--anti-alias);
+        @apply bg-background font-body text-body text-on-surface antialiased;
+        background-image: radial-gradient(rgb(250 247 238 / 0.06) 1px, transparent 1px);
+        background-size: 28px 28px;
     }
 
-    img, canvas, svg {
+    /* Ilustrasi dan QR tetap tajam saat diperbesar. */
+    img[data-pixel], svg[data-pixel] {
         image-rendering: pixelated;
     }
 
-    /* Foto kerusakan tetap halus saat diperkecil; hanya grafik dan QR yang dibuat tajam. */
-    img[src^="data:image/jpeg"], img[src*="/foto"], img[src*=".jpg"], img[data-photo] {
-        image-rendering: auto;
-    }
-
-    /* Semua kontrol yang bisa dipakai menunjukkan kursor tangan. */
     a[href], button:not(:disabled), summary, select, label[for],
     input[type='checkbox']:not(:disabled), input[type='radio']:not(:disabled),
     [role='button'], [role='tab'] {
@@ -60,9 +43,10 @@
         cursor: not-allowed;
     }
 
+    /* Cincin fokus 2 px berjarak 3 px: terlihat di tombol emas maupun panel gelap. */
     :focus-visible {
-        outline: var(--pixel-size) solid theme('colors.primary');
-        outline-offset: 2px;
+        outline: 2px solid theme('colors.focus');
+        outline-offset: 3px;
     }
 
     .tabular-nums, .font-code {
@@ -70,7 +54,7 @@
     }
 
     dialog::backdrop {
-        background: rgb(26 26 26 / 0.6);
+        background: rgb(5 8 20 / 0.75);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -79,33 +63,24 @@
             animation-duration: 0.01ms !important;
             animation-iteration-count: 1 !important;
         }
+        .btn:active:not(:disabled), .card-link:hover {
+            transform: none !important;
+        }
     }
 }
 
 @layer components {
     .skip-link {
-        @apply sr-only focus:not-sr-only focus:fixed focus:left-lg focus:top-lg focus:z-50 focus:border-4 focus:border-ink focus:bg-surface focus:px-lg focus:py-sm focus:text-primary;
+        @apply sr-only focus:not-sr-only focus:fixed focus:left-lg focus:top-lg focus:z-50 focus:rounded focus:bg-gold focus:px-lg focus:py-sm focus:text-on-gold;
     }
 
-    .px-notch {
-        clip-path: var(--notch);
-    }
-
-    /* Tombol arcade: bingkai tinta 4 px, bayangan dalam di kanan bawah, saat ditekan bayangan pindah ke kiri atas.
-       Fokus digambar di dalam tombol karena sudut bertakik memotong apa pun di luar bingkai. */
+    /* Tombol 3D retro: bibir bawah tebal, turun 2 px saat ditekan. */
     .btn {
-        @apply px-notch inline-flex min-h-[48px] items-center justify-center gap-sm border-4 border-ink px-lg py-sm text-center font-display text-[12px] leading-[18px] transition duration-state-change ease-state-change;
-        box-shadow: var(--border-style);
+        @apply inline-flex min-h-[48px] items-center justify-center gap-sm rounded border-2 px-lg py-sm text-center font-label text-[16px] font-semibold leading-[22px] transition duration-state-change ease-state-change;
     }
 
     .btn:active:not(:disabled) {
-        box-shadow: var(--border-style-pressed);
         transform: translateY(2px);
-    }
-
-    .btn:focus-visible {
-        outline: 2px dashed currentColor;
-        outline-offset: -10px;
     }
 
     .btn:disabled {
@@ -113,54 +88,70 @@
     }
 
     .btn-primary {
-        @apply btn bg-primary text-on-primary hover:bg-primary-hover disabled:border-outline-variant disabled:bg-meter-empty disabled:text-on-surface-variant;
+        @apply btn border-gold-shadow bg-gold text-on-gold hover:bg-gold-hover disabled:border-outline-variant disabled:bg-surface-muted disabled:text-on-surface-variant;
+        box-shadow: 0 4px 0 theme('colors.gold-shadow');
+    }
+
+    .btn-primary:active:not(:disabled) {
+        box-shadow: 0 2px 0 theme('colors.gold-shadow');
     }
 
     .btn-secondary {
-        @apply btn bg-surface text-primary hover:bg-primary-container hover:text-on-primary-container disabled:border-outline-variant disabled:text-on-surface-variant disabled:hover:bg-surface;
-        box-shadow: inset calc(var(--pixel-size) * -1) calc(var(--pixel-size) * -1) 0 0 #E0E0E0;
+        @apply btn border-outline bg-surface-raised text-on-surface hover:border-primary hover:text-primary-hover disabled:text-on-surface-variant disabled:hover:border-outline;
+        box-shadow: 0 4px 0 theme('colors.shadow-hard');
     }
 
+    .btn-secondary:active:not(:disabled), .btn-danger-outline:active:not(:disabled) {
+        box-shadow: 0 2px 0 theme('colors.shadow-hard');
+    }
+
+    /* Merah hanya untuk langkah konfirmasi tindakan destruktif. */
     .btn-danger {
-        @apply btn bg-accent text-on-accent hover:bg-[#B02000];
+        @apply btn border-accent-shadow bg-accent text-on-accent hover:bg-accent-hover;
+        box-shadow: 0 4px 0 theme('colors.accent-shadow');
+    }
+
+    .btn-danger:active:not(:disabled) {
+        box-shadow: 0 2px 0 theme('colors.accent-shadow');
     }
 
     .btn-danger-outline {
-        @apply btn bg-surface text-on-accent-container hover:bg-accent-container;
-        box-shadow: inset calc(var(--pixel-size) * -1) calc(var(--pixel-size) * -1) 0 0 #E0E0E0;
+        @apply btn border-accent bg-surface-raised text-accent hover:bg-surface-muted;
+        box-shadow: 0 4px 0 theme('colors.shadow-hard');
     }
 
     .btn-ghost {
-        @apply btn border-transparent px-md text-primary hover:bg-primary-container hover:text-on-primary-container;
-        box-shadow: none;
+        @apply btn border-transparent px-md text-primary hover:bg-surface-muted hover:text-primary-hover;
+    }
+
+    .btn-sm {
+        @apply min-h-[44px] px-md text-[14px] leading-[20px];
     }
 
     .btn-icon {
-        @apply inline-flex h-[44px] w-[44px] items-center justify-center text-on-surface transition duration-state-change ease-state-change hover:bg-primary-container active:bg-[#CCDDFF];
+        @apply inline-flex h-[44px] w-[44px] items-center justify-center rounded text-on-surface transition duration-state-change ease-state-change hover:bg-surface-muted;
     }
 
-    /* Ditaruh setelah semua varian supaya ukuran kecilnya menang. */
-    .btn-sm {
-        @apply min-h-[40px] px-md text-[10px] leading-[16px];
-    }
-
-    /* Angka dan kode tanpa ukuran sendiri: Press Start 2P jauh lebih lebar, jadi diperkecil relatif ke teks sekitarnya. */
-    .font-code {
-        font-size: 0.6em;
-    }
-
+    /* Kartu berbingkai taktil: garis 2 px dan bayangan keras ala dialog RPG. */
     .card {
-        @apply px-notch border-4 border-ink bg-surface;
+        @apply rounded-lg border-2 border-outline-variant bg-surface-raised;
+        box-shadow: 0 4px 0 theme('colors.shadow-hard');
+    }
+
+    .card-link {
+        @apply transition duration-state-change ease-state-change hover:-translate-y-[2px] hover:border-outline;
+    }
+
+    .panel {
+        @apply rounded-lg border-2 border-outline-variant bg-surface;
     }
 
     .field-label {
         @apply font-label text-label text-on-surface;
     }
 
-    /* Kolom isian: bingkai tinta dengan bayangan dalam di kiri atas, seperti lubang di layar. */
     .input {
-        @apply block w-full border-4 border-ink bg-surface px-md py-md font-body text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0;
-        box-shadow: inset var(--pixel-size) var(--pixel-size) 0 0 #E6E6E6;
+        @apply block w-full rounded border-2 border-outline bg-surface-inset px-md py-md font-body text-body text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0;
     }
 
     .input-error {
@@ -172,7 +163,12 @@
     }
 
     .link {
-        @apply font-label text-label text-primary underline decoration-2 underline-offset-4 hover:text-on-primary-container;
+        @apply font-label text-label text-primary underline decoration-2 underline-offset-4 hover:text-primary-hover;
+    }
+
+    /* Judul kartu data dan antrean: Space Grotesk tebal, bukan font piksel. */
+    .card-title {
+        @apply font-label text-[20px] font-bold leading-[28px] text-on-surface;
     }
 
     .section-title {
@@ -184,87 +180,109 @@
     }
 
     .notice {
-        @apply px-notch border-4 px-lg py-md font-label text-label;
+        @apply rounded border-2 bg-surface-inset px-lg py-md font-label text-label;
     }
 
     .notice-success {
-        @apply notice border-success bg-success-container text-success;
+        @apply notice border-success text-success;
     }
 
     .notice-error {
-        @apply notice border-accent bg-accent-container text-on-accent-container;
+        @apply notice border-accent text-accent;
     }
 
     .notice-info {
-        @apply notice border-ink bg-surface text-on-surface;
+        @apply notice border-outline text-on-surface;
     }
 
     .tab {
-        @apply inline-flex min-h-[44px] items-center border-b-4 border-transparent px-md font-label text-label text-on-surface-variant hover:text-on-surface;
+        @apply inline-flex min-h-[44px] items-center border-b-2 border-transparent px-md font-label text-label text-on-surface-variant hover:text-on-surface;
     }
 
     .tab-active {
-        @apply border-primary font-semibold text-on-primary-container;
+        @apply border-primary font-semibold text-primary;
     }
 
     .chip {
-        @apply px-notch inline-flex min-h-[40px] items-center border-4 border-ink bg-surface px-md font-label text-label text-on-surface hover:bg-surface-muted;
+        @apply inline-flex min-h-[44px] items-center rounded border-2 border-outline bg-surface-raised px-md font-label text-label text-on-surface hover:border-primary;
     }
 
     .chip-active {
         @apply border-primary bg-primary-container text-on-primary-container;
     }
 
-    /* Dialog melayang: satu-satunya elemen dengan bayangan, karena memang berada di atas halaman. */
     .dialog {
-        @apply w-[min(560px,calc(100vw-32px))] border-4 border-ink bg-surface p-0 text-on-surface;
-        box-shadow: calc(var(--pixel-size) * 2) calc(var(--pixel-size) * 2) 0 0 var(--ink);
+        @apply w-[min(560px,calc(100vw-32px))] rounded-lg border-2 border-outline-variant bg-surface-raised p-0 text-on-surface;
+        box-shadow: 4px 4px 0 theme('colors.shadow-hard');
     }
 
     .th {
-        @apply bg-surface-muted px-sm py-sm text-left font-caption text-caption text-on-surface-variant;
+        @apply bg-surface-inset px-sm py-sm text-left font-caption text-caption text-on-surface-variant;
     }
 
     .td {
         @apply px-sm py-md align-middle;
     }
 
-    /* Kursor kedip seperti layar konsol. Berhenti setelah 5 detik (WCAG 2.2.2). */
-    .pixel-cursor::after {
-        content: '';
-        display: inline-block;
-        width: 0.6em;
-        height: 0.9em;
-        margin-left: 0.25em;
-        vertical-align: -0.05em;
-        background: currentColor;
-        animation: pixel-blink 1s steps(1, end) 5;
-    }
+    /* Di bawah 1024 px tabel berubah jadi kartu (DESIGN.md: tabel antrean dan data master mulai 1024 px); tiap sel memakai label kolomnya dari data-label. */
+    @media (max-width: 1023px) {
+        .table-stack thead {
+            @apply sr-only;
+        }
 
-    /* Ruas HP kosong diarsir pola papan catur 2 px (dithering). */
-    .hp-empty {
-        background-color: #F2F2F2;
-        background-image: conic-gradient(#CCCCCC 25%, transparent 0 50%, #CCCCCC 0 75%, transparent 0);
-        background-size: 4px 4px;
+        .table-stack, .table-stack tbody, .table-stack tr, .table-stack td {
+            display: block;
+            width: 100%;
+        }
+
+        .table-stack tbody {
+            @apply grid gap-md divide-y-0 md:grid-cols-2;
+        }
+
+        .table-stack tr {
+            @apply rounded-lg border-2 border-outline-variant bg-surface-raised p-md;
+        }
+
+        .table-stack td {
+            @apply flex items-start justify-between gap-md px-0 py-xs text-right;
+        }
+
+        .table-stack td[data-label]::before {
+            content: attr(data-label);
+            @apply shrink-0 text-left font-caption text-caption text-on-surface-variant;
+        }
+
+        .table-stack td.td-main {
+            @apply block text-left;
+        }
+
+        .table-stack td.td-main::before {
+            content: none;
+        }
     }
 
     /* Bingkai pemindai: empat sudut berundak. */
     .scan-frame {
         background:
-            linear-gradient(#fff, #fff) top left / 32px 8px no-repeat,
-            linear-gradient(#fff, #fff) top left / 8px 32px no-repeat,
-            linear-gradient(#fff, #fff) top right / 32px 8px no-repeat,
-            linear-gradient(#fff, #fff) top right / 8px 32px no-repeat,
-            linear-gradient(#fff, #fff) bottom left / 32px 8px no-repeat,
-            linear-gradient(#fff, #fff) bottom left / 8px 32px no-repeat,
-            linear-gradient(#fff, #fff) bottom right / 32px 8px no-repeat,
-            linear-gradient(#fff, #fff) bottom right / 8px 32px no-repeat;
-        box-shadow: 0 0 0 9999px rgb(26 26 26 / 0.6);
+            linear-gradient(#FAF7EE, #FAF7EE) top left / 32px 6px no-repeat,
+            linear-gradient(#FAF7EE, #FAF7EE) top left / 6px 32px no-repeat,
+            linear-gradient(#FAF7EE, #FAF7EE) top right / 32px 6px no-repeat,
+            linear-gradient(#FAF7EE, #FAF7EE) top right / 6px 32px no-repeat,
+            linear-gradient(#FAF7EE, #FAF7EE) bottom left / 32px 6px no-repeat,
+            linear-gradient(#FAF7EE, #FAF7EE) bottom left / 6px 32px no-repeat,
+            linear-gradient(#FAF7EE, #FAF7EE) bottom right / 32px 6px no-repeat,
+            linear-gradient(#FAF7EE, #FAF7EE) bottom right / 6px 32px no-repeat;
+        box-shadow: 0 0 0 9999px rgb(5 8 20 / 0.6);
     }
-}
 
-@keyframes pixel-blink {
-    50% { opacity: 0; }
+    /* Bar HP/XP: slot gelap, garis 2 px, kilap atas 2 px ala bar gim 16-bit. */
+    .bar-slot {
+        @apply rounded-sm border-2 border-outline-variant bg-surface-inset p-[2px];
+    }
+
+    .bar-fill {
+        box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35);
+    }
 }
 
 @media print {

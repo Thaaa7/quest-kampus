@@ -17,13 +17,13 @@
         ['done' => (bool) $quest->resolved_at, 'title' => $quest->resolved_at ? 'Selesai, '.Format::time($quest->resolved_at) : 'Selesai, foto bukti diunggah', 'meta' => $quest->resolved_at ? 'foto bukti diunggah' : 'menunggu'],
     ];
 @endphp
-<x-layouts.mobile :title="'Quest '.$quest->number" :heading="'No. '.$quest->number" code-heading :back="$back" :nav="$isStudent ? 'quest' : null">
+<x-layouts.mobile :title="'Tiket '.$quest->number" :heading="'#'.$quest->number" code-heading :back="$back" :nav="$isStudent ? 'tiket' : null">
     @if (session('created'))
         <section class="card flex flex-col gap-sm border-primary p-lg" role="status">
-            <h2 class="font-headline text-headline">Quest terbit</h2>
-            <p class="text-body">+{{ $xp['create'] }} XP masuk ke akunmu. +{{ $xp['discoverer_bonus'] }} XP menyusul saat quest selesai.</p>
+            <h2 class="font-headline text-headline">Laporan terkirim</h2>
+            <p class="text-body">+{{ $xp['create'] }} XP masuk ke akunmu. +{{ $xp['discoverer_bonus'] }} XP menyusul saat tiket selesai.</p>
             <p class="meta">HP {{ $room->name }} sekarang {{ $hp }}/100.</p>
-            <a href="{{ route('room.show', $room->qr_token) }}" class="btn-secondary btn-sm self-start">Kembali ke Ruangan</a>
+            <a href="{{ route('room.show', $room->qr_token) }}" class="btn-secondary btn-sm self-start">Kembali ke ruangan</a>
         </section>
     @endif
 
@@ -34,7 +34,7 @@
             @if ($quest->moderation_note)<p class="font-body">{{ $quest->moderation_note }}</p>@endif
         </section>
     @elseif ($quest->stamp() === 'raid')
-        <section class="px-notch flex flex-col gap-sm border-4 border-accent bg-accent-container p-lg">
+        <section class="flex flex-col gap-sm rounded-lg border-2 border-accent bg-accent-container p-lg">
             <x-stamp status="raid" class="self-start" />
             <p class="font-label text-label text-on-accent-container">{{ $count }} mahasiswa mengonfirmasi kerusakan ini. Tiket ada di urutan teratas antrean teknisi.</p>
         </section>
@@ -50,7 +50,7 @@
                 @if ($quest->resolved_at)
                     Dihitung sejak {{ Format::time($quest->raid_boss_at) }} sampai teknisi menyelesaikan quest.
                 @else
-                    Dihitung sejak {{ Format::time($quest->raid_boss_at) }}. Berhenti saat teknisi menyelesaikan quest.
+                    Dihitung sejak {{ Format::time($quest->raid_boss_at) }}. Berhenti saat teknisi menyelesaikan tiket.
                 @endif
             </p>
         </section>
@@ -58,7 +58,7 @@
 
     <section class="flex flex-col gap-sm">
         <span class="flex items-center gap-xs meta"><x-icon :name="$quest->categoryIcon()" class="h-4 w-4" />{{ $quest->categoryLabel() }}</span>
-        <h2 class="font-headline text-headline">{{ $quest->description }}</h2>
+        <h2 class="card-title text-[22px] leading-[30px]">{{ $quest->description }}</h2>
         <p class="font-label text-label text-on-surface-variant">{{ $room->code }}, {{ $room->name }}</p>
         <x-hp-meter :hp="$hp" />
     </section>
@@ -132,6 +132,6 @@
             </div>
         </section>
     @elseif ($isStudent && $quest->isOpen() && $quest->reporter_id !== $user->id)
-        <a href="{{ route('quest.join', $quest) }}" class="btn-secondary w-full">Konfirmasi Masalah Ini (+1 Party)</a>
+        <a href="{{ route('quest.join', $quest) }}" class="btn-secondary w-full">Join Party</a>
     @endif
 </x-layouts.mobile>

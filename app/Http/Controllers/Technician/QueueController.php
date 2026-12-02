@@ -74,7 +74,7 @@ class QueueController extends Controller
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('technician.ticket', $quest)->with('status', "Quest {$quest->number} sedang kamu kerjakan.");
+        return redirect()->route('technician.ticket', $quest)->with('status', "Tiket {$quest->number} sedang kamu kerjakan.");
     }
 
     public function resolve(Request $request, Quest $quest)
@@ -106,6 +106,6 @@ class QueueController extends Controller
 
         $this->quests->flag($quest, $data['reason'], $data['technician_note'] ?? null);
 
-        return redirect()->route('technician.queue')->with('status', "Quest {$quest->number} dikirim ke admin untuk ditinjau.");
+        return redirect()->route('technician.queue')->with('status', "Tiket {$quest->number} dikirim ke admin untuk ditinjau.");
     }
 }

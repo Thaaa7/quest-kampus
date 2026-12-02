@@ -47,10 +47,10 @@ class QuestService
     public function confirm(User $user, Quest $quest): bool
     {
         if (! $quest->isOpen()) {
-            throw new InvalidArgumentException('Quest ini sudah ditutup.');
+            throw new InvalidArgumentException('Tiket ini sudah ditutup.');
         }
         if ($quest->reporter_id === $user->id) {
-            throw new InvalidArgumentException('Kamu pelapor quest ini, jadi tidak perlu mengonfirmasi.');
+            throw new InvalidArgumentException('Kamu pelapor tiket ini, jadi tidak perlu mengonfirmasi.');
         }
 
         QuestConfirmation::firstOrCreate(['quest_id' => $quest->id, 'user_id' => $user->id]);
@@ -75,7 +75,7 @@ class QuestService
     public function start(User $technician, Quest $quest): void
     {
         if ($quest->status !== Quest::ACTIVE) {
-            throw new InvalidArgumentException('Quest ini sudah dikerjakan atau sudah ditutup.');
+            throw new InvalidArgumentException('Tiket ini sudah dikerjakan atau sudah ditutup.');
         }
 
         $quest->forceFill([
@@ -89,7 +89,7 @@ class QuestService
     public function resolve(User $technician, Quest $quest, UploadedFile $photoAfter, ?string $note): int
     {
         if ($quest->status !== Quest::IN_PROGRESS) {
-            throw new InvalidArgumentException('Tekan Tandai Sedang Dikerjakan dulu, baru selesaikan quest.');
+            throw new InvalidArgumentException('Tekan Mulai pengerjaan dulu, baru selesaikan tiket.');
         }
 
         $path = PhotoStore::store($photoAfter);
@@ -139,7 +139,7 @@ class QuestService
     public function reject(User $admin, Quest $quest, string $reason, ?string $note): void
     {
         if (! $quest->isOpen()) {
-            throw new InvalidArgumentException('Quest yang sudah selesai atau ditolak tidak bisa ditolak lagi.');
+            throw new InvalidArgumentException('Tiket yang sudah selesai atau ditolak tidak bisa ditolak lagi.');
         }
 
         DB::transaction(function () use ($admin, $quest, $reason, $note) {

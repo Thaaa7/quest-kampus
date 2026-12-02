@@ -29,6 +29,7 @@ class MyQuestsController extends Controller
         $quests = $mine()
             ->whereIn('status', self::TABS[$tab])
             ->with('room')
+            ->withCount('confirmations')
             ->orderByDesc('is_raid_boss')
             ->latest()
             ->get();

@@ -1,6 +1,6 @@
 # Cek antislop (Delivery Gate)
 
-Mode: DURING. Arah desain sejak 1 Desember 2026: Pixel Art dari design.md pemilik (lihat bagian paling bawah). Arah sebelumnya: kampus resmi, gamifikasi halus.
+Mode: DURING. Arah desain sejak 2 Desember 2026: RPG pixel art modern, tema gelap, dari DESIGN.md Kampus Quest milik pemilik (bagian paling bawah). Arah sebelumnya: Pixel Art terang (1 Desember), kampus resmi (20 November).
 Diperiksa pertama 20 November 2026, diperiksa ulang 27 November 2026 dengan headless Chrome (390 px dan 1440 px), 17 feature test, dan uji klik alur lengkap 37 langkah (lihat bagian bawah).
 
 ## Hard Gate
@@ -129,3 +129,32 @@ Stiker asli dari halaman cetak, dipasang di gambar dinding 1280 x 720 dan diumpa
 Sumber: RUANGAN.pdf dari pemilik (jadwal aSc Timetables FTK Undiksha, 30 halaman). Dipakai 22 ruangan fisik; 8 Virtual Class tidak dimasukkan karena tidak punya pintu untuk ditempeli QR. Gedung dan lantai dibaca dari kode (FTK.C.2.03.L = Gedung C, lantai 2). Empat kode tanpa lantai (FTK.H.01 sampai 03, FTK ILKOM.A.02) disimpan tanpa lantai, tidak ditebak (R-17, R-38). Nama ditulis seperti di PDF dengan huruf besar-kecil biasa; singkatan (SI, PTI, TRPL, ILKOM, IKI, LCI, MI) dan "DAN" pada "Lab SI DAN (Hybrid)" dibiarkan apa adanya karena artinya tidak jelas dari sumber.
 
 Database yang sudah berjalan diubah lewat migrasi di tempat: 12 ruangan contoh diganti ruangan asli tanpa menghapus laporan, konfirmasi, XP, atau token QR; 10 ruangan sisanya dibuat baru. Diuji di Postgres berisi data lama (21 quest, 59 konfirmasi, total XP sama sebelum dan sesudah) dan di database kosong (22 ruangan, 7 gedung). Tes otomatis 20 lulus, uji klik 37 dari 37 lulus.
+
+
+## Tema gelap RPG dan layout responsif dari DESIGN.md, 2 Desember 2026
+
+Arah dari pemilik: DESIGN.md Kampus Quest (malam navy, aksi emas, tautan teal, kartu berbayangan keras, tombol 3D, Pixelify Sans + Space Grotesk, navbar HUD lengket). Pilihan pemilik di sesi ini: tampilan dan layout responsif saja (fitur baru seperti aset, eskalasi manual, Akun & Akses tidak dibuat), ilustrasi piksel dibuat sendiri, nama menu mengikuti DESIGN.md, langsung deploy.
+
+### Keputusan dan alasannya
+
+| Keputusan | Alasan |
+| --- | --- |
+| Token warna persis tabel DESIGN.md; nama token lama dipertahankan. | View lama ikut berubah tanpa disunting satu per satu. |
+| Pixelify Sans hanya untuk judul halaman dan bagian (22 px ke atas); angka XP, HP, ID tiket memakai monospace sistem; judul kartu data memakai Space Grotesk tebal. | Sesuai tabel tipografi DESIGN.md. Angka 5 di Pixelify tetap mirip S walau 32 px, jadi semua angka di monospace. |
+| Satu navbar HUD untuk mahasiswa, teknisi, admin; di bawah 768 px tautan pindah ke panel Menu (`details/summary`, status terbuka terbaca pembaca layar, Escape menutup dan mengembalikan fokus). | Bagian 2 DESIGN.md. Menggantikan navigasi bawah mahasiswa dan sidebar admin. |
+| Bilah aksi lengket di bawah layar dihapus; tombol aksi utama ada setelah isi form. | DESIGN.md: aksi utama setelah isi form supaya terjangkau saat keyboard ponsel terbuka. |
+| Tabel antrean dan Data Kampus jadi kartu di bawah 1024 px (dua kolom di 768 sampai 1023 px), tabel mulai 1024 px. | Tabel layout DESIGN.md. Label kolom ikut tampil lewat `data-label`. |
+| Beranda mahasiswa baru: banner, quest aktif terakhir, status gedung, kartu karakter (tier, bar XP, XP tertunda), aktivitas terbaru. Semua dari data yang sudah ada. | Peta layar DESIGN.md. Status gedung tidak menautkan ke profil ruangan, karena membuka profil ruangan dihitung sebagai pindai QR (akan membuka celah lapor dari jauh). Ada tes yang memastikan token QR tidak muncul di Beranda. |
+| Ilustrasi `kampus-malam.svg` dibuat sendiri (generator di `resources/art/kampus-malam.py`), bukan `.webp`. | File di DESIGN.md tidak ada di laptop. SVG piksel tetap tajam di semua lebar. Isinya gedung kampus malam dengan stiker QR di samping pintu. |
+| Font Pixelify Sans dan Space Grotesk dari @fontsource, lisensi OFL-1.1 di paketnya. | DESIGN.md meminta lisensi dicatat dan font disimpan lokal. |
+| Akun demo dengan tombol Isi hanya muncul bila `APP_ENV=local`. | Peta layar Masuk di DESIGN.md; situs live tidak menampilkan kata sandi. |
+| Stiker cetak tetap putih dengan tinta hitam di tema gelap. | Bagian QR cetak DESIGN.md. |
+
+### Bukti
+
+| Cek | Hasil |
+| --- | --- |
+| Kontras | Teks di panel 13.04:1, teks redup 8.05:1, teal 9.38:1, teks tombol emas 11.71:1, merah di panel 7.39:1, batas kontrol vs input 4.93:1 dan vs kartu 3.81:1, fokus 14.68:1. Garis pemisah 1.43:1 hanya dekoratif (diizinkan DESIGN.md). |
+| Lebar 320, 375, 768, 1024, 1440 px | 15 halaman per lebar (75 tangkapan), tanpa overflow horizontal dan tanpa error JS. Panel Menu dibuka di 320 dan 375 px: pas selebar layar. |
+| Fungsi | 21 feature test lulus (termasuk tes Beranda baru). Uji klik alur lengkap 37 dari 37 lulus. |
+| Pemindai QR | Kamera: 9 dari 9 kondisi lulus. Kondisi buram dan redup sempat gagal dengan stiker baru, jadi pemindai mendapat putaran ketiga: seluruh tampilan diperkecil ke 480 px. Foto QR: 4 dari 4 lulus. |

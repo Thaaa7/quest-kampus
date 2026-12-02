@@ -75,6 +75,26 @@ function setupPasswordToggle() {
     });
 }
 
+/* Tombol Isi akun demo (hanya muncul di lingkungan lokal). */
+function setupDemoFill() {
+    $$('[data-fill-login]').forEach((btn) => btn.addEventListener('click', () => {
+        $('#identifier').value = btn.dataset.fillLogin;
+        $('#password').value = 'kampusquest';
+        $('#password').focus();
+    }));
+}
+
+/* Panel Menu di ponsel ditutup dengan Escape, fokus kembali ke tombolnya. */
+function setupMenu() {
+    document.addEventListener('keydown', (e) => {
+        const open = $('details[data-menu][open]');
+        if (e.key === 'Escape' && open) {
+            open.open = false;
+            open.querySelector('summary').focus();
+        }
+    });
+}
+
 function setupCopy() {
     $$('[data-copy]').forEach((btn) => {
         btn.addEventListener('click', async () => {
@@ -326,8 +346,10 @@ function setupScanner() {
             }
             if (!text) {
                 try {
-                    // Bergantian: area bingkai di tengah, lalu seluruh tampilan kamera.
-                    text = decodeQr(video, video.videoWidth, video.videoHeight, ctx, { crop: frame % 2 ? 1 : 0.65 });
+                    // Bergantian: area bingkai di tengah, seluruh tampilan, lalu seluruh tampilan diperkecil
+                    // (480 px meratakan noise dan buram dari kamera HP di ruangan redup).
+                    const pass = [{ crop: 0.65 }, { crop: 1 }, { crop: 1, maxSide: 480 }][frame % 3];
+                    text = decodeQr(video, video.videoWidth, video.videoHeight, ctx, pass);
                 } catch {
                     /* frame belum siap, coba di frame berikutnya */
                 }
@@ -414,6 +436,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setupCounters();
     setupPasswordToggle();
     setupCopy();
+    setupDemoFill();
+    setupMenu();
     setupPrint();
     setupRequireChecked();
     setupDuplicateHint();

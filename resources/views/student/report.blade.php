@@ -1,20 +1,20 @@
 @php($xp = config('kampusquest.xp'))
-<x-layouts.mobile title="Laporkan Kerusakan" heading="Laporkan Kerusakan" :subtitle="$room->code.', '.$room->name" :back="route('room.show', $room->qr_token)" back-label="Kembali ke profil ruangan">
-    <form id="report-form" method="POST" action="{{ route('quest.store', $room->qr_token) }}" enctype="multipart/form-data" class="flex flex-col gap-xl" data-report-form data-submitting="Menerbitkan...">
+<x-layouts.mobile title="Laporkan kerusakan" heading="Laporkan kerusakan" :subtitle="$room->code.', '.$room->name" :back="route('room.show', $room->qr_token)" back-label="Kembali ke ruangan" nav="pindai">
+    <form id="report-form" method="POST" action="{{ route('quest.store', $room->qr_token) }}" enctype="multipart/form-data" class="flex flex-col gap-xl" data-report-form data-submitting="Mengirim…">
         @csrf
         @php($forced = old('force_new', $forced))
         @if ($forced)
             <input type="hidden" name="force_new" value="{{ $forced }}">
         @endif
         @if ($errors->any())
-            <div class="notice-error" role="alert">Quest belum terkirim. Periksa bagian yang ditandai merah, lalu ambil ulang fotonya bila diminta.</div>
+            <div class="notice-error" role="alert">Laporan belum terkirim. Periksa bagian yang ditandai merah, lalu ambil ulang fotonya bila diminta.</div>
         @endif
 
         <fieldset class="flex flex-col gap-md">
             <legend class="section-title mb-md">1. Apa yang rusak?</legend>
             <div class="grid grid-cols-2 gap-sm">
                 @foreach ($categories as $key => $cat)
-                    <label class="px-notch group relative flex min-h-[72px] items-center gap-sm border-4 border-ink bg-surface p-md hover:bg-surface-muted has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-dashed has-[:focus-visible]:-outline-offset-[10px] has-[:focus-visible]:outline-primary">
+                    <label class="group relative flex min-h-[72px] items-center gap-sm rounded border-2 border-outline bg-surface p-md hover:bg-surface-muted has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-focus">
                         <input type="radio" name="category" value="{{ $key }}" class="sr-only" @checked(old('category', $forced) === $key)
                                @if (isset($duplicates[$key])) data-join-url="{{ $duplicates[$key] }}" @endif data-short="{{ $cat['short'] }}">
                         <x-icon :name="$cat['icon']" class="h-6 w-6 text-on-surface-variant group-has-[:checked]:text-primary" />
@@ -48,13 +48,13 @@
         </section>
 
         <div class="flex flex-col gap-xs">
-            <p class="notice-success">+{{ $xp['create'] }} XP saat quest terbit. +{{ $xp['discoverer_bonus'] }} XP lagi saat teknisi menyelesaikannya.</p>
+            <p class="notice-success">+{{ $xp['create'] }} XP saat laporan terkirim. +{{ $xp['discoverer_bonus'] }} XP lagi saat teknisi menyelesaikannya.</p>
             <p class="meta">Admin mengurangi {{ abs($xp['penalty']) }} XP dari pelapor bila laporannya terbukti palsu.</p>
         </div>
     </form>
 
     <x-slot:sticky>
-        <button type="submit" form="report-form" class="btn-primary w-full">Terbitkan Quest</button>
+        <button type="submit" form="report-form" class="btn-primary w-full">Kirim laporan</button>
     </x-slot:sticky>
     <x-slot:after>
         <x-camera-dialog />

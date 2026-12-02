@@ -4,10 +4,10 @@
     $resolvedNow = session('resolved');
     $people = $quest->confirmations_count + 1;
 @endphp
-<x-layouts.mobile :title="'Tiket '.$quest->number" :heading="'No. '.$quest->number" code-heading :back="route('technician.queue', $quest->status === 'in_progress' ? ['tab' => 'dikerjakan'] : [])" back-label="Kembali ke antrean">
+<x-layouts.mobile :title="'Tiket '.$quest->number" :heading="'#'.$quest->number" code-heading :back="route('technician.queue', $quest->status === 'in_progress' ? ['tab' => 'dikerjakan'] : [])" back-label="Kembali ke antrean">
     @if ($resolvedNow)
         <section class="card flex flex-col gap-md border-primary p-lg" role="status">
-            <h2 class="font-headline text-headline">Quest selesai</h2>
+            <h2 class="font-headline text-headline">Tiket selesai</h2>
             @if ($quest->raid_boss_at)
                 <p class="font-label text-label">Ditangani dalam <span class="font-code">{{ Format::clock($quest->raidSeconds()) }}</span> sejak jadi Raid Boss.</p>
             @endif
@@ -31,7 +31,7 @@
     </section>
 
     <section class="flex flex-col gap-xs">
-        <h2 class="font-headline text-headline">{{ $quest->description }}</h2>
+        <h2 class="card-title text-[22px] leading-[30px]">{{ $quest->description }}</h2>
         <p class="font-label text-label text-on-surface-variant">{{ $room->code }}, {{ $room->name }}, {{ $room->location() }}</p>
         <p class="flex items-center gap-xs meta"><x-icon :name="$quest->categoryIcon()" class="h-4 w-4" />{{ $quest->categoryLabel() }}</p>
         <p class="font-label text-label">{{ $people }} mahasiswa terdampak (1 pelapor, {{ $quest->confirmations_count }} party)</p>
@@ -59,20 +59,20 @@
     @endif
 
     @if ($quest->status === 'active')
-        <form method="POST" action="{{ route('technician.start', $quest) }}" data-submitting="Menandai...">
+        <form method="POST" action="{{ route('technician.start', $quest) }}" data-submitting="Menyimpan…">
             @csrf
-            <button type="submit" class="btn-primary w-full">Tandai Sedang Dikerjakan</button>
+            <button type="submit" class="btn-primary w-full">Mulai pengerjaan</button>
         </form>
     @elseif ($quest->status === 'in_progress')
-        <form id="resolve-form" method="POST" action="{{ route('technician.resolve', $quest) }}" enctype="multipart/form-data" class="flex flex-col gap-lg" data-submitting="Mengunggah...">
+        <form id="resolve-form" method="POST" action="{{ route('technician.resolve', $quest) }}" enctype="multipart/form-data" class="flex flex-col gap-lg" data-submitting="Mengirim…">
             @csrf
-            <x-camera-field name="photo_after" label="Foto bukti perbaikan (After)" button="Ambil Foto After" />
+            <x-camera-field name="photo_after" label="Foto bukti perbaikan (After)" button="Ambil foto bukti" />
             <div class="flex flex-col gap-xs">
                 <label for="technician_note" class="field-label">Catatan perbaikan (opsional)</label>
                 <textarea id="technician_note" name="technician_note" rows="2" maxlength="500" class="input" placeholder="Contoh: kapasitor AC diganti">{{ old('technician_note') }}</textarea>
             </div>
-            <p class="meta" id="resolve-help">Ambil foto bukti perbaikan dulu untuk menyelesaikan quest. HP ruangan pulih dan XP dicairkan setelah kamu menekan Selesaikan Quest.</p>
-            <button type="submit" class="btn-primary w-full" disabled data-enable-on-photo aria-describedby="resolve-help">Selesaikan Quest</button>
+            <p class="meta" id="resolve-help">Ambil foto bukti perbaikan dulu untuk menyelesaikan quest. HP ruangan pulih dan XP dicairkan setelah kamu menekan Selesaikan tiket.</p>
+            <button type="submit" class="btn-primary w-full" disabled data-enable-on-photo aria-describedby="resolve-help">Selesaikan tiket</button>
         </form>
     @endif
 
@@ -94,7 +94,7 @@
                     <label for="flag_note" class="field-label">Catatan untuk admin</label>
                     <textarea id="flag_note" name="technician_note" rows="2" maxlength="500" class="input" placeholder="Contoh: dicek pukul 13.20, semua kursi baik"></textarea>
                 </div>
-                <button type="submit" class="btn-danger-outline w-full">Kirim ke Admin untuk Ditinjau</button>
+                <button type="submit" class="btn-danger-outline w-full">Kirim ke admin untuk ditinjau</button>
             </form>
         </details>
     @elseif ($quest->flagged_at)

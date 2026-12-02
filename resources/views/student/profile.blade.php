@@ -3,13 +3,7 @@
     $max = end($tiers)['xp'];
     $progress = min(100, max(0, $user->xp / $max * 100));
 @endphp
-<x-layouts.mobile title="Profil" heading="Profil" nav="profil">
-    <x-slot:actions>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="btn-ghost btn-sm">Keluar</button>
-        </form>
-    </x-slot:actions>
+<x-layouts.mobile title="XP Saya" heading="XP Saya" nav="xp">
 
     <section class="flex items-center gap-md">
         <x-avatar :user="$user" size="lg" />
@@ -21,7 +15,7 @@
 
     <section class="flex flex-col gap-sm" aria-labelledby="xp-total">
         <h2 id="xp-total" class="sr-only">Total XP</h2>
-        <p class="font-headline text-[32px] font-bold leading-[38px]">{{ Format::xp($user->xp) }}</p>
+        <p class="font-code text-[32px] font-bold leading-[38px] text-gold">{{ Format::xp($user->xp) }}</p>
         @if ($tier)
             <p class="flex items-center gap-xs font-label text-label text-primary">
                 <x-icon name="shield" :fill="true" class="h-5 w-5" /> Tier {{ $tier['level'] }}: {{ $tier['name'] }}
@@ -33,10 +27,10 @@
 
     <section class="flex flex-col gap-md" aria-labelledby="tier-title">
         <h2 id="tier-title" class="sr-only">Jalur tier</h2>
-        <div class="hp-empty relative h-[16px] border-2 border-ink" role="img" aria-label="{{ Format::xp($user->xp) }} dari {{ Format::xp($max) }}">
-            <div class="absolute inset-y-0 left-0 bg-primary" style="width: {{ $progress }}%"></div>
+        <div class="bar-slot relative h-[20px]" role="img" aria-label="{{ Format::xp($user->xp) }} dari {{ Format::xp($max) }}">
+            <div class="bar-fill absolute inset-y-[2px] left-[2px] rounded-[1px] bg-gold" style="width: calc((100% - 4px) * {{ $progress / 100 }})"></div>
             @foreach ($tiers as $t)
-                <span @class(['absolute top-1/2 h-[24px] w-[4px] -translate-y-1/2 bg-ink']) style="left: calc({{ $t['xp'] / $max * 100 }}% - 2px)"></span>
+                <span @class(['absolute top-1/2 h-[28px] w-[3px] -translate-y-1/2 bg-outline']) style="left: calc({{ $t['xp'] / $max * 100 }}% - 2px)"></span>
             @endforeach
         </div>
         <ol class="grid grid-cols-3 gap-sm">
@@ -61,7 +55,7 @@
             <article class="card flex flex-col gap-md p-lg">
                 <div class="flex flex-col gap-xs">
                     @if ($issued)<x-stamp status="resolved" class="self-start" />@endif
-                    <h3 class="font-title text-title">{{ $type['name'] }}</h3>
+                    <h3 class="card-title">{{ $type['name'] }}</h3>
                     <p class="meta">Rekomendasi setara {{ $type['skp'] }} SKP</p>
                 </div>
                 @if ($issued)
@@ -69,16 +63,16 @@
                     <p class="font-code text-code">{{ $issued->serial }}</p>
                     <div class="flex flex-wrap gap-sm">
                         <a href="{{ route('certificate.pdf', $issued) }}" class="btn-primary btn-sm"><x-icon name="download" class="h-5 w-5" /> Unduh PDF</a>
-                        <button type="button" class="btn-secondary btn-sm" data-copy="{{ $issued->serial }}"><x-icon name="content_copy" class="h-5 w-5" /><span data-copy-label>Salin Nomor Seri</span></button>
+                        <button type="button" class="btn-secondary btn-sm" data-copy="{{ $issued->serial }}"><x-icon name="content_copy" class="h-5 w-5" /><span data-copy-label>Salin nomor seri</span></button>
                     </div>
                 @elseif ($user->xp >= $type['xp'])
                     <p class="meta">PDF berisi nama, NIM, total XP, jumlah laporan valid, nomor seri, dan QR verifikasi.</p>
-                    <form method="POST" action="{{ route('certificate.claim', $type['key']) }}" data-submitting="Menerbitkan...">
+                    <form method="POST" action="{{ route('certificate.claim', $type['key']) }}" data-submitting="Mengirim…">
                         @csrf
-                        <button type="submit" class="btn-primary w-full">Klaim E-Sertifikat</button>
+                        <button type="submit" class="btn-primary w-full">Klaim e-sertifikat</button>
                     </form>
                 @else
-                    <button type="button" class="btn-primary w-full" disabled><x-icon name="lock" class="h-5 w-5" /> Klaim E-Sertifikat</button>
+                    <button type="button" class="btn-primary w-full" disabled><x-icon name="lock" class="h-5 w-5" /> Klaim e-sertifikat</button>
                     <p class="meta">Terbuka di {{ Format::xp($type['xp']) }} ({{ $type['tier_name'] }}).</p>
                 @endif
             </article>
@@ -86,10 +80,12 @@
     </section>
 
     <section class="grid grid-cols-3 gap-sm border-y border-outline-variant py-lg text-center">
-        <div><p class="font-title text-title">{{ $validReports }}</p><p class="meta">laporan valid</p></div>
-        <div><p class="font-title text-title">{{ $partyCount }}</p><p class="meta">konfirmasi party</p></div>
-        <div><p class="font-title text-title">{{ Format::number($pendingXp) }}</p><p class="meta">XP menunggu</p></div>
+        <div><p class="font-code text-[22px] font-bold leading-[28px]">{{ $validReports }}</p><p class="meta">laporan valid</p></div>
+        <div><p class="font-code text-[22px] font-bold leading-[28px]">{{ $partyCount }}</p><p class="meta">konfirmasi party</p></div>
+        <div><p class="font-code text-[22px] font-bold leading-[28px]">{{ Format::number($pendingXp) }}</p><p class="meta">XP tertunda</p></div>
     </section>
+
+    <a href="{{ route('leaderboard') }}" class="btn-secondary self-start"><x-icon name="leaderboard" class="h-5 w-5" />Lihat peringkat fakultas</a>
 
     <section class="flex flex-col gap-sm" aria-labelledby="ledger-title">
         <h2 id="ledger-title" class="section-title">Riwayat XP</h2>

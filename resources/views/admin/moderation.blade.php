@@ -53,14 +53,14 @@
 
             <section class="card flex flex-col gap-lg p-lg" aria-labelledby="detail-title">
                 <div class="flex flex-wrap items-center justify-between gap-sm">
-                    <h2 id="detail-title" class="font-code text-code font-semibold">No. {{ $selected->number }}</h2>
+                    <h2 id="detail-title" class="font-code text-code font-semibold">#{{ $selected->number }}</h2>
                     <x-stamp :status="$selected->stamp()" />
                 </div>
                 <div class="grid gap-lg md:grid-cols-2">
                     <img src="{{ route('photo', [$selected, 'before']) }}" alt="Foto laporan {{ $selected->number }}" width="400" height="300" class="aspect-[4/3] w-full rounded-lg border border-outline-variant object-cover">
                     <div class="flex flex-col gap-md">
                         <p class="flex items-center gap-xs meta"><x-icon :name="$selected->categoryIcon()" class="h-4 w-4" />{{ $selected->categoryLabel() }}</p>
-                        <p class="font-title text-title">{{ $selected->description }}</p>
+                        <p class="card-title">{{ $selected->description }}</p>
                         <dl class="grid grid-cols-[120px_1fr] gap-x-md gap-y-sm font-label text-label">
                             <dt class="meta">Ruangan dari QR</dt><dd>{{ $selected->room->code }}, {{ $selected->room->name }}</dd>
                             <dt class="meta">Waktu lapor</dt><dd>{{ Format::date($selected->created_at) }}, {{ Format::time($selected->created_at) }}</dd>
@@ -84,10 +84,10 @@
                         <form method="POST" action="{{ route('admin.moderation.approve', $selected) }}">
                             @csrf
                             <input type="hidden" name="tab" value="{{ $tab }}">
-                            <button type="submit" class="btn-secondary btn-sm">Loloskan Laporan</button>
+                            <button type="submit" class="btn-secondary btn-sm">Loloskan laporan</button>
                         </form>
                     @endif
-                    <button type="button" class="btn-danger-outline btn-sm" data-dialog-open="reject-dialog" aria-haspopup="dialog">Tolak sebagai Spam (-{{ $penalty }} XP)</button>
+                    <button type="button" class="btn-danger-outline btn-sm" data-dialog-open="reject-dialog" aria-haspopup="dialog">Tolak sebagai spam (-{{ $penalty }} XP)</button>
                 </div>
             </section>
         </div>
@@ -116,7 +116,7 @@
                 <p class="notice-error">{{ $penalty }} XP dikurangi dari {{ $selected->reporter->name }}, dan tiket ini keluar dari antrean teknisi.</p>
                 <div class="flex flex-wrap justify-end gap-sm">
                     <button type="button" class="btn-secondary btn-sm" data-dialog-close>Batal</button>
-                    <button type="submit" class="btn-danger btn-sm">Tolak Laporan</button>
+                    <button type="submit" class="btn-danger btn-sm">Tolak laporan</button>
                 </div>
             </form>
         </dialog>

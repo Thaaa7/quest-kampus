@@ -100,7 +100,7 @@ class QuestController extends Controller
         $redirect = redirect()->route('quest.join', $quest);
 
         return $raid
-            ? $redirect->with('status', 'Konfirmasimu membuat quest ini naik jadi Raid Boss. Tiket sekarang ada di urutan teratas antrean teknisi.')
+            ? $redirect->with('status', 'Konfirmasimu membuat tiket ini naik jadi Raid Boss. Tiket sekarang ada di urutan teratas antrean teknisi.')
             : $redirect;
     }
 

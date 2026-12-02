@@ -1,6 +1,6 @@
 @php use App\Support\Format; @endphp
-<x-layouts.mobile title="Peringkat Fakultas" heading="Peringkat Fakultas" :subtitle="$user->faculty" nav="peringkat">
-    <div class="px-notch grid grid-cols-2 border-4 border-ink bg-surface p-xs" role="group" aria-label="Periode">
+<x-layouts.mobile title="Peringkat fakultas" heading="Peringkat fakultas" :subtitle="$user->faculty" :back="route('profile')" back-label="Kembali ke XP Saya" nav="xp">
+    <div class="grid grid-cols-2 rounded border-2 border-outline bg-surface p-xs" role="group" aria-label="Periode">
         <a href="{{ route('leaderboard', ['periode' => 'bulan']) }}" @class(['flex min-h-[40px] items-center justify-center rounded-md font-label text-label', 'bg-primary text-on-primary' => $period === 'bulan', 'text-on-surface-variant hover:text-on-surface' => $period !== 'bulan']) @if ($period === 'bulan') aria-current="page" @endif>Bulan ini</a>
         <a href="{{ route('leaderboard', ['periode' => 'semua']) }}" @class(['flex min-h-[40px] items-center justify-center rounded-md font-label text-label', 'bg-primary text-on-primary' => $period === 'semua', 'text-on-surface-variant hover:text-on-surface' => $period !== 'semua']) @if ($period === 'semua') aria-current="page" @endif>Semua waktu</a>
     </div>

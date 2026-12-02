@@ -8,16 +8,9 @@
     'codeHeading' => false,
     'dark' => false,
     'wordmark' => false,
+    'wide' => false,
 ])
-@php
-    $hasSticky = isset($sticky) && trim($sticky) !== '';
-    $padding = match (true) {
-        $nav && $hasSticky => 'pb-[168px]',
-        (bool) $nav => 'pb-[96px]',
-        $hasSticky => 'pb-[104px]',
-        default => 'pb-2xl',
-    };
-@endphp
+{{-- Layout mahasiswa dan tamu. Satu kolom 720 px untuk form dan detail, 1200 px untuk dasbor (wide). --}}
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -25,49 +18,30 @@
 </head>
 <body @class(['bg-camera-surface' => $dark])>
 <a href="#konten" class="skip-link">Lewati ke konten</a>
-<div @class(['mx-auto flex min-h-screen w-full max-w-[480px] flex-col', 'bg-background' => ! $dark, 'bg-camera-surface text-on-camera-surface' => $dark])>
-    @if ($heading || $back || $wordmark)
-        <header @class(['sticky top-0 z-20 flex min-h-[64px] items-center gap-sm px-sm py-sm', 'border-b-4 border-ink bg-surface' => ! $dark, 'bg-camera-surface' => $dark])>
-            @if ($back)
-                <a href="{{ $back }}" @class(['btn-icon', 'text-on-camera-surface hover:bg-white/10' => $dark]) aria-label="{{ $backLabel }}">
-                    <x-icon name="{{ $dark ? 'close' : 'arrow_back' }}" />
-                </a>
-            @else
-                <span class="w-sm"></span>
-            @endif
-            <div class="flex min-w-0 flex-1 flex-col">
-                @if ($wordmark)
-                    <span class="font-headline text-title font-bold text-primary">Kampus Quest</span>
-                @endif
-                @if ($heading)
-                    <h1 @class(['truncate', 'font-code text-code font-semibold' => $codeHeading, 'font-title text-title' => ! $codeHeading])>{{ $heading }}</h1>
-                @endif
+<x-hud :active="$nav" />
+
+<main id="konten" @class(['mx-auto flex w-full flex-1 flex-col gap-xl px-lg py-xl md:px-xl', 'max-w-[1200px]' => $wide, 'max-w-[720px]' => ! $wide])>
+    @if ($back)
+        <a href="{{ $back }}" class="link inline-flex min-h-[44px] items-center gap-xs self-start no-underline hover:underline">
+            <x-icon name="arrow_back" class="h-5 w-5" />{{ $backLabel }}
+        </a>
+    @endif
+    @if ($heading)
+        <div class="flex items-start justify-between gap-md">
+            <div class="flex min-w-0 flex-col gap-xs">
+                <h1 @class(['font-code text-[20px] font-bold leading-[28px]' => $codeHeading, 'font-headline text-headline' => ! $codeHeading])>{{ $heading }}</h1>
                 @if ($subtitle)
-                    <p @class(['truncate font-caption text-caption', 'text-on-surface-variant' => ! $dark, 'text-white/80' => $dark])>{{ $subtitle }}</p>
+                    <p class="meta">{{ $subtitle }}</p>
                 @endif
             </div>
             {{ $actions ?? '' }}
-        </header>
-    @endif
-
-    <main id="konten" @class(['flex flex-1 flex-col gap-xl px-lg py-xl', $padding])>
-        <x-flash />
-        {{ $slot }}
-    </main>
-
-    @if ($hasSticky || $nav)
-        <div class="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[480px]">
-            @if ($hasSticky)
-                <div class="border-t-4 border-ink bg-surface px-lg py-md">
-                    {{ $sticky }}
-                </div>
-            @endif
-            @if ($nav)
-                <x-bottom-nav :active="$nav" />
-            @endif
         </div>
     @endif
-</div>
+    <x-flash />
+    {{ $slot }}
+    {{-- Aksi utama setelah isi form, supaya tetap terjangkau saat keyboard ponsel terbuka. --}}
+    {{ $sticky ?? '' }}
+</main>
 {{ $after ?? '' }}
 </body>
 </html>

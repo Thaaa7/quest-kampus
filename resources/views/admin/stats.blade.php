@@ -47,7 +47,7 @@
                                 @if ($row['raid'])<x-stamp status="raid" />@endif
                             </span>
                             <x-hp-meter :hp="$row['hp']" />
-                            <span class="meta sm:text-right">{{ $row['open'] }} quest aktif</span>
+                            <span class="meta sm:text-right">{{ $row['open'] }} tiket aktif</span>
                         </li>
                     @endforeach
                 </ul>

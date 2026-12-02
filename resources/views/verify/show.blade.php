@@ -2,11 +2,11 @@
     use App\Support\Format;
     $info = $certificate?->info();
 @endphp
-<x-layouts.mobile title="Verifikasi E-Sertifikat" wordmark heading="Verifikasi E-Sertifikat">
-    <form method="GET" action="{{ route('verify') }}" class="flex flex-col gap-sm" data-submitting="Memeriksa nomor seri...">
+<x-layouts.mobile title="Verifikasi e-sertifikat" heading="Verifikasi e-sertifikat">
+    <form method="GET" action="{{ route('verify') }}" class="flex flex-col gap-sm" data-submitting="Memeriksa nomor seri…">
         <label for="seri" class="field-label">Nomor seri sertifikat</label>
         <input id="seri" name="seri" value="{{ $serial }}" required maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: KQ-M-2026-000418" class="input font-code uppercase">
-        <button type="submit" class="btn-primary w-full">Cek Sertifikat</button>
+        <button type="submit" class="btn-primary w-full">Cek sertifikat</button>
         <p class="meta">Atau pindai QR di sertifikat dengan kamera ponsel. Halaman ini terbuka tanpa login.</p>
     </form>
 

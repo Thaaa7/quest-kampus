@@ -1,4 +1,4 @@
-@props(['name', 'label', 'hint' => null, 'button' => 'Ambil Foto', 'required' => true])
+@props(['name', 'label', 'hint' => null, 'button' => 'Ambil foto', 'required' => true])
 @php($error = $errors->first($name))
 <div data-camera class="flex flex-col gap-sm">
     <span class="field-label" id="{{ $name }}-label">{{ $label }} @if ($required)<span class="meta">(wajib)</span>@endif</span>
@@ -10,7 +10,7 @@
     <div data-camera-preview hidden class="flex flex-col gap-sm">
         <img alt="Pratinjau foto yang baru diambil" class="aspect-[4/3] w-full border-2 border-ink object-cover" width="400" height="300">
         <button type="button" class="btn-ghost btn-sm self-start" data-camera-open>
-            <x-icon name="refresh" class="h-5 w-5" /> Ambil Ulang
+            <x-icon name="refresh" class="h-5 w-5" /> Ambil ulang
         </button>
     </div>
     @if ($hint)

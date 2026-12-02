@@ -64,7 +64,7 @@ class User extends Authenticatable
         return match ($this->role) {
             self::TEKNISI => route('technician.queue'),
             self::ADMIN => route('admin.stats'),
-            default => route('scan'),
+            default => route('beranda'),
         };
     }
 

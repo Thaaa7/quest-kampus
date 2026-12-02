@@ -7,6 +7,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\QuestController;
+use App\Http\Controllers\Student\HomeController;
 use App\Http\Controllers\Student\LeaderboardController;
 use App\Http\Controllers\Student\MyQuestsController;
 use App\Http\Controllers\Student\ProfileController;
@@ -34,6 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/sertifikat/{certificate}/pdf', [CertificateController::class, 'pdf'])->name('certificate.pdf');
 
     Route::middleware('role:mahasiswa')->group(function () {
+        Route::get('/beranda', HomeController::class)->name('beranda');
         Route::get('/pindai', ScanController::class)->name('scan');
         Route::get('/r/{token}', [RoomController::class, 'show'])->name('room.show');
         Route::get('/r/{token}/lapor', [QuestController::class, 'create'])->name('quest.create');

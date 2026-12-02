@@ -51,13 +51,27 @@ class QuestFlowTest extends TestCase
         return Quest::latest('id')->first();
     }
 
+    public function test_beranda_shows_the_students_active_ticket_and_building_status_without_room_links(): void
+    {
+        $student = User::factory()->create();
+        $quest = $this->scanAndReport($student);
+
+        $this->actingAs($student)->get(route('beranda'))
+            ->assertOk()
+            ->assertSee($quest->number)
+            ->assertSee('Gedung C')
+            ->assertSee('C-302')
+            ->assertSee('HP 80/100')
+            ->assertDontSee($this->room->qr_token);
+    }
+
     public function test_login_redirects_each_role_to_its_home(): void
     {
         $student = User::factory()->create(['identifier' => '2210001', 'password' => 'rahasia123']);
         $this->post(route('login.attempt'), ['identifier' => '2210001', 'password' => 'salah'])
             ->assertSessionHasErrors('password');
         $this->post(route('login.attempt'), ['identifier' => '2210001', 'password' => 'rahasia123'])
-            ->assertRedirect(route('scan'));
+            ->assertRedirect(route('beranda'));
         $this->post(route('logout'))->assertRedirect(route('login'));
 
         User::factory()->technician()->create(['identifier' => 'TKN001', 'password' => 'rahasia123']);
@@ -92,7 +106,7 @@ class QuestFlowTest extends TestCase
         $this->assertSame(5, $student->fresh()->xp);
         $this->assertSame(80, $this->room->fresh()->hp());
         Storage::disk('local')->assertExists($quest->photo_before);
-        $this->get(route('quest.show', $quest))->assertOk()->assertSee('Quest terbit');
+        $this->get(route('quest.show', $quest))->assertOk()->assertSee('Laporan terkirim');
     }
 
     public function test_photo_is_required(): void
@@ -219,8 +233,8 @@ class QuestFlowTest extends TestCase
         $this->assertStringStartsWith('%PDF', $pdf->getContent());
 
         $this->post(route('logout'));
-        $this->get(route('verify.show', strtolower($certificate->serial)))->assertOk()->assertSee('SERTIFIKAT SAH')->assertSee('Mahasiswa Uji');
-        $this->get(route('verify.show', 'KQ-M-2026-999999'))->assertOk()->assertSee('TIDAK TERDAFTAR');
+        $this->get(route('verify.show', strtolower($certificate->serial)))->assertOk()->assertSee('Sertifikat sah')->assertSee('Mahasiswa Uji');
+        $this->get(route('verify.show', 'KQ-M-2026-999999'))->assertOk()->assertSee('Tidak terdaftar');
         $this->get(route('verify', ['seri' => $certificate->serial]))->assertRedirect(route('verify.show', $certificate->serial));
     }
 

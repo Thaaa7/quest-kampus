@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    @include('partials.head', ['title' => 'Cetak Stiker QR'])
+    @include('partials.head', ['title' => 'Cetak stiker QR'])
     <style>
         @page { size: A4 portrait; margin: 12mm; }
         @media print { .sheet { gap: 6mm !important; } .cut { outline: 1px dashed #8A8F86; outline-offset: 2mm; } }
