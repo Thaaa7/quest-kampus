@@ -12,6 +12,11 @@
                 <div class="scan-frame pointer-events-none absolute left-1/2 top-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2" aria-hidden="true"></div>
             </div>
             <p class="text-center font-label text-label">Arahkan kamera ke stiker QR di pintu atau dinding ruangan.</p>
+            <p class="notice-info w-full" role="status" data-scan-hint hidden>Belum terbaca? Jauhkan HP sekitar 20 sampai 30 cm sampai QR terlihat tajam, coba Ganti kamera, atau pakai Foto QR di bawah.</p>
+            <button type="button" class="btn-secondary btn-sm" data-camera-switch hidden>
+                <x-icon name="cameraswitch" class="h-5 w-5" />
+                Ganti kamera
+            </button>
             <div class="flex w-full items-start gap-sm rounded border-2 border-outline bg-surface p-md text-on-surface">
                 <x-icon name="info" class="h-5 w-5 text-primary" />
                 <p class="font-label text-label">Kamu hanya bisa melapor dan mengonfirmasi dari ruangan yang QR-nya kamu pindai. Aturan ini mencegah laporan palsu.</p>

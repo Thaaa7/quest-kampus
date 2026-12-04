@@ -1,4 +1,5 @@
 import jsQR from 'jsqr';
+import { backCameras, nextCamera, pickBackCamera } from './camera.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -293,14 +294,19 @@ function setupScanner() {
     const denied = $('#scan-denied');
     const live = $('#scan-live');
     const unknown = $('#scan-unknown');
-    const torchBtn = $('[data-torch]', root);
+    // Tombol senter ada di samping judul halaman, di luar root pemindai.
+    const torchBtn = $('[data-torch]');
+    const switchBtn = $('[data-camera-switch]', root);
+    const hint = $('[data-scan-hint]', root);
     const photoInput = $('[data-scan-photo]', root);
     const photoStatus = $('[data-scan-photo-status]', root);
     let stream = null;
+    let track = null;
     let detector = null;
     let busy = false;
     let lastWrong = '';
     let frame = 0;
+    let hintTimer = 0;
 
     /* Stiker diterima bila host-nya sama dan path-nya /r/<kode>. Skema (http/https) mengikuti halaman ini,
        supaya stiker yang tercetak dengan http tetap terbuka saat situs berjalan di https. */
@@ -333,22 +339,26 @@ function setupScanner() {
         return true;
     };
 
+    /* detect() yang tidak pernah selesai di sebagian ponsel akan menghentikan pemindaian, jadi diberi batas waktu.
+       Kalau macet atau galat, detektor bawaan tidak dipakai lagi dan jsQR yang membaca. */
+    const detect = async (source) => {
+        const found = await Promise.race([detector.detect(source), new Promise((r) => setTimeout(r, 1500))]).catch(() => null);
+        if (!found) detector = null;
+        return found?.[0]?.rawValue ?? null;
+    };
+
     const scan = async () => {
         if (!stream || busy) return;
         if (!unknown.open && video.readyState >= 2 && video.videoWidth) {
             let text = null;
             if (detector) {
-                try {
-                    text = (await detector.detect(video))[0]?.rawValue ?? null;
-                } catch {
-                    detector = null;
-                }
+                text = await detect(video);
             }
             if (!text) {
                 try {
-                    // Bergantian: area bingkai di tengah, seluruh tampilan, lalu seluruh tampilan diperkecil
-                    // (480 px meratakan noise dan buram dari kamera HP di ruangan redup).
-                    const pass = [{ crop: 0.65 }, { crop: 1 }, { crop: 1, maxSide: 480 }][frame % 3];
+                    // Bergantian: area bingkai di tengah dengan resolusi penuh, seluruh tampilan, lalu seluruh tampilan
+                    // diperkecil (480 px meratakan noise dan buram dari kamera HP di ruangan redup).
+                    const pass = [{ crop: 0.65, maxSide: 1080 }, { crop: 1 }, { crop: 1, maxSide: 480 }][frame % 3];
                     text = decodeQr(video, video.videoWidth, video.videoHeight, ctx, pass);
                 } catch {
                     /* frame belum siap, coba di frame berikutnya */
@@ -369,9 +379,7 @@ function setupScanner() {
         try {
             const image = await createImageBitmap(file);
             let text = null;
-            if (detector) {
-                text = (await detector.detect(image).catch(() => []))[0]?.rawValue ?? null;
-            }
+            if (detector) text = await detect(image);
             // Dua ukuran: QR kecil di foto butuh resolusi tinggi, foto buram lebih mudah terbaca saat diperkecil.
             for (const [crop, maxSide] of [[1, 1200], [0.6, 1200], [1, 800], [0.6, 800]]) {
                 if (text) break;
@@ -388,6 +396,47 @@ function setupScanner() {
         }
     });
 
+    /* Buka kamera (deviceId tertentu, atau kamera belakang bawaan). Kamera lama ditutup dulu,
+       karena banyak ponsel Android menolak membuka dua kamera sekaligus. */
+    const open = async (deviceId) => {
+        stream?.getTracks().forEach((t) => t.stop());
+        const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+        stream = await navigator.mediaDevices.getUserMedia({
+            video: deviceId ? { deviceId: { exact: deviceId }, ...size } : { facingMode: 'environment', ...size },
+            audio: false,
+        });
+        track = stream.getVideoTracks()[0];
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+        const caps = track?.getCapabilities?.() ?? {};
+        if (caps.focusMode?.includes('continuous')) {
+            await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
+        }
+        if (torchBtn) {
+            torchBtn.hidden = !caps.torch;
+            torchBtn.setAttribute('aria-pressed', 'false');
+        }
+        // Petunjuk muncul kalau 8 detik belum ada QR terbaca dari kamera ini.
+        hint.hidden = true;
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => (hint.hidden = false), 8000);
+    };
+
+    /* Ganti kamera, kembali ke kamera bawaan kalau kamera pilihan gagal dibuka. */
+    const reopen = (deviceId) => open(deviceId).catch(() => open().catch(() => {}));
+
+    torchBtn?.addEventListener('click', async () => {
+        const on = torchBtn.getAttribute('aria-pressed') !== 'true';
+        await track?.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {});
+        torchBtn.setAttribute('aria-pressed', String(on));
+    });
+
+    switchBtn?.addEventListener('click', async () => {
+        const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+        const id = nextCamera(devices, track?.getSettings?.().deviceId);
+        if (id) await reopen(id);
+    });
+
     const start = async () => {
         detector = await createQrDetector();
         if (!navigator.mediaDevices?.getUserMedia) {
@@ -397,28 +446,18 @@ function setupScanner() {
             return;
         }
         try {
-            stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
-                audio: false,
-            });
+            await open();
         } catch {
             live.hidden = true;
             denied.hidden = false;
             return;
         }
-        video.srcObject = stream;
-        await video.play().catch(() => {});
-        const track = stream.getVideoTracks()[0];
-        if (track?.getCapabilities?.().torch) {
-            torchBtn.hidden = false;
-            let on = false;
-            torchBtn.addEventListener('click', async () => {
-                on = !on;
-                await track.applyConstraints({ advanced: [{ torch: on }] }).catch(() => {});
-                torchBtn.setAttribute('aria-pressed', String(on));
-            });
-        }
         scan();
+        // Label kamera baru terbaca setelah izin diberikan, jadi pemilihan kamera utama dilakukan sesudahnya.
+        const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+        switchBtn.hidden = backCameras(devices).length < 2;
+        const better = pickBackCamera(devices, track?.getSettings?.().deviceId);
+        if (better) await reopen(better);
     };
 
     $('[data-scan-retry]', unknown)?.addEventListener('click', () => {
