@@ -3,6 +3,7 @@
     $groups = [
         'Pantau' => [
             'stats' => ['Statistik', 'bar_chart', route('admin.stats'), null],
+            'map' => ['Denah QR', 'qr_code_scanner', route('admin.map'), null],
         ],
         'Kelola' => [
             'moderation' => ['Moderasi', 'flag', route('admin.moderation'), $flagged ?: null],

@@ -6,23 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::table('rooms', function (Blueprint $table) {
-            //
+            $table->decimal('map_x', 5, 2)->nullable()->after('qr_printed_at');
+            $table->decimal('map_y', 5, 2)->nullable()->after('map_x');
+            $table->boolean('qr_installed')->default(false)->after('map_y');
+            $table->string('qr_location_note')->nullable()->after('qr_installed');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::table('rooms', function (Blueprint $table) {
-            //
+            $table->dropColumn(['map_x', 'map_y', 'qr_installed', 'qr_location_note']);
         });
     }
 };

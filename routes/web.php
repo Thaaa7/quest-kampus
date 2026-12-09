@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\MapController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\RoomController as AdminRoomController;
 use App\Http\Controllers\Admin\StatsController;
@@ -61,6 +62,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::redirect('/', '/admin/statistik');
         Route::get('/statistik', StatsController::class)->name('stats');
+        Route::get('/denah', [MapController::class, 'index'])->name('map');
+        Route::patch('/denah/{room}', [MapController::class, 'updatePin'])->name('map.update');
+        Route::delete('/denah/{room}/pin', [MapController::class, 'resetPin'])->name('map.reset');
         Route::get('/moderasi', [ModerationController::class, 'index'])->name('moderation');
         Route::post('/moderasi/{quest}/loloskan', [ModerationController::class, 'approve'])->name('moderation.approve');
         Route::post('/moderasi/{quest}/tolak', [ModerationController::class, 'reject'])->name('moderation.reject');
