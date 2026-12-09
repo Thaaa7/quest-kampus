@@ -21,13 +21,23 @@ class AuthController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()
-                ->withErrors(['password' => 'NIM atau kata sandi salah. Coba lagi.'])
+                ->withErrors(['password' => 'NIM/NIP atau kata sandi salah. Silakan coba lagi.'])
+                ->onlyInput('identifier');
+        }
+
+        if (! $request->user()->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()
+                ->withErrors(['identifier' => 'Akun Anda sedang dinonaktifkan. Hubungi admin fasilitas kampus.'])
                 ->onlyInput('identifier');
         }
 
         $request->session()->regenerate();
 
-        // Kalau sebelumnya membuka QR ruangan (atau halaman lain) sebelum login, kembali ke sana.
+        // Jika sebelumnya membuka QR ruangan sebelum login, arahkan kembali ke sana.
         return redirect()->intended($request->user()->homeRoute());
     }
 

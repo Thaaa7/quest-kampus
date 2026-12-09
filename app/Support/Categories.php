@@ -19,9 +19,25 @@ class Categories
         'lainnya' => ['label' => 'Lainnya', 'short' => 'Kerusakan ini', 'icon' => 'more_horiz'],
     ];
 
+    public const SYMPTOMS = [
+        'ac' => ['AC tidak dingin', 'AC mati total', 'AC menetes / bocor', 'Suara AC berisik'],
+        'listrik' => ['Lampu mati / berkedip', 'Stop kontak rusak', 'Saklar tidak berfungsi', 'Kabel terkelupas'],
+        'proyektor' => ['Proyektor tidak menyala', 'Tampilan buram / redup', 'Kabel HDMI / VGA rusak', 'Layar tidak bisa turun'],
+        'furnitur' => ['Kursi patah / goyah', 'Meja rusak / miring', 'Papan tulis rusak'],
+        'air' => ['Keran bocor / rusak', 'Air tidak mengalir', 'Toilet tersumbat', 'Saluran air mampet'],
+        'internet' => ['Wi-Fi tidak ada koneksi', 'Sinyal Wi-Fi sangat lemah', 'Kabel LAN / port rusak'],
+        'pintu' => ['Kunci / gagang pintu rusak', 'Pintu sulit ditutup', 'Engsel longgar', 'Kaca jendela retak'],
+        'lainnya' => ['Kipas angin rusak', 'Speaker / audio bermasalah', 'Lantai licin / tergenang'],
+    ];
+
     public static function keys(): array
     {
         return array_keys(self::ALL);
+    }
+
+    public static function symptoms(): array
+    {
+        return self::SYMPTOMS;
     }
 
     public static function label(string $key): string

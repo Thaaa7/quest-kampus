@@ -1,99 +1,82 @@
 @php
-    $threshold = config('kampusquest.raid_boss.threshold');
-    $open = $room->openQuests;
+    use App\Support\Format;
+    $viaQr = $viaQr ?? false;
+    $backUrl = $viaQr ? route('beranda') : route('buildings.show', $room->building_id);
+    $backLabel = $viaQr ? 'Beranda' : $room->building->name;
+    $createUrl = $viaQr
+        ? route('report.create', $room->qr_token)
+        : route('report.direct.create', ['ruangan' => $room->id]);
 @endphp
-<x-layouts.mobile :title="$room->name" :back="route('scan')" back-label="Kembali ke pemindai" nav="pindai">
-    <section class="flex flex-col gap-xs">
-        <span class="font-code text-code-sm text-on-surface-variant">{{ $room->code }}</span>
-        <h1 class="font-headline text-headline">{{ $room->name }}</h1>
-        <p class="font-label text-label text-on-surface-variant">{{ $room->location() }}</p>
-    </section>
+<x-layouts.mobile :title="$room->code.' · '.$room->name" :nav="$viaQr ? 'pindai' : 'beranda'" :back="$backUrl" :back-label="$backLabel">
+    {{-- Header Ruangan dengan Wave Card sesuai Status Kondisi Ruangan --}}
+    <x-wave-card :tone="$room->conditionTone()" padding="p-lg sm:p-xl">
+        <div class="flex flex-wrap items-start justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+                <span class="font-code text-[13px] font-bold text-on-surface/80">{{ $room->code }}</span>
+                <h1 class="font-headline text-[22px] sm:text-[24px] font-bold text-on-surface">{{ $room->name }}</h1>
+                <p class="font-label text-label text-on-surface/80">{{ $room->location() }}</p>
+            </div>
+            <span class="floating-pill">{{ $room->conditionLabel() }}</span>
+        </div>
+        <div class="mt-lg flex flex-col gap-md border-t border-on-surface/10 pt-md sm:flex-row sm:items-center sm:justify-between">
+            <span class="font-caption text-[12px] text-on-surface/80">
+                {{ $viaQr ? 'Terverifikasi via QR (sesi 30 menit)' : 'Akses dari Dashboard' }} · {{ $room->openReports->count() }} laporan terbuka
+            </span>
+            <a href="{{ $createUrl }}" class="btn-primary btn-sm w-full sm:w-auto">
+                <x-icon name="add" class="h-4 w-4" /> Laporkan Kerusakan Baru
+            </a>
+        </div>
+    </x-wave-card>
 
-    <section class="card flex flex-col gap-sm p-lg" aria-labelledby="hp-title">
-        <h2 id="hp-title" class="font-label text-label">Kesehatan ruangan</h2>
-        <x-hp-meter :hp="$hp" />
-        <p class="meta">
-            @if ($open->isEmpty())
-                Tidak ada kerusakan aktif.
-            @else
-                Turun {{ 100 - $hp }} HP karena {{ $open->count() }} kerusakan aktif{{ $open->where('is_raid_boss', true)->isNotEmpty() ? ', termasuk Raid Boss' : '' }}.
-            @endif
-        </p>
-    </section>
+    <section class="flex flex-col gap-md" aria-labelledby="laporan-aktif-ruangan">
+        <div class="flex items-center justify-between">
+            <h2 id="laporan-aktif-ruangan" class="section-title">Laporan Aktif di Ruangan Ini</h2>
+            <span class="font-code text-code-sm text-on-surface-variant">{{ $room->openReports->count() }} aktif</span>
+        </div>
 
-    <section class="flex flex-col gap-md" aria-labelledby="active-title">
-        <h2 id="active-title" class="section-title">Kerusakan aktif ({{ $open->count() }})</h2>
-        @forelse ($open as $quest)
-            <article @class(['card flex flex-col gap-md p-lg', 'border-accent' => $quest->is_raid_boss && $quest->status === 'active'])>
-                <header class="flex items-center justify-between gap-sm">
-                    <span class="font-code text-code-sm text-on-surface-variant">#{{ $quest->number }}</span>
-                    <x-stamp :status="$quest->stamp()" />
-                </header>
-                <div class="flex items-start justify-between gap-md">
-                    <div class="flex min-w-0 flex-1 flex-col gap-xs">
-                        <span class="flex items-center gap-xs meta"><x-icon :name="$quest->categoryIcon()" class="h-4 w-4" />{{ $quest->categoryLabel() }}</span>
-                        <h4 class="card-title">{{ $quest->description }}</h4>
-                        <p class="meta">Dilaporkan {{ $quest->created_at->diffForHumans() }}</p>
-                    </div>
-                    <img src="{{ route('photo', [$quest, 'before']) }}" alt="Foto kerusakan {{ $quest->categoryShort() }} di {{ $room->name }}" width="48" height="48" loading="lazy" class="h-3xl w-3xl shrink-0 rounded-md border border-outline-variant object-cover">
-                </div>
-
-                @if ($quest->is_raid_boss)
-                    <div class="flex items-end justify-between gap-md">
-                        <p class="font-label text-label text-accent">{{ $quest->confirmations_count }} konfirmasi</p>
-                        <div class="flex flex-col items-end">
-                            <x-stopwatch :since="$quest->raid_boss_at" class="text-title text-accent" />
-                            <span class="meta">durasi kerusakan</span>
-                        </div>
-                    </div>
-                @else
-                    @php($recent = $quest->recentConfirmations())
-                    <div class="flex flex-col gap-xs">
-                        <div class="flex items-center justify-between gap-sm">
-                            <span class="meta">{{ $quest->confirmations_count }} mahasiswa sudah konfirmasi</span>
-                            <span class="font-caption text-caption text-primary">{{ $recent }}/{{ $threshold }} menuju Raid Boss</span>
-                        </div>
-                        <x-segments :value="$recent" :max="$threshold" :label="$recent.' dari '.$threshold.' konfirmasi dalam satu jam menuju Raid Boss'" />
-                    </div>
-                @endif
-
-                <footer>
-                    @if ($quest->reporter_id === $user->id)
-                        <a href="{{ route('quest.show', $quest) }}" class="btn-secondary w-full">Lihat tiket kamu</a>
-                    @elseif (in_array($quest->id, $confirmedIds))
-                        <a href="{{ route('quest.show', $quest) }}" class="btn-secondary w-full"><x-icon name="check" class="h-5 w-5" /> Sudah dikonfirmasi</a>
-                    @elseif ($quest->is_raid_boss)
-                        <a href="{{ route('quest.join', $quest) }}" class="btn-secondary w-full">Lihat tiket</a>
-                    @else
-                        <a href="{{ route('quest.join', $quest) }}" class="btn-secondary w-full">Join Party</a>
-                    @endif
-                </footer>
-            </article>
-        @empty
-            <p class="notice-info">Belum ada kerusakan aktif di ruangan ini. Kalau kamu menemukan masalah, tekan Laporkan kerusakan di bawah.</p>
-        @endforelse
-    </section>
-
-    <section class="flex flex-col gap-sm" aria-labelledby="history-title">
-        <h2 id="history-title" class="section-title">Riwayat perbaikan</h2>
-        @if ($history->isEmpty())
-            <p class="meta">Belum ada perbaikan yang tercatat di ruangan ini.</p>
+        @if ($room->openReports->isEmpty())
+            <div class="panel flex flex-col items-center gap-sm px-lg py-2xl text-center">
+                <x-icon name="check_circle" class="h-10 w-10 text-success" />
+                <p class="font-label text-label font-semibold text-on-surface">Tidak ada laporan kerusakan terbuka</p>
+                <p class="meta max-w-[40ch]">Jika menemukan kerusakan fasilitas di {{ $room->code }}, tekan tombol Laporkan Kerusakan Baru di atas.</p>
+            </div>
         @else
-            <ul class="divide-y divide-outline-variant border-y border-outline-variant">
-                @foreach ($history as $done)
-                    <li class="flex items-center justify-between gap-md py-md">
-                        <span class="flex min-w-0 items-center gap-sm">
-                            <x-icon :name="$done->categoryIcon()" class="h-5 w-5 text-on-surface-variant" />
-                            <span class="truncate font-label text-label">{{ $done->categoryShort() }}, selesai {{ \App\Support\Format::date($done->resolved_at) }}</span>
-                        </span>
-                        <span class="meta shrink-0">ditangani {{ \App\Support\Format::duration($done->ageSeconds()) }}</span>
-                    </li>
+            <div class="flex flex-col gap-md">
+                @foreach ($room->openReports as $report)
+                    @php($alreadyConfirmed = in_array($report->id, $confirmedIds, true))
+                    @php($isMine = $report->reporter_id === $user->id)
+                    <div class="flex flex-col gap-sm">
+                        <x-timeline-report-card :report="$report" />
+                        <div class="mt-xs flex flex-wrap items-center justify-between gap-md px-xs sm:justify-end">
+                            @if ($isMine)
+                                <span class="meta">Anda pembuat laporan ini</span>
+                            @elseif ($alreadyConfirmed)
+                                <span class="floating-pill text-success">Sudah Anda konfirmasi</span>
+                            @else
+                                <a href="{{ route('reports.confirm.show', $report) }}" class="btn-secondary btn-sm">Konfirmasi Masalah Ini</a>
+                            @endif
+                            <a href="{{ route('reports.show', $report) }}" class="btn-ghost btn-sm">Lihat Detail</a>
+                        </div>
+                    </div>
                 @endforeach
-            </ul>
+            </div>
         @endif
     </section>
 
-    <x-slot:sticky>
-        <a href="{{ route('quest.create', $room->qr_token) }}" class="btn-primary w-full">Laporkan kerusakan</a>
-    </x-slot:sticky>
+    @if ($history->isNotEmpty())
+        <section class="flex flex-col gap-md" aria-labelledby="riwayat-ruangan">
+            <h2 id="riwayat-ruangan" class="section-title">Perbaikan Terakhir di Ruangan Ini</h2>
+            <div class="flex flex-col gap-sm">
+                @foreach ($history as $item)
+                    <a href="{{ route('reports.show', $item) }}" class="card card-link flex items-center justify-between gap-md p-md">
+                        <div class="min-w-0">
+                            <span class="font-code text-[12px] text-on-surface-variant">{{ $item->categoryShort() }}</span>
+                            <p class="font-label text-label font-medium text-on-surface truncate">{{ $item->description }}</p>
+                        </div>
+                        <span class="meta shrink-0">Selesai {{ Format::date($item->resolved_at) }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </section>
+    @endif
 </x-layouts.mobile>

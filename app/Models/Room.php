@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
-#[Fillable(['building_id', 'code', 'name', 'floor'])]
+#[Fillable(['building_id', 'code', 'name', 'floor', 'qr_pin_x', 'qr_pin_y', 'qr_location_note', 'qr_needs_reprint'])]
 class Room extends Model
 {
     protected function casts(): array
@@ -16,6 +16,9 @@ class Room extends Model
         return [
             'floor' => 'integer',
             'qr_printed_at' => 'datetime',
+            'qr_pin_x' => 'float',
+            'qr_pin_y' => 'float',
+            'qr_needs_reprint' => 'boolean',
         ];
     }
 
@@ -36,14 +39,14 @@ class Room extends Model
         return $this->belongsTo(Building::class);
     }
 
-    public function quests(): HasMany
+    public function reports(): HasMany
     {
-        return $this->hasMany(Quest::class);
+        return $this->hasMany(Report::class);
     }
 
-    public function openQuests(): HasMany
+    public function openReports(): HasMany
     {
-        return $this->hasMany(Quest::class)->open();
+        return $this->hasMany(Report::class)->open();
     }
 
     public function scanUrl(): string
@@ -56,26 +59,64 @@ class Room extends Model
         return $this->building->name.($this->floor === null ? '' : ', Lantai '.$this->floor);
     }
 
-    /**
-     * HP dihitung dari quest yang masih terbuka, jadi tidak pernah selisih
-     * dengan data quest. Quest normal -20 HP, Raid Boss -80 HP.
-     */
-    public function hp(): int
+    /** Status kondisi ruangan operasional: mendesak, aktif, atau normal. */
+    public function conditionStatus(): string
     {
-        $config = config('kampusquest.hp');
-        $quests = $this->relationLoaded('openQuests') ? $this->openQuests : $this->openQuests()->get();
-        $penalty = $quests->sum(fn (Quest $q) => $q->is_raid_boss ? $config['raid_boss'] : $config['per_quest']);
-
-        return max(0, $config['max'] - $penalty);
-    }
-
-    public static function zoneFor(int $hp): string
-    {
-        $zones = config('kampusquest.hp.zones');
-        if ($hp >= $zones['sehat']) {
-            return 'sehat';
+        $reports = $this->relationLoaded('openReports') ? $this->openReports : $this->openReports()->get();
+        if ($reports->contains('is_urgent', true)) {
+            return 'mendesak';
         }
 
-        return $hp >= $zones['perhatian'] ? 'perhatian' : 'kritis';
+        return $reports->isNotEmpty() ? 'aktif' : 'normal';
+    }
+
+    public function conditionLabel(): string
+    {
+        return match ($this->conditionStatus()) {
+            'mendesak' => 'Mendesak',
+            'aktif' => 'Ada Laporan Aktif',
+            default => 'Normal',
+        };
+    }
+
+    public function conditionTone(): string
+    {
+        return match ($this->conditionStatus()) {
+            'mendesak' => 'red',
+            'aktif' => 'amber',
+            default => 'green',
+        };
+    }
+
+    public function hasPin(): bool
+    {
+        return $this->qr_pin_x !== null && $this->qr_pin_y !== null;
+    }
+
+    public function qrPinStatus(): string
+    {
+        if ($this->qr_needs_reprint) {
+            return 'reset';
+        }
+
+        return $this->qr_printed_at !== null ? 'terpasang' : 'belum_dicetak';
+    }
+
+    public function qrPinLabel(): string
+    {
+        return match ($this->qrPinStatus()) {
+            'reset' => 'Reset QR',
+            'terpasang' => 'QR Terpasang',
+            default => 'Belum Dicetak',
+        };
+    }
+
+    public function qrPinTone(): string
+    {
+        return match ($this->qrPinStatus()) {
+            'reset' => 'red',
+            'terpasang' => 'green',
+            default => 'amber',
+        };
     }
 }

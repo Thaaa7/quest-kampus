@@ -1,54 +1,38 @@
 {
-  "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff": {
-    "file": "assets/pixelify-sans-latin-500-normal-Bq6pAlou.woff",
-    "src": "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff"
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff": {
+    "file": "assets/plus-jakarta-sans-latin-400-normal-BDKaGhyp.woff",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff"
   },
-  "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff2": {
-    "file": "assets/pixelify-sans-latin-500-normal-DC052d-m.woff2",
-    "src": "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-500-normal.woff2"
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-400-normal.woff2"
   },
-  "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff": {
-    "file": "assets/pixelify-sans-latin-600-normal-BNlgYbDL.woff",
-    "src": "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff"
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff": {
+    "file": "assets/plus-jakarta-sans-latin-500-normal-DYtqi0QS.woff",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff"
   },
-  "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2": {
-    "file": "assets/pixelify-sans-latin-600-normal-Dd_Dy7u5.woff2",
-    "src": "node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-600-normal.woff2"
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-latin-500-normal-Bf-nb4oT.woff2",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-500-normal.woff2"
   },
-  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff": {
-    "file": "assets/space-grotesk-latin-400-normal-BnQMeOim.woff",
-    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff"
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff": {
+    "file": "assets/plus-jakarta-sans-latin-600-normal-BR_Ojra4.woff",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff"
   },
-  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2": {
-    "file": "assets/space-grotesk-latin-400-normal-CJ-V5oYT.woff2",
-    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-400-normal.woff2"
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-latin-600-normal-DLTa1BUW.woff2",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-600-normal.woff2"
   },
-  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff": {
-    "file": "assets/space-grotesk-latin-500-normal-CNSSEhBt.woff",
-    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff"
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff": {
+    "file": "assets/plus-jakarta-sans-latin-700-normal-DqEcQeE5.woff",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff"
   },
-  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2": {
-    "file": "assets/space-grotesk-latin-500-normal-lFbtlQH6.woff2",
-    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2"
-  },
-  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff": {
-    "file": "assets/space-grotesk-latin-600-normal-BflQw4A9.woff",
-    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff"
-  },
-  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2": {
-    "file": "assets/space-grotesk-latin-600-normal-DjKNqYRj.woff2",
-    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2"
-  },
-  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff": {
-    "file": "assets/space-grotesk-latin-700-normal-CwsQ-cCU.woff",
-    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff"
-  },
-  "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2": {
-    "file": "assets/space-grotesk-latin-700-normal-RjhwGPKo.woff2",
-    "src": "node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2"
+  "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2": {
+    "file": "assets/plus-jakarta-sans-latin-700-normal-CfpNZvy6.woff2",
+    "src": "node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-700-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-9EmlnIcK.css",
+    "file": "assets/app-BLBe7gqr.css",
     "name": "app",
     "names": [
       "app.css"
@@ -56,22 +40,18 @@
     "src": "resources/css/app.css",
     "isEntry": true,
     "assets": [
-      "assets/pixelify-sans-latin-500-normal-DC052d-m.woff2",
-      "assets/pixelify-sans-latin-500-normal-Bq6pAlou.woff",
-      "assets/pixelify-sans-latin-600-normal-Dd_Dy7u5.woff2",
-      "assets/pixelify-sans-latin-600-normal-BNlgYbDL.woff",
-      "assets/space-grotesk-latin-400-normal-CJ-V5oYT.woff2",
-      "assets/space-grotesk-latin-400-normal-BnQMeOim.woff",
-      "assets/space-grotesk-latin-500-normal-lFbtlQH6.woff2",
-      "assets/space-grotesk-latin-500-normal-CNSSEhBt.woff",
-      "assets/space-grotesk-latin-600-normal-DjKNqYRj.woff2",
-      "assets/space-grotesk-latin-600-normal-BflQw4A9.woff",
-      "assets/space-grotesk-latin-700-normal-RjhwGPKo.woff2",
-      "assets/space-grotesk-latin-700-normal-CwsQ-cCU.woff"
+      "assets/plus-jakarta-sans-latin-400-normal-Dhut76fR.woff2",
+      "assets/plus-jakarta-sans-latin-400-normal-BDKaGhyp.woff",
+      "assets/plus-jakarta-sans-latin-500-normal-Bf-nb4oT.woff2",
+      "assets/plus-jakarta-sans-latin-500-normal-DYtqi0QS.woff",
+      "assets/plus-jakarta-sans-latin-600-normal-DLTa1BUW.woff2",
+      "assets/plus-jakarta-sans-latin-600-normal-BR_Ojra4.woff",
+      "assets/plus-jakarta-sans-latin-700-normal-CfpNZvy6.woff2",
+      "assets/plus-jakarta-sans-latin-700-normal-DqEcQeE5.woff"
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-BntCXmpx.js",
+    "file": "assets/app-RUaqpUvo.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

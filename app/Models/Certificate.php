@@ -2,19 +2,17 @@
 
 namespace App\Models;
 
-use App\Support\Tiers;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'tier', 'serial', 'xp_at_issue', 'valid_reports', 'issued_at'])]
+#[Fillable(['user_id', 'tier', 'serial', 'valid_reports', 'issued_at'])]
 class Certificate extends Model
 {
     protected function casts(): array
     {
         return [
             'issued_at' => 'datetime',
-            'xp_at_issue' => 'integer',
             'valid_reports' => 'integer',
         ];
     }
@@ -31,7 +29,14 @@ class Certificate extends Model
 
     public function info(): array
     {
-        return Tiers::certificate($this->tier);
+        return config("laporfasilitas.certificates.{$this->tier}", [
+            'key' => $this->tier,
+            'name' => 'E-Sertifikat Kontribusi '.ucfirst($this->tier),
+            'label' => 'Kontribusi '.ucfirst($this->tier),
+            'code' => strtoupper(substr($this->tier, 0, 1)),
+            'skp' => $this->tier === 'utama' ? 10 : 5,
+            'min_valid_reports' => $this->tier === 'utama' ? 15 : 5,
+        ]);
     }
 
     public function verifyUrl(): string

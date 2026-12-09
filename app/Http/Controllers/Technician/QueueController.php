@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Technician;
 
 use App\Http\Controllers\Controller;
 use App\Models\Building;
-use App\Models\Quest;
-use App\Services\QuestService;
+use App\Models\Report;
+use App\Services\ReportService;
 use App\Support\Categories;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,99 +13,153 @@ use InvalidArgumentException;
 
 class QueueController extends Controller
 {
-    public function __construct(private QuestService $quests) {}
+    public function __construct(private ReportService $reports) {}
 
     public function index(Request $request)
     {
-        $tab = in_array($request->query('tab'), ['dikerjakan', 'selesai'], true) ? $request->query('tab') : 'antrean';
+        $validTabs = [Report::MENUNGGU, Report::SEDANG_DIKERJAKAN, Report::SELESAI, Report::DITOLAK];
+        $tab = in_array($request->query('tab'), $validTabs, true) ? $request->query('tab') : Report::MENUNGGU;
         $building = $request->integer('gedung') ?: null;
         $category = in_array($request->query('kategori'), Categories::keys(), true) ? $request->query('kategori') : null;
+        $priority = in_array($request->query('prioritas'), ['mendesak', 'normal'], true) ? $request->query('prioritas') : null;
+        $search = trim((string) $request->query('q', ''));
 
-        $base = fn () => Quest::query()
+        $base = fn () => Report::query()
             ->when($building, fn ($q) => $q->whereHas('room', fn ($r) => $r->where('building_id', $building)))
-            ->when($category, fn ($q) => $q->where('category', $category));
+            ->when($category, fn ($q) => $q->where('category', $category))
+            ->when($priority === 'mendesak', fn ($q) => $q->where('is_urgent', true))
+            ->when($priority === 'normal', fn ($q) => $q->where('is_urgent', false))
+            ->when($search !== '', function ($q) use ($search) {
+                $like = '%'.$search.'%';
+                $q->where(fn ($w) => $w->where('number', 'like', $like)
+                    ->orWhere('description', 'like', $like)
+                    ->orWhereHas('room', fn ($r) => $r->where('code', 'like', $like)->orWhere('name', 'like', $like)));
+            });
 
         $counts = [
-            'antrean' => $base()->where('status', Quest::ACTIVE)->count(),
-            'dikerjakan' => $base()->where('status', Quest::IN_PROGRESS)->count(),
-            'selesai' => $base()->where('status', Quest::RESOLVED)->where('resolved_at', '>=', today())->count(),
+            Report::MENUNGGU => $base()->where('status', Report::MENUNGGU)->count(),
+            Report::SEDANG_DIKERJAKAN => $base()->where('status', Report::SEDANG_DIKERJAKAN)->count(),
+            Report::SELESAI => $base()->where('status', Report::SELESAI)->where('resolved_at', '>=', today())->count(),
+            Report::DITOLAK => $base()->where('status', Report::DITOLAK)->count(),
         ];
 
+        $urgentList = $tab === Report::MENUNGGU && $priority !== 'normal'
+            ? $base()->where('status', Report::MENUNGGU)
+                ->where('is_urgent', true)
+                ->with(['room.building', 'reporter'])
+                ->withCount('confirmations')
+                ->orderByDesc('confirmations_count')
+                ->oldest()
+                ->get()
+            : collect();
+
         $query = match ($tab) {
-            'dikerjakan' => $base()->where('status', Quest::IN_PROGRESS)->orderByDesc('is_raid_boss')->oldest('started_at'),
-            'selesai' => $base()->where('status', Quest::RESOLVED)->where('resolved_at', '>=', today())->latest('resolved_at'),
-            default => $base()->where('status', Quest::ACTIVE)->orderByDesc('confirmations_count')->oldest(),
+            Report::SEDANG_DIKERJAKAN => $base()->where('status', Report::SEDANG_DIKERJAKAN)->orderByDesc('is_urgent')->oldest('started_at'),
+            Report::SELESAI => $base()->where('status', Report::SELESAI)->latest('resolved_at'),
+            Report::DITOLAK => $base()->where('status', Report::DITOLAK)->latest('rejected_at'),
+            default => $base()->where('status', Report::MENUNGGU)
+                ->when($priority !== 'mendesak', fn ($q) => $q->where('is_urgent', false))
+                ->orderByDesc('confirmations_count')
+                ->oldest(),
         };
 
-        $rows = $query->with(['room.building', 'room.openQuests', 'reporter'])->withCount('confirmations')->get();
+        $rows = $query->with(['room.building', 'reporter', 'rejector'])
+            ->withCount('confirmations')
+            ->paginate(12)
+            ->withQueryString();
 
-        // Raid Boss di tab antrean tampil sebagai panel di atas tabel.
-        $raids = $tab === 'antrean' ? $rows->where('is_raid_boss', true)->values() : collect();
-        $rows = $tab === 'antrean' ? $rows->where('is_raid_boss', false)->values() : $rows;
-
-        $selected = $rows->firstWhere('number', $request->query('pilih')) ?? $rows->first();
+        $selected = $rows->getCollection()->firstWhere('number', $request->query('pilih'))
+            ?? $urgentList->firstWhere('number', $request->query('pilih'))
+            ?? $rows->first()
+            ?? $urgentList->first();
 
         return view('technician.queue', [
             'tab' => $tab,
             'counts' => $counts,
-            'raids' => $raids,
+            'urgentList' => $urgentList,
             'rows' => $rows,
             'selected' => $selected,
             'buildings' => Building::orderBy('name')->get(),
             'building' => $building,
             'category' => $category,
+            'priority' => $priority,
+            'search' => $search,
             'categories' => Categories::ALL,
-            'filters' => array_filter(['gedung' => $building, 'kategori' => $category]),
+            'filters' => array_filter([
+                'gedung' => $building,
+                'kategori' => $category,
+                'prioritas' => $priority,
+                'q' => $search !== '' ? $search : null,
+            ]),
         ]);
     }
 
-    public function ticket(Quest $quest)
+    public function ticket(Report $report)
     {
-        $quest->load('room.building', 'room.openQuests', 'reporter', 'technician')->loadCount('confirmations');
+        $report->load('room.building', 'room.openReports', 'reporter', 'technician', 'rejector', 'auditor')
+            ->loadCount('confirmations');
 
-        return view('technician.ticket', ['quest' => $quest]);
+        return view('technician.ticket', [
+            'report' => $report,
+            'rejectReasons' => config('laporfasilitas.reject_reasons'),
+        ]);
     }
 
-    public function start(Request $request, Quest $quest)
+    public function start(Request $request, Report $report)
     {
         try {
-            $this->quests->start($request->user(), $quest);
+            $this->reports->start($request->user(), $report);
         } catch (InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('technician.ticket', $quest)->with('status', "Tiket {$quest->number} sedang kamu kerjakan.");
+        return redirect()->route('technician.ticket', $report)->with('status', "Laporan {$report->number} sedang Anda kerjakan.");
     }
 
-    public function resolve(Request $request, Quest $quest)
+    public function resolve(Request $request, Report $report)
     {
         $data = $request->validate([
-            'photo_after' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('kampusquest.photo_max_kb')],
+            'photo_after' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('laporfasilitas.photo_max_kb')],
             'technician_note' => ['nullable', 'string', 'max:500'],
         ], [
-            'photo_after.required' => 'Ambil foto bukti perbaikan dulu untuk menyelesaikan quest.',
-            'photo_after.image' => 'Foto belum terunggah. Periksa sinyal lalu coba lagi.',
-            'photo_after.max' => 'Foto terlalu besar. Ambil ulang dengan kamera.',
+            'photo_after.required' => 'Unggah atau ambil foto bukti perbaikan (After) terlebih dahulu.',
+            'photo_after.image' => 'Foto belum valid. Gunakan gambar JPG, PNG, atau WEBP.',
+            'photo_after.max' => 'Ukuran foto maksimal 8 MB.',
         ]);
 
         try {
-            $recipients = $this->quests->resolve($request->user(), $quest, $request->file('photo_after'), $data['technician_note'] ?? null);
+            $this->reports->resolve($request->user(), $report, $request->file('photo_after'), $data['technician_note'] ?? null);
         } catch (InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
         }
 
-        return redirect()->route('technician.ticket', $quest)->with('resolved', $recipients);
+        return redirect()->route('technician.ticket', $report)->with('resolved', true)->with('status', "Laporan {$report->number} selesai diperbaiki.");
     }
 
-    public function flag(Request $request, Quest $quest)
+    public function reject(Request $request, Report $report)
     {
-        $data = $request->validate([
-            'reason' => ['required', Rule::in(['Ditandai teknisi: kerusakan tidak ditemukan', 'Ditandai teknisi: foto tidak sesuai ruangan'])],
+        $data = $request->validateWithBag('reject', [
+            'reason' => ['required', Rule::in(config('laporfasilitas.reject_reasons'))],
             'technician_note' => ['nullable', 'string', 'max:500'],
+            'photo_rejection' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:'.config('laporfasilitas.photo_max_kb')],
+        ], [
+            'reason.required' => 'Pilih alasan penolakan laporan bodong.',
+            'photo_rejection.image' => 'Foto bukti kondisi lapangan tidak valid.',
         ]);
 
-        $this->quests->flag($quest, $data['reason'], $data['technician_note'] ?? null);
+        try {
+            $this->reports->rejectByTechnician(
+                $request->user(),
+                $report,
+                $data['reason'],
+                $data['technician_note'] ?? null,
+                $request->file('photo_rejection')
+            );
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
-        return redirect()->route('technician.queue')->with('status', "Tiket {$quest->number} dikirim ke admin untuk ditinjau.");
+        return redirect()->route('technician.queue', ['tab' => Report::DITOLAK])
+            ->with('status', "Laporan {$report->number} ditutup sebagai laporan tidak valid / bodong.");
     }
 }

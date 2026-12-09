@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Building;
-use App\Models\Quest;
+use App\Models\Report;
 use App\Models\Room;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,7 +27,7 @@ class RoomDataTest extends TestCase
         $kelas = Room::create(['building_id' => $gedungA->id, 'code' => 'A-105', 'name' => 'Ruang Kuliah A-105', 'floor' => 1]);
         Room::create(['building_id' => $perpus->id, 'code' => 'P-201', 'name' => 'Perpustakaan Lt 2', 'floor' => 2]);
         $token = $lab->qr_token;
-        $quest = Quest::create(['room_id' => $lab->id, 'reporter_id' => User::factory()->create()->id, 'category' => 'ac', 'description' => 'AC mati', 'photo_before' => 'x']);
+        $report = Report::create(['room_id' => $lab->id, 'reporter_id' => User::factory()->create()->id, 'category' => 'ac', 'description' => 'AC mati', 'photo_before' => 'x']);
 
         $this->runReplacement();
 
@@ -36,7 +36,7 @@ class RoomDataTest extends TestCase
         $this->assertSame('Lab Komputer Dasar', $lab->name);
         $this->assertSame(2, $lab->floor);
         $this->assertSame($token, $lab->qr_token, 'Token QR ruangan lama harus tetap sama');
-        $this->assertSame($lab->id, $quest->fresh()->room_id);
+        $this->assertSame($lab->id, $report->fresh()->room_id);
         $this->assertSame('FTK.E.2.02', $kelas->fresh()->code);
         $this->assertSame(22, Room::count());
         $this->assertNull(Building::where('code', 'A')->first(), 'Gedung contoh yang kosong dihapus');

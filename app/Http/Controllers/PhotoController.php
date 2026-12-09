@@ -2,14 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Quest;
+use App\Models\Report;
 use App\Support\PhotoStore;
 
 class PhotoController extends Controller
 {
-    public function __invoke(Quest $quest, string $which)
+    public function __invoke(Report $report, string $which)
     {
-        $path = $which === 'after' ? $quest->photo_after : $quest->photo_before;
+        $path = match ($which) {
+            'after' => $report->photo_after,
+            'rejection' => $report->photo_rejection,
+            default => $report->photo_before,
+        };
 
         abort_if(! $path, 404);
 

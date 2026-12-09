@@ -1,4 +1,13 @@
-@php use App\Support\Format; @endphp
+@php
+    use App\Support\Format;
+    $customLogo = public_path('images/logo-kampus.png');
+    $hasCustomLogo = is_file($customLogo);
+    $fallbackLogoSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">'
+        .'<rect x="4" y="4" width="48" height="48" rx="14" fill="#2563EB"/>'
+        .'<text x="28" y="34" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">LF</text>'
+        .'</svg>';
+    $logoSrc = $hasCustomLogo ? $customLogo : 'data:image/svg+xml;base64,'.base64_encode($fallbackLogoSvg);
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -7,60 +16,61 @@
 <style>
     @font-face { font-family: 'Jakarta'; font-weight: 400; src: url('{{ resource_path('fonts/PlusJakartaSans-Regular.ttf') }}') format('truetype'); }
     @font-face { font-family: 'Jakarta'; font-weight: 700; src: url('{{ resource_path('fonts/PlusJakartaSans-Bold.ttf') }}') format('truetype'); }
-    @font-face { font-family: 'PlexMono'; font-weight: 400; src: url('{{ resource_path('fonts/IBMPlexMono-Medium.ttf') }}') format('truetype'); }
     @page { margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: 'Jakarta', 'DejaVu Sans', sans-serif; color: #1B2420; font-size: 13px; }
-    .frame { position: absolute; top: 32px; left: 32px; right: 32px; bottom: 32px; border: 1px solid #1E5B4B; }
-    .inner { position: absolute; top: 40px; left: 48px; right: 48px; bottom: 40px; }
-    .mono { font-family: 'PlexMono', 'DejaVu Sans Mono', monospace; }
-    .muted { color: #4F5A54; }
-    .logo { display: inline-block; width: 56px; height: 56px; border: 1px dashed #8A8F86; color: #4F5A54; font-size: 8px; text-align: center; line-height: 56px; vertical-align: middle; }
-    .wordmark { display: inline-block; vertical-align: middle; margin-left: 12px; font-weight: 700; font-size: 18px; color: #1E5B4B; }
-    .serial { position: absolute; top: 18px; right: 0; font-size: 12px; }
-    .body { position: absolute; top: 120px; left: 0; width: 560px; }
-    .label { font-size: 12px; font-weight: 700; color: #1E5B4B; letter-spacing: 0.04em; text-transform: uppercase; }
-    .name { font-size: 40px; font-weight: 700; line-height: 46px; margin: 6px 0 4px; }
-    .facts { margin-top: 28px; border-collapse: collapse; }
-    .facts td { padding: 0 20px; border-left: 1px solid #D9D6CC; font-size: 13px; }
+    body { margin: 0; font-family: 'Jakarta', 'DejaVu Sans', sans-serif; color: #0F172A; font-size: 13px; background: #F7F9FC; }
+    .card-bg { position: absolute; top: 28px; left: 28px; right: 28px; bottom: 28px; background: #FFFFFF; border: 2px solid #2563EB; }
+    .top-band { position: absolute; top: 28px; left: 28px; right: 28px; height: 8px; background: #2563EB; }
+    .inner { position: absolute; top: 52px; left: 56px; right: 56px; bottom: 52px; }
+    .mono { font-family: 'Jakarta', 'DejaVu Sans', sans-serif; letter-spacing: 0.02em; }
+    .muted { color: #64748B; }
+    .logo-img { display: inline-block; width: 48px; height: 48px; vertical-align: middle; }
+    .wordmark { display: inline-block; vertical-align: middle; margin-left: 12px; font-weight: 700; font-size: 18px; color: #0F172A; }
+    .serial { position: absolute; top: 14px; right: 0; font-size: 12px; color: #2563EB; font-weight: 700; }
+    .body { position: absolute; top: 108px; left: 0; width: 600px; }
+    .label { font-size: 12px; font-weight: 700; color: #2563EB; letter-spacing: 0.05em; text-transform: uppercase; }
+    .name { font-size: 38px; font-weight: 700; line-height: 44px; margin: 8px 0 4px; color: #0F172A; }
+    .facts { margin-top: 26px; border-collapse: collapse; }
+    .facts td { padding: 0 22px; border-left: 1px solid #CBD5E1; font-size: 13px; }
     .facts td:first-child { padding-left: 0; border-left: 0; }
-    .facts strong { display: block; font-size: 18px; margin-top: 2px; }
-    .skp { margin-top: 24px; background: #E3EEEA; color: #1E5B4B; padding: 10px 14px; font-size: 12px; width: 420px; }
-    .issued { position: absolute; bottom: 0; left: 0; font-size: 12px; }
-    .qr { position: absolute; bottom: 0; right: 0; width: 200px; text-align: center; font-size: 11px; }
-    .qr img { width: 120px; height: 120px; }
+    .facts strong { display: block; font-size: 18px; margin-top: 3px; color: #0F172A; }
+    .skp { margin-top: 24px; background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; padding: 10px 14px; font-size: 12px; width: 480px; }
+    .issued { position: absolute; bottom: 0; left: 0; font-size: 12px; color: #475569; }
+    .qr { position: absolute; bottom: 0; right: 0; width: 210px; text-align: center; font-size: 11px; }
+    .qr img { width: 118px; height: 118px; border: 1px solid #E5EAF1; padding: 4px; background: #FFFFFF; }
 </style>
 </head>
 <body>
-<div class="frame"></div>
+<div class="card-bg"></div>
+<div class="top-band"></div>
 <div class="inner">
     <div>
-        <span class="logo">[LOGO KAMPUS]</span><span class="wordmark">Kampus Quest</span>
-        <span class="serial mono">No. seri {{ $certificate->serial }}</span>
+        <img src="{{ $logoSrc }}" alt="Logo Layanan" class="logo-img"><span class="wordmark">Lapor Fasilitas Kampus</span>
+        <span class="serial mono">No. Seri {{ $certificate->serial }}</span>
     </div>
 
     <div class="body">
         <div class="label">{{ $info['name'] }}</div>
         <p class="muted" style="margin: 18px 0 0;">Diberikan kepada</p>
         <div class="name">{{ $certificate->user->name }}</div>
-        <div class="muted"><span class="mono">{{ $certificate->user->identifier }}</span>, {{ $certificate->user->faculty }}</div>
-        <p style="margin-top: 20px; font-size: 14px; line-height: 21px;">Atas kontribusi aktif melaporkan dan memvalidasi kerusakan fasilitas kampus melalui Kampus Quest.</p>
+        <div class="muted"><span class="mono">{{ $certificate->user->identifier }}</span> · {{ $certificate->user->faculty ?: 'Sivitas Akademika' }}</div>
+        <p style="margin-top: 20px; font-size: 14px; line-height: 22px; color: #334155;">Atas kontribusi aktif dalam pelaporan kerusakan dan pemantauan pemeliharaan sarana prasarana melalui layanan resmi Lapor Fasilitas Kampus.</p>
 
         <table class="facts">
             <tr>
-                <td><span class="muted">Tier</span><strong>{{ $info['tier_name'] }}</strong></td>
-                <td><span class="muted">Total XP</span><strong>{{ Format::number($certificate->xp_at_issue) }}</strong></td>
-                <td><span class="muted">Laporan valid</span><strong>{{ $certificate->valid_reports }}</strong></td>
+                <td><span class="muted">Kategori Sertifikat</span><strong>{{ $info['label'] ?? $info['name'] }}</strong></td>
+                <td><span class="muted">Laporan Valid Selesai</span><strong>{{ $certificate->valid_reports }} Laporan</strong></td>
+                <td><span class="muted">Rekomendasi Konversi</span><strong>{{ $info['skp'] }} SKP</strong></td>
             </tr>
         </table>
 
-        <div class="skp">Rekomendasi konversi: setara {{ $info['skp'] }} SKP, divalidasi BEM melalui QR di sertifikat ini.</div>
+        <div class="skp">Keaslian e-sertifikat ini dapat diverifikasi secara publik oleh pengurus BEM melalui pemindai QR di sudut kanan bawah.</div>
     </div>
 
-    <div class="issued">Diterbitkan {{ Format::longDate($certificate->issued_at) }}</div>
+    <div class="issued">Diterbitkan pada {{ Format::longDate($certificate->issued_at) }}</div>
     <div class="qr">
         <img src="{{ $qr }}" alt="QR verifikasi">
-        <div style="margin-top: 4px; font-weight: 700;">Pindai untuk verifikasi</div>
+        <div style="margin-top: 5px; font-weight: 700; color: #0F172A;">Pindai untuk verifikasi</div>
         <div class="mono muted" style="font-size: 9px; margin-top: 2px;">{{ $certificate->verifyUrl() }}</div>
     </div>
 </div>

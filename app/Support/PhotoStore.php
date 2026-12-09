@@ -8,11 +8,11 @@ use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Tempat foto quest disimpan.
+ * Tempat foto laporan disimpan.
  *
  * Di laptop foto masuk ke disk lokal (storage/app/private). Di hosting yang
  * disknya terhapus setiap kali server tidur (Render paket gratis), set
- * KQ_PHOTO_STORE=database supaya foto ikut tersimpan di database.
+ * LF_PHOTO_STORE=database supaya foto ikut tersimpan di database.
  * Saat dibaca, database dicek dulu lalu disk, jadi foto lama tetap tampil
  * kalau mode penyimpanannya diganti.
  */
@@ -26,16 +26,16 @@ class PhotoStore
 
     public static function usesDatabase(): bool
     {
-        return config('kampusquest.photo_store') === 'database';
+        return config('laporfasilitas.photo_store') === 'database';
     }
 
-    public static function store(UploadedFile $file): string
+    public static function store(UploadedFile $file, string $folder = 'reports'): string
     {
         if (! self::usesDatabase()) {
-            return $file->store('quests', 'local');
+            return $file->store($folder, 'local');
         }
 
-        $path = 'quests/'.$file->hashName();
+        $path = $folder.'/'.$file->hashName();
         self::put($path, $file->get(), $file->getMimeType() ?: 'application/octet-stream');
 
         return $path;

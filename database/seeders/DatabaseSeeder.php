@@ -3,42 +3,52 @@
 namespace Database\Seeders;
 
 use App\Models\Building;
-use App\Models\Quest;
-use App\Models\QuestConfirmation;
+use App\Models\Report;
+use App\Models\ReportConfirmation;
 use App\Models\Room;
 use App\Models\User;
-use App\Services\XpService;
 use App\Support\Categories;
 use App\Support\PhotoStore;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 /**
- * Data contoh untuk mencoba semua layar. Semua nama dan angka di sini adalah
- * contoh: nama akun memakai pola "Mahasiswa Demo 01" dan foto berupa gambar
- * bertuliskan "Foto contoh", supaya tidak tertukar dengan data asli.
+ * Data contoh awal untuk mencoba seluruh alur pelaporan fasilitas kampus tanpa unsur game.
  */
 class DatabaseSeeder extends Seeder
 {
-    private XpService $xp;
-
     /** @var array<int, User> */
     private array $students = [];
 
-    public function run(XpService $xp): void
+    public function run(): void
     {
-        $this->xp = $xp;
-        $password = 'kampusquest';
+        $password = 'laporfasilitas';
 
-        $admin = User::create(['name' => 'Admin Demo', 'identifier' => 'ADM001', 'role' => User::ADMIN, 'password' => $password]);
-        $tech = User::create(['name' => 'Teknisi Demo', 'identifier' => 'TKN001', 'role' => User::TEKNISI, 'password' => $password]);
+        User::create([
+            'name' => 'Admin Sarpras Demo',
+            'identifier' => 'ADM001',
+            'role' => User::ADMIN,
+            'faculty' => 'Unit Sarpras FTK',
+            'is_active' => true,
+            'password' => $password,
+        ]);
+
+        $tech = User::create([
+            'name' => 'Teknisi Budi Demo',
+            'identifier' => 'TKN001',
+            'role' => User::TEKNISI,
+            'faculty' => 'Tim Pemeliharaan FTK',
+            'is_active' => true,
+            'password' => $password,
+        ]);
 
         for ($i = 1; $i <= 16; $i++) {
             $this->students[$i] = User::create([
-                'name' => sprintf('Mahasiswa Demo %02d', $i),
+                'name' => sprintf('Pelapor Demo %02d', $i),
                 'identifier' => sprintf('2210%03d', $i),
                 'role' => User::MAHASISWA,
-                'faculty' => $i <= 14 ? 'Fakultas Teknik' : 'Fakultas Ekonomi',
+                'faculty' => $i <= 14 ? 'Fakultas Teknik dan Kejuruan' : 'Fakultas Ekonomi',
+                'is_active' => true,
                 'password' => $password,
             ]);
         }
@@ -46,81 +56,100 @@ class DatabaseSeeder extends Seeder
         $rooms = $this->rooms();
         $s = $this->students;
 
-        // Raid Boss: AC Lab Komputer 302, 12 konfirmasi dalam 48 menit.
-        $raid = $this->quest($rooms['FTK.C.2.03.L'], $s[3], 'ac', 'AC tidak menyala sejak pagi, ruangan panas', now()->subMinutes(132));
-        $this->party($raid, [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], now()->subMinutes(126), 4);
-        $raid->forceFill(['is_raid_boss' => true, 'raid_boss_at' => now()->subMinutes(84)])->save();
+        // Prioritas Mendesak: AC Lab Komputer Dasar, 12 konfirmasi dalam 48 menit.
+        $urgent = $this->report($rooms['FTK.C.2.03.L'], $s[3], 'ac', 'AC tidak menyala sejak pagi, ruangan terasa panas', now()->subMinutes(132));
+        $this->confirmations($urgent, [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], now()->subMinutes(126), 4);
+        $urgent->forceFill(['is_urgent' => true, 'urgent_at' => now()->subMinutes(84)])->save();
 
-        // Antrean normal.
-        $lamp = $this->quest($rooms['FTK.E.2.02'], $s[1], 'listrik', 'Dua lampu depan mati', now()->subMinutes(190));
-        $this->party($lamp, [2, 3, 4, 5, 6], now()->subMinutes(170), 9);
-        $wifi = $this->quest($rooms['FTK.E.1.01.L'], $s[5], 'internet', 'Wi-Fi tidak terhubung di ruangan', now()->subMinutes(85));
-        $this->party($wifi, [6, 7, 8, 9], now()->subMinutes(80), 6);
-        $chair = $this->quest($rooms['FTK.G.2.02'], $s[7], 'furnitur', 'Kursi baris ketiga patah', now()->subMinutes(302));
-        $this->party($chair, [8, 9], now()->subMinutes(250), 30);
-        $tap = $this->quest($rooms['FTK.B.2.01.L'], $s[1], 'air', 'Wastafel di depan lab bocor terus', now()->subMinutes(160));
-        $this->party($tap, [10, 11], now()->subMinutes(140), 20);
-        $proj = $this->quest($rooms['FTK.C.1.03.L'], $s[9], 'proyektor', 'Proyektor berkedip saat dipakai', now()->subMinutes(22));
-        $this->party($proj, [10], now()->subMinutes(15), 1);
+        // Antrean normal menunggu.
+        $lamp = $this->report($rooms['FTK.E.2.02'], $s[1], 'listrik', 'Dua lampu depan mati dan berkedip', now()->subMinutes(190));
+        $this->confirmations($lamp, [2, 3, 4, 5, 6], now()->subMinutes(170), 9);
 
-        // Sedang dikerjakan.
-        $door = $this->quest($rooms['FTK.E.2.04'], $s[4], 'pintu', 'Pintu tidak bisa dikunci', now()->subMinutes(240));
-        $this->party($door, [1, 2, 3], now()->subMinutes(230), 15);
-        $door->forceFill(['status' => Quest::IN_PROGRESS, 'technician_id' => $tech->id, 'started_at' => now()->subMinutes(35)])->save();
+        $wifi = $this->report($rooms['FTK.E.1.01.L'], $s[5], 'internet', 'Wi-Fi tidak terhubung di ruangan', now()->subMinutes(85));
+        $this->confirmations($wifi, [6, 7, 8, 9], now()->subMinutes(80), 6);
 
-        // Ditandai untuk moderasi.
-        $flag1 = $this->quest($rooms['FTK.C.2.02.L'], $s[6], 'furnitur', 'Kursi patah di baris belakang', now()->subHours(5));
-        $flag1->forceFill(['flagged_reason' => 'Ditandai teknisi: kerusakan tidak ditemukan', 'flagged_at' => now()->subHours(2), 'technician_note' => 'Dicek pukul '.now()->subHours(2)->format('H.i').', semua kursi dalam kondisi baik.'])->save();
-        $flag2 = $this->quest($rooms['FTK.G.2.01'], $s[15], 'lainnya', 'Ada yang aneh di ruangan', now()->subHours(3));
-        $flag2->forceFill(['flagged_reason' => 'Deskripsi tidak berhubungan dengan fasilitas', 'flagged_at' => now()->subHours(3)])->save();
+        $chair = $this->report($rooms['FTK.G.2.02'], $s[7], 'furnitur', 'Kursi baris ketiga patah', now()->subMinutes(302));
+        $this->confirmations($chair, [8, 9], now()->subMinutes(250), 30);
 
-        // Riwayat selesai, tersebar di 30 hari terakhir supaya statistik terisi.
-        $history = [
+        $tap = $this->report($rooms['FTK.B.2.01.L'], $s[1], 'air', 'Wastafel di depan lab bocor terus', now()->subMinutes(160));
+        $this->confirmations($tap, [10, 11], now()->subMinutes(140), 20);
+
+        $proj = $this->report($rooms['FTK.C.1.03.L'], $s[9], 'proyektor', 'Proyektor berkedip saat dipakai', now()->subMinutes(22));
+        $this->confirmations($proj, [10], now()->subMinutes(15), 1);
+
+        // Sedang dikerjakan teknisi.
+        $door = $this->report($rooms['FTK.E.2.04'], $s[4], 'pintu', 'Pintu utama tidak bisa dikunci', now()->subMinutes(240));
+        $this->confirmations($door, [1, 2, 3], now()->subMinutes(230), 15);
+        $door->forceFill([
+            'status' => Report::SEDANG_DIKERJAKAN,
+            'technician_id' => $tech->id,
+            'started_at' => now()->subMinutes(35),
+        ])->save();
+
+        // Laporan ditandai sistem untuk audit (belum ditutup).
+        $flagged = $this->report($rooms['FTK.G.2.01'], $s[15], 'lainnya', 'Ada bunyi dengung dari sudut ruangan', now()->subHours(3));
+        $flagged->forceFill([
+            'flagged_reason' => '3 laporan dari akun yang sama dalam 10 menit',
+            'flagged_at' => now()->subHours(3),
+        ])->save();
+
+        // Laporan bodong yang ditutup langsung oleh teknisi.
+        $rejected = $this->report($rooms['FTK.C.2.02.L'], $s[1], 'furnitur', 'Kursi rusak di baris belakang', now()->subDays(2));
+        $rejected->forceFill([
+            'status' => Report::DITOLAK,
+            'rejected_by' => $tech->id,
+            'rejected_at' => now()->subDays(2)->addHours(2),
+            'reject_reason' => 'Kerusakan tidak ditemukan di lokasi',
+            'technician_note' => 'Sudah dicek di FTK.C.2.02.L, seluruh kursi dalam kondisi layak pakai.',
+        ])->save();
+
+        // Riwayat selesai dalam 30 hari terakhir:
+        // Pelapor Demo 01 (id 1) memiliki 5 laporan valid selesai (siap klaim Madya).
+        // Pelapor Demo 02 (id 2) memiliki 15 laporan valid selesai (siap klaim Madya & Utama).
+        $resolvedSeed = [
             ['FTK.C.2.03.L', 1, 'proyektor', 'Proyektor tidak menampilkan gambar', 6, 192],
-            ['FTK.C.2.03.L', 2, 'listrik', 'Lampu depan berkedip', 18, 105],
             ['FTK.E.2.02', 1, 'ac', 'AC bocor menetes ke meja', 3, 260],
-            ['FTK.E.2.04', 3, 'internet', 'Colokan LAN tidak berfungsi', 9, 75],
             ['FTK.G.2.02', 1, 'furnitur', 'Meja dosen goyang', 12, 410],
-            ['FTK.B.2.01.L', 5, 'air', 'Keran air di depan lab macet', 2, 55],
             ['FTK.E.1.01.L', 1, 'listrik', 'Stopkontak meja mati', 20, 300],
-            ['FTK.C.1.03.L', 6, 'pintu', 'Engsel jendela lepas', 25, 1500],
             ['FTK.C.2.02.L', 1, 'ac', 'AC berbunyi keras', 14, 140],
+
+            ['FTK.C.2.03.L', 2, 'listrik', 'Lampu depan berkedip', 18, 105],
             ['FTK.G.2.01', 2, 'proyektor', 'Kabel HDMI putus', 4, 95],
+            ['FTK.E.2.04', 2, 'internet', 'Colokan LAN tidak berfungsi', 9, 75],
+            ['FTK.B.2.01.L', 2, 'air', 'Keran air di depan lab macet', 2, 55],
+            ['FTK.C.1.03.L', 2, 'pintu', 'Engsel jendela lepas', 25, 320],
+            ['FTK.E.2.02', 2, 'furnitur', 'Papan tulis putih tergores berat', 15, 180],
+            ['FTK.G.2.02', 2, 'listrik', 'Lampu tengah padam total', 19, 130],
+            ['FTK.C.2.03.L', 2, 'internet', 'Akses poin Wi-Fi mati', 21, 90],
+            ['FTK.E.1.01.L', 2, 'ac', 'Remote AC tidak merespons', 22, 65],
+            ['FTK.E.2.04', 2, 'proyektor', 'Layar proyektor macet', 24, 210],
+            ['FTK.B.2.01.L', 2, 'pintu', 'Slot kunci jendela patah', 26, 110],
+            ['FTK.C.2.02.L', 2, 'listrik', 'Saklar lampu depan longgar', 27, 85],
+            ['FTK.G.2.01', 2, 'ac', 'Filter AC berdebu tebal', 28, 125],
+            ['FTK.C.1.03.L', 2, 'air', 'Dispenser ruang lab menetes', 11, 145],
+            ['FTK.E.2.02', 2, 'pintu', 'Penutup pintu otomatis lepas', 1, 70],
         ];
-        foreach ($history as $i => [$code, $reporter, $cat, $desc, $daysAgo, $minutes]) {
-            $created = now()->subDays($daysAgo)->setTime(9, 10 + $i);
-            $q = $this->quest($rooms[$code], $s[$reporter], $cat, $desc, $created);
-            $this->party($q, [($reporter % 14) + 1, (($reporter + 1) % 14) + 1], $created->copy()->addMinutes(10), 5);
-            $q->forceFill([
-                'status' => Quest::RESOLVED,
+
+        foreach ($resolvedSeed as $i => [$code, $reporterIdx, $cat, $desc, $daysAgo, $minutes]) {
+            $created = now()->subDays($daysAgo)->setTime(9, 10 + ($i % 40));
+            $r = $this->report($rooms[$code], $s[$reporterIdx], $cat, $desc, $created);
+            $this->confirmations($r, [($reporterIdx % 14) + 1, (($reporterIdx + 1) % 14) + 1], $created->copy()->addMinutes(10), 5);
+            $r->forceFill([
+                'status' => Report::SELESAI,
                 'technician_id' => $tech->id,
                 'started_at' => $created->copy()->addMinutes(intdiv($minutes, 2)),
                 'resolved_at' => $created->copy()->addMinutes($minutes),
-                'photo_after' => $this->photo($q, 'after'),
-                'technician_note' => 'Perbaikan contoh dari seeder.',
+                'photo_after' => $this->photo($r, 'after'),
+                'technician_note' => 'Perbaikan telah diselesaikan dan diuji normal.',
             ])->save();
-            $this->xp->award($q->reporter, 45, 'discoverer_bonus', "Quest {$q->number} selesai (First Discoverer)", $q);
-            $q->confirmations()->with('user')->get()->each(fn ($c) => $this->xp->award($c->user, 15, 'party', "Party {$q->number} selesai", $q));
-            \App\Models\XpTransaction::where('quest_id', $q->id)->whereIn('type', ['discoverer_bonus', 'party'])->update(['created_at' => $q->resolved_at, 'updated_at' => $q->resolved_at]);
         }
-        // Dua Raid Boss lama untuk grafik mingguan.
-        Quest::where('status', Quest::RESOLVED)->orderBy('id')->take(2)->get()
-            ->each(fn (Quest $q) => $q->forceFill(['is_raid_boss' => true, 'raid_boss_at' => $q->created_at->copy()->addMinutes(30)])->save());
 
-        // Satu laporan ditolak milik Mahasiswa Demo 01.
-        $rejected = $this->quest($rooms['FTK.C.2.02.L'], $s[1], 'furnitur', 'Kursi rusak', now()->subDays(8));
-        $rejected->forceFill(['status' => Quest::REJECTED, 'reject_reason' => 'Foto tidak sesuai ruangan', 'moderation_note' => 'Foto tidak menunjukkan ruangan FTK.C.2.02.L.', 'moderated_at' => now()->subDays(8)->addHours(3), 'moderator_id' => $admin->id])->save();
-        $this->xp->award($s[1], -20, 'rejected_penalty', "Laporan {$rejected->number} ditolak admin", $rejected);
-
-        // Saldo awal supaya tiap tier bisa dicoba: Demo 01 di Tier 1, Demo 02 bisa klaim sertifikat Madya, Demo 16 belum masuk peringkat.
-        $balances = [1 => 1240, 2 => 1560, 3 => 980, 4 => 760, 5 => 640, 6 => 610, 7 => 590, 8 => 560, 9 => 520, 10 => 505, 11 => 470, 12 => 430, 13 => 380, 14 => 300, 15 => 520, 16 => 320];
-        foreach ($balances as $i => $target) {
-            $student = $s[$i]->fresh();
-            $gap = $target - $student->xp;
-            if ($gap !== 0) {
-                $this->xp->award($student, $gap, 'seed_balance', 'Saldo XP data contoh');
-            }
-        }
+        // Dua laporan selesai sebelumnya yang sempat berstatus Mendesak untuk tren mingguan.
+        Report::where('status', Report::SELESAI)->orderBy('id')->take(2)->get()
+            ->each(fn (Report $r) => $r->forceFill([
+                'is_urgent' => true,
+                'urgent_at' => $r->created_at->copy()->addMinutes(30),
+            ])->save());
     }
 
     /** Ruangan asli FTK Undiksha dari database/data/ruangan-ftk.php. @return array<string, Room> */
@@ -131,10 +160,27 @@ class DatabaseSeeder extends Seeder
         foreach ($data['buildings'] as $code => $name) {
             $buildings[$code] = Building::create(['code' => $code, 'name' => $name]);
         }
+
+        $pins = [
+            'FTK.C.2.03.L' => [72.0, 35.0, 'Kusen pintu kiri (tinggi 140 cm)'],
+            'FTK.C.2.02.L' => [51.0, 35.0, 'Dinding samping pintu masuk lab'],
+            'FTK.C.1.03.L' => [60.0, 42.0, 'Samping papan nama ruangan'],
+            'FTK.E.2.02' => [38.0, 36.0, 'Pintu depan dekat saklar lampu'],
+            'FTK.E.2.04' => [68.0, 62.0, 'Kusen pintu kanan ruang kuliah'],
+        ];
+
         $rooms = [];
         foreach ($data['rooms'] as [$building, $code, $name, $floor]) {
-            $room = Room::create(['building_id' => $buildings[$building]->id, 'code' => $code, 'name' => $name, 'floor' => $floor]);
-            // Dua ruangan dibiarkan belum dicetak supaya status "Belum dicetak" bisa dicoba.
+            $room = Room::create([
+                'building_id' => $buildings[$building]->id,
+                'code' => $code,
+                'name' => $name,
+                'floor' => $floor,
+                'qr_pin_x' => $pins[$code][0] ?? null,
+                'qr_pin_y' => $pins[$code][1] ?? null,
+                'qr_location_note' => $pins[$code][2] ?? null,
+                'qr_needs_reprint' => false,
+            ]);
             if (! in_array($code, ['FTK.H.03', 'FTK ILKOM.A.02'], true)) {
                 $room->forceFill(['qr_printed_at' => Carbon::parse('2026-11-03 10:00')])->save();
             }
@@ -144,52 +190,55 @@ class DatabaseSeeder extends Seeder
         return $rooms;
     }
 
-    private function quest(Room $room, User $reporter, string $category, string $description, Carbon $at): Quest
+    private function report(Room $room, User $reporter, string $category, string $description, Carbon $at): Report
     {
-        $quest = Quest::create([
+        $report = Report::create([
             'room_id' => $room->id,
             'reporter_id' => $reporter->id,
             'category' => $category,
             'description' => $description,
             'photo_before' => 'pending',
         ]);
-        $quest->forceFill([
-            'number' => sprintf('KQ-%s-%04d', $at->format('ym'), $quest->id),
+        $report->forceFill([
+            'number' => sprintf('LP-%s-%04d', $at->format('ym'), $report->id),
+            'status' => Report::MENUNGGU,
             'created_at' => $at,
             'updated_at' => $at,
         ])->save();
-        $quest->forceFill(['photo_before' => $this->photo($quest, 'before')])->save();
-        $this->xp->award($reporter, 5, 'quest_created', "Quest {$quest->number} terbit", $quest);
-        \App\Models\XpTransaction::where('quest_id', $quest->id)->update(['created_at' => $at, 'updated_at' => $at]);
+        $report->forceFill(['photo_before' => $this->photo($report, 'before')])->save();
 
-        return $quest;
+        return $report;
     }
 
-    private function party(Quest $quest, array $studentIds, Carbon $start, int $stepMinutes): void
+    private function confirmations(Report $report, array $studentIds, Carbon $start, int $stepMinutes): void
     {
         foreach (array_values($studentIds) as $n => $id) {
-            if ($this->students[$id]->id === $quest->reporter_id) {
+            if ($this->students[$id]->id === $report->reporter_id) {
                 continue;
             }
-            $c = QuestConfirmation::create(['quest_id' => $quest->id, 'user_id' => $this->students[$id]->id]);
+            $c = ReportConfirmation::create([
+                'report_id' => $report->id,
+                'user_id' => $this->students[$id]->id,
+            ]);
             $c->forceFill(['created_at' => $start->copy()->addMinutes($n * $stepMinutes)])->save();
         }
     }
 
-    /** Gambar pengganti foto bertuliskan "Foto contoh", bukan foto asli. */
-    private function photo(Quest $quest, string $which): string
+    /** Gambar pengganti foto contoh untuk seeder. */
+    private function photo(Report $report, string $which): string
     {
-        $label = $which === 'after' ? 'Foto contoh: sesudah perbaikan' : 'Foto contoh: '.Categories::short($quest->category);
-        $bg = $which === 'after' ? '#E3EEEA' : '#E4E1D8';
+        $label = $which === 'after' ? 'Foto contoh: sesudah perbaikan' : 'Foto contoh: '.Categories::short($report->category);
+        $bg = $which === 'after' ? '#ECFDF5' : '#EFF6FF';
+        $stroke = $which === 'after' ? '#16A34A' : '#2563EB';
         $svg = <<<SVG
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
   <rect width="800" height="600" fill="{$bg}"/>
-  <rect x="24" y="24" width="752" height="552" fill="none" stroke="#8A8F86" stroke-width="2" stroke-dasharray="12 10"/>
-  <text x="400" y="290" text-anchor="middle" font-family="sans-serif" font-size="34" fill="#4F5A54">{$label}</text>
-  <text x="400" y="340" text-anchor="middle" font-family="monospace" font-size="24" fill="#4F5A54">{$quest->number}</text>
+  <rect x="24" y="24" width="752" height="552" rx="16" fill="none" stroke="{$stroke}" stroke-width="2" stroke-dasharray="12 10"/>
+  <text x="400" y="290" text-anchor="middle" font-family="sans-serif" font-size="32" fill="#0F172A">{$label}</text>
+  <text x="400" y="340" text-anchor="middle" font-family="monospace" font-size="24" fill="#64748B">{$report->number}</text>
 </svg>
 SVG;
-        $path = "quests/demo-{$quest->id}-{$which}.svg";
+        $path = "reports/demo-{$report->id}-{$which}.svg";
         PhotoStore::put($path, $svg, 'image/svg+xml');
 
         return $path;

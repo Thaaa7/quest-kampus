@@ -13,4 +13,9 @@ class Building extends Model
     {
         return $this->hasMany(Room::class);
     }
+
+    public function floorPlans(): HasMany
+    {
+        return $this->hasMany(FloorPlan::class);
+    }
 }

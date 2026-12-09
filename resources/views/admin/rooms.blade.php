@@ -1,17 +1,20 @@
 @php use App\Support\Format; @endphp
-<x-layouts.admin title="Data Kampus" active="rooms">
+<x-layouts.admin title="Ruangan & Cetak QR" active="rooms">
     <header class="flex flex-wrap items-center justify-between gap-md">
-        <h1 class="font-headline text-headline">Data Kampus</h1>
+        <div>
+            <h1 class="font-headline text-headline text-on-surface">Ruangan & Pembuatan / Cetak QR</h1>
+            <p class="meta">Tambah ruangan, pantau kondisi, reset token QR, dan cetak stiker QR ruangan.</p>
+        </div>
         <div class="flex flex-wrap gap-sm">
-            <button type="button" class="btn-secondary btn-sm" data-dialog-open="building-dialog" aria-haspopup="dialog">Tambah gedung</button>
-            <button type="button" class="btn-primary btn-sm" data-dialog-open="room-dialog" aria-haspopup="dialog" @disabled($buildings->isEmpty())>Tambah ruangan</button>
+            <button type="button" class="btn-secondary btn-sm" data-dialog-open="building-dialog" aria-haspopup="dialog">Tambah Gedung</button>
+            <button type="button" class="btn-primary btn-sm" data-dialog-open="room-dialog" aria-haspopup="dialog" @disabled($buildings->isEmpty())>Tambah Ruangan</button>
         </div>
     </header>
 
     @if ($buildings->isEmpty())
         <section class="card px-lg py-3xl text-center">
             <p class="font-title text-title">Belum ada gedung.</p>
-            <p class="meta mt-xs">Tambahkan gedung dulu, lalu ruangan di dalamnya.</p>
+            <p class="meta mt-xs">Tambahkan gedung terlebih dahulu, lalu tambahkan ruangan di dalamnya.</p>
         </section>
     @else
         <div class="grid items-start gap-xl lg:grid-cols-[240px_1fr]">
@@ -20,7 +23,7 @@
                     @foreach ($buildings as $b)
                         @php($isActive = $building && $building->id === $b->id)
                         <li>
-                            <a href="{{ route('admin.rooms', ['gedung' => $b->id]) }}" @class(['flex min-h-[48px] items-center justify-between px-lg py-md font-label text-label', 'bg-primary-container font-semibold text-on-primary-container' => $isActive, 'hover:bg-surface-muted' => ! $isActive]) @if ($isActive) aria-current="page" @endif>
+                            <a href="{{ route('admin.rooms', ['gedung' => $b->id]) }}" @class(['flex min-h-[46px] items-center justify-between px-lg py-md font-label text-label transition-colors duration-state-change ease-state-change', 'border-l-[3px] border-l-primary bg-primary-container/50 font-semibold text-primary' => $isActive, 'text-on-surface-variant hover:bg-surface-hover hover:text-on-surface' => ! $isActive]) @if ($isActive) aria-current="page" @endif>
                                 <span>{{ $b->name }}</span>
                                 <span class="font-code text-code-sm">{{ $b->rooms_count }}</span>
                             </a>
@@ -29,111 +32,164 @@
                 </ul>
             </nav>
 
-            <div class="flex min-w-0 flex-col gap-xl">
-            <form method="POST" action="{{ route('admin.rooms.print') }}" class="flex min-w-0 flex-col gap-md" target="_blank" data-require-checked>
-                @csrf
-                <section class="lg:card lg:overflow-x-auto" aria-label="Ruangan {{ $building->name }}">
-                    @if ($rooms->isEmpty())
-                        <p class="panel px-lg py-2xl text-center meta">{{ $building->name }} belum punya ruangan. Tekan Tambah ruangan.</p>
-                    @else
-                        <table class="table-stack w-full border-collapse lg:min-w-[640px]">
-                            <thead>
-                                <tr class="border-b border-outline-variant">
-                                    <th class="th pl-lg" scope="col"><span class="sr-only">Pilih</span></th>
-                                    <th class="th" scope="col">Kode</th>
-                                    <th class="th" scope="col">Nama ruangan</th>
-                                    <th class="th" scope="col">Lantai</th>
-                                    <th class="th" scope="col">HP</th>
-                                    <th class="th" scope="col">Tiket aktif</th>
-                                    <th class="th" scope="col">Stiker QR</th>
-                                    <th class="th pr-lg text-right" scope="col">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-outline-variant">
-                                @foreach ($rooms as $room)
-                                    @php($isPreview = $preview && $preview->id === $room->id)
-                                    <tr @class(['bg-primary-container' => $isPreview])>
-                                        <td class="td lg:pl-lg" data-label="Pilih untuk dicetak"><input type="checkbox" name="rooms[]" value="{{ $room->id }}" aria-label="Pilih {{ $room->code }}" class="h-5 w-5 rounded-sm border-outline text-primary focus:ring-primary"></td>
-                                        <td class="td" data-label="Kode"><a href="{{ route('admin.rooms', ['gedung' => $building->id, 'ruang' => $room->id]) }}" class="whitespace-nowrap font-code text-code-sm underline-offset-2 hover:underline" @if ($isPreview) aria-current="true" @endif>{{ $room->code }}</a></td>
-                                        <td class="td font-label text-label lg:min-w-[160px]" data-label="Nama">{{ $room->name }}</td>
-                                        <td class="td meta" data-label="Lantai">{{ $room->floor ?? '-' }}</td>
-                                        <td class="td" data-label="HP"><x-hp-meter :hp="$room->hp()" size="sm" /></td>
-                                        <td class="td font-code text-code-sm" data-label="Tiket aktif">{{ $room->openQuests->count() }}</td>
-                                        <td class="td" data-label="Stiker QR">
-                                            @if ($room->qr_printed_at)
-                                                <span class="meta">Dicetak {{ Format::date($room->qr_printed_at) }}</span>
-                                            @else
-                                                <x-stamp status="unprinted" />
-                                            @endif
-                                        </td>
-                                        <td class="td lg:pr-lg lg:text-right" data-label="Ubah">
-                                            <a href="{{ route('admin.rooms.edit', $room) }}" class="btn-icon" aria-label="Ubah ruangan {{ $room->code }}" title="Ubah ruangan"><x-icon name="edit" class="h-5 w-5" /></a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
+            <div class="flex min-w-0 flex-col gap-lg">
+                <form method="GET" action="{{ route('admin.rooms') }}" class="flex flex-wrap items-center gap-sm">
+                    <input type="hidden" name="gedung" value="{{ $building->id }}">
+                    <div class="relative min-w-[200px] flex-1 sm:max-w-[340px]">
+                        <label for="room-search" class="sr-only">Cari ruangan</label>
+                        <x-icon name="search" class="pointer-events-none absolute left-md top-1/2 h-5 w-5 -translate-y-1/2 text-on-surface-variant" />
+                        <input id="room-search" name="q" type="search" value="{{ $search }}" placeholder="Cari kode atau nama ruangan..." class="input py-sm pl-[42px] font-label text-label">
+                    </div>
+                    <button type="submit" class="btn-secondary btn-sm">Cari</button>
+                    @if ($search !== '')
+                        <a href="{{ route('admin.rooms', ['gedung' => $building->id]) }}" class="btn-ghost btn-sm">Reset</a>
                     @endif
-                </section>
-                @error('rooms')<p class="field-error" role="alert">{{ $message }}</p>@enderror
-                @if ($rooms->isNotEmpty())
-                    <div class="flex flex-wrap items-center justify-between gap-sm">
-                        <p class="meta">Centang ruangan, lalu cetak stikernya. Halaman cetak terbuka di tab baru.</p>
-                        <button type="submit" class="btn-primary btn-sm"><x-icon name="print" class="h-5 w-5" /> Cetak stiker QR</button>
-                    </div>
-                @endif
-            </form>
-            @if ($preview)
-                <aside class="card grid gap-lg p-lg md:grid-cols-[8cm_1fr] md:items-start" aria-labelledby="preview-title">
-                    @include('admin.partials.sticker', ['room' => $preview, 'qr' => $previewQr])
-                    <div class="flex flex-col gap-sm">
-                        <h2 id="preview-title" class="section-title">Pratinjau stiker {{ $preview->code }}</h2>
-                        <p class="meta">Ukuran asli 8 x 8 cm. Klik kode ruangan di tabel untuk melihat stiker ruangan lain.</p>
-                        <p class="meta">Isi QR: alamat unik ruangan ini. Ganti token di halaman ubah ruangan bila stiker hilang atau difoto orang lain.</p>
-                    </div>
-                </aside>
-            @endif
-            </div>
+                </form>
 
+                <form method="POST" action="{{ route('admin.rooms.print') }}" class="flex min-w-0 flex-col gap-md" target="_blank" data-require-checked>
+                    @csrf
+                    @if ($rooms->isNotEmpty())
+                        <label class="flex min-h-[44px] items-center gap-sm self-start rounded-lg border border-outline-variant bg-surface px-md py-xs font-label text-label lg:hidden">
+                            <input type="checkbox" data-check-all class="h-5 w-5 rounded-sm border-outline text-primary focus:ring-primary">
+                            Pilih semua ruangan ({{ $rooms->count() }})
+                        </label>
+                    @endif
+                    <section class="lg:card lg:overflow-x-auto" aria-label="Ruangan {{ $building->name }}">
+                        @if ($rooms->isEmpty())
+                            @if ($search !== '')
+                                <div class="panel flex flex-col items-center gap-sm px-lg py-2xl text-center">
+                                    <p class="meta">Tidak ada ruangan yang cocok dengan "{{ $search }}" di {{ $building->name }}.</p>
+                                    <a href="{{ route('admin.rooms', ['gedung' => $building->id]) }}" class="btn-secondary btn-sm">Tampilkan semua ruangan</a>
+                                </div>
+                            @else
+                                <p class="panel px-lg py-2xl text-center meta">{{ $building->name }} belum punya ruangan. Tekan Tambah Ruangan.</p>
+                            @endif
+                        @else
+                            <table class="table-stack w-full border-collapse lg:min-w-[660px]">
+                                <thead>
+                                    <tr class="border-b border-outline-variant">
+                                        <th class="th pl-lg" scope="col">
+                                            <input type="checkbox" data-check-all aria-label="Pilih semua ruangan di {{ $building->name }}" title="Pilih semua ruangan" class="h-5 w-5 rounded-sm border-outline text-primary focus:ring-primary">
+                                        </th>
+                                        <th class="th" scope="col">Kode</th>
+                                        <th class="th" scope="col">Nama Ruangan</th>
+                                        <th class="th" scope="col">Lantai</th>
+                                        <th class="th" scope="col">Kondisi</th>
+                                        <th class="th" scope="col">Laporan Aktif</th>
+                                        <th class="th" scope="col">Stiker QR</th>
+                                        <th class="th pr-lg text-right" scope="col">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-outline-variant">
+                                    @foreach ($rooms as $room)
+                                        @php($isHighlighted = $preview && $preview->id === $room->id && request()->has('ruang'))
+                                        @php($condStamp = match ($room->conditionStatus()) { 'mendesak' => 'mendesak', 'aktif' => 'sedang_dikerjakan', default => 'selesai' })
+                                        <tr @class(['hover:bg-surface-hover', 'bg-primary-container/60' => $isHighlighted])>
+                                            <td class="td lg:pl-lg" data-label="Pilih untuk dicetak">
+                                                <input type="checkbox" name="rooms[]" value="{{ $room->id }}" data-check-item aria-label="Pilih {{ $room->code }}" class="h-5 w-5 rounded-sm border-outline text-primary focus:ring-primary">
+                                            </td>
+                                            <td class="td" data-label="Kode">
+                                                <button type="button" data-sticker-open="{{ $room->id }}" data-sticker-code="{{ $room->code }}" class="whitespace-nowrap font-code text-code-sm font-semibold text-primary underline decoration-1 underline-offset-4 hover:text-primary-hover">
+                                                    {{ $room->code }}
+                                                </button>
+                                            </td>
+                                            <td class="td font-label text-label lg:min-w-[160px]" data-label="Nama">{{ $room->name }}</td>
+                                            <td class="td meta" data-label="Lantai">{{ $room->floor ?? '-' }}</td>
+                                            <td class="td" data-label="Kondisi">
+                                                <x-stamp :status="$condStamp" />
+                                            </td>
+                                            <td class="td font-code text-code-sm" data-label="Laporan Aktif">{{ $room->openReports->count() }}</td>
+                                            <td class="td" data-label="Stiker QR">
+                                                @if ($room->qr_printed_at)
+                                                    <span class="meta">Dicetak {{ Format::date($room->qr_printed_at) }}</span>
+                                                @else
+                                                    <x-stamp status="unprinted" />
+                                                @endif
+                                            </td>
+                                            <td class="td lg:pr-lg lg:text-right" data-label="Aksi">
+                                                <div class="inline-flex items-center gap-xs">
+                                                    <button type="button" class="btn-icon" data-sticker-open="{{ $room->id }}" data-sticker-code="{{ $room->code }}" aria-label="Pratinjau stiker QR {{ $room->code }}" title="Pratinjau stiker QR"><x-icon name="qr_code_2" class="h-5 w-5" /></button>
+                                                    <a href="{{ route('admin.rooms.edit', $room) }}" class="btn-icon" aria-label="Ubah ruangan {{ $room->code }}" title="Ubah ruangan"><x-icon name="edit" class="h-5 w-5" /></a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        @endif
+                    </section>
+                    @error('rooms')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+                    @if ($rooms->isNotEmpty())
+                        <div class="flex flex-wrap items-center justify-between gap-md pt-xs">
+                            <p class="meta">Centang ruangan, lalu cetak stiker QR-nya. Klik kode ruangan untuk pratinjau QR.</p>
+                            <button type="submit" class="btn-primary btn-sm w-full sm:w-auto"><x-icon name="print" class="h-5 w-5" /> Cetak Stiker QR <span data-checked-count></span></button>
+                        </div>
+                    @endif
+                </form>
+
+                @foreach ($rooms as $room)
+                    <template id="sticker-tpl-{{ $room->id }}">
+                        @include('admin.partials.sticker', ['room' => $room, 'qr' => $roomQrs[$room->id]])
+                    </template>
+                @endforeach
+            </div>
         </div>
     @endif
 
-    <dialog id="room-dialog" class="dialog" aria-labelledby="room-title" @if ($errors->room->any()) data-open-on-load @endif>
-        <form method="POST" action="{{ route('admin.rooms.store') }}" class="flex flex-col gap-lg p-xl">
-            @csrf
-            <div class="flex items-start justify-between gap-md">
-                <h2 id="room-title" class="section-title">Tambah ruangan</h2>
-                <button type="button" class="btn-icon -mr-sm -mt-sm" data-dialog-close aria-label="Tutup"><x-icon name="close" /></button>
+    <x-slot:after>
+        <dialog id="sticker-modal" class="dialog" aria-labelledby="sticker-modal-title">
+            <div class="flex flex-col gap-lg p-xl">
+                <div class="flex items-start justify-between gap-md">
+                    <h2 id="sticker-modal-title" class="section-title">Pratinjau Stiker QR</h2>
+                    <button type="button" class="btn-icon -mr-sm -mt-sm" data-dialog-close aria-label="Tutup"><x-icon name="close" /></button>
+                </div>
+                <div id="sticker-modal-body"></div>
+                <div class="flex flex-col gap-xs">
+                    <p class="meta">Ukuran asli 8 x 8 cm, siap cetak di kertas A4 melalui tabel ruangan.</p>
+                    <p class="meta">Bila stiker rusak atau disalahgunakan, buka halaman ubah ruangan dan centang Buat Ulang QR.</p>
+                </div>
+                <button type="button" class="btn-secondary btn-sm self-end" data-dialog-close>Tutup</button>
             </div>
-            @include('admin.partials.room-fields', ['bag' => $errors->room, 'room' => null, 'selectedBuilding' => old('building_id', $building?->id)])
-            <div class="flex justify-end gap-sm">
-                <button type="button" class="btn-secondary btn-sm" data-dialog-close>Batal</button>
-                <button type="submit" class="btn-primary btn-sm">Simpan ruangan</button>
-            </div>
-        </form>
-    </dialog>
+        </dialog>
 
-    <dialog id="building-dialog" class="dialog" aria-labelledby="building-title" @if ($errors->building->any()) data-open-on-load @endif>
-        <form method="POST" action="{{ route('admin.buildings.store') }}" class="flex flex-col gap-lg p-xl">
-            @csrf
-            <div class="flex items-start justify-between gap-md">
-                <h2 id="building-title" class="section-title">Tambah gedung</h2>
-                <button type="button" class="btn-icon -mr-sm -mt-sm" data-dialog-close aria-label="Tutup"><x-icon name="close" /></button>
-            </div>
-            <div class="flex flex-col gap-xs">
-                <label for="building_code" class="field-label">Kode gedung</label>
-                <input id="building_code" name="code" value="{{ $errors->building->any() ? old('code') : '' }}" maxlength="10" required placeholder="Contoh: D" @class(['input font-code uppercase', 'input-error' => $errors->building->has('code')])>
-                @if ($errors->building->has('code'))<p class="field-error">{{ $errors->building->first('code') }}</p>@endif
-            </div>
-            <div class="flex flex-col gap-xs">
-                <label for="building_name" class="field-label">Nama gedung</label>
-                <input id="building_name" name="name" value="{{ $errors->building->any() ? old('name') : '' }}" maxlength="100" required placeholder="Contoh: Gedung D" @class(['input', 'input-error' => $errors->building->has('name')])>
-                @if ($errors->building->has('name'))<p class="field-error">{{ $errors->building->first('name') }}</p>@endif
-            </div>
-            <div class="flex justify-end gap-sm">
-                <button type="button" class="btn-secondary btn-sm" data-dialog-close>Batal</button>
-                <button type="submit" class="btn-primary btn-sm">Simpan gedung</button>
-            </div>
-        </form>
-    </dialog>
+        <dialog id="room-dialog" class="dialog" aria-labelledby="room-title" @if ($errors->room->any()) data-open-on-load @endif>
+            <form method="POST" action="{{ route('admin.rooms.store') }}" class="flex flex-col gap-lg p-xl">
+                @csrf
+                <div class="flex items-start justify-between gap-md">
+                    <h2 id="room-title" class="section-title">Tambah Ruangan Baru</h2>
+                    <button type="button" class="btn-icon -mr-sm -mt-sm" data-dialog-close aria-label="Tutup"><x-icon name="close" /></button>
+                </div>
+                @include('admin.partials.room-fields', ['bag' => $errors->room, 'room' => null, 'selectedBuilding' => old('building_id', $building?->id)])
+                <div class="flex justify-end gap-sm">
+                    <button type="button" class="btn-secondary btn-sm" data-dialog-close>Batal</button>
+                    <button type="submit" class="btn-primary btn-sm">Simpan Ruangan</button>
+                </div>
+            </form>
+        </dialog>
+
+        <dialog id="building-dialog" class="dialog" aria-labelledby="building-title" @if ($errors->building->any()) data-open-on-load @endif>
+            <form method="POST" action="{{ route('admin.buildings.store') }}" class="flex flex-col gap-lg p-xl">
+                @csrf
+                <input type="hidden" name="from" value="rooms">
+                <div class="flex items-start justify-between gap-md">
+                    <h2 id="building-title" class="section-title">Tambah Gedung Baru</h2>
+                    <button type="button" class="btn-icon -mr-sm -mt-sm" data-dialog-close aria-label="Tutup"><x-icon name="close" /></button>
+                </div>
+                <div class="flex flex-col gap-xs">
+                    <label for="building_code" class="field-label">Kode gedung</label>
+                    <input id="building_code" name="code" value="{{ $errors->building->any() ? old('code') : '' }}" maxlength="10" required placeholder="Contoh: D" @class(['input font-code uppercase', 'input-error' => $errors->building->has('code')])>
+                    @if ($errors->building->has('code'))<p class="field-error">{{ $errors->building->first('code') }}</p>@endif
+                </div>
+                <div class="flex flex-col gap-xs">
+                    <label for="building_name" class="field-label">Nama gedung</label>
+                    <input id="building_name" name="name" value="{{ $errors->building->any() ? old('name') : '' }}" maxlength="100" required placeholder="Contoh: Gedung D" @class(['input', 'input-error' => $errors->building->has('name')])>
+                    @if ($errors->building->has('name'))<p class="field-error">{{ $errors->building->first('name') }}</p>@endif
+                </div>
+                <div class="flex justify-end gap-sm">
+                    <button type="button" class="btn-secondary btn-sm" data-dialog-close>Batal</button>
+                    <button type="submit" class="btn-primary btn-sm">Simpan Gedung</button>
+                </div>
+            </form>
+        </dialog>
+    </x-slot:after>
 </x-layouts.admin>

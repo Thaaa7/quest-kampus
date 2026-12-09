@@ -1,34 +1,38 @@
-@props(['quest', 'user', 'got' => null])
+@props(['report', 'user' => null])
 @php
-    $xp = config('kampusquest.xp');
-    $isReporter = $quest->reporter_id === $user->id;
+    $isReporter = $user && $report->reporter_id === $user->id;
+    $supporters = $report->confirmationsCount();
 @endphp
-{{-- Kartu tiket DESIGN.md: aset + ID, ruangan, status dan prioritas, metadata, lalu satu tautan detail. --}}
-<article {{ $attributes->class(['card flex flex-col gap-md p-lg', 'border-accent' => $quest->is_raid_boss && $quest->isOpen()]) }}>
+<article {{ $attributes->class(['card flex flex-col gap-md p-lg', 'border-accent/45' => $report->is_urgent && $report->isOpen()]) }}>
     <div class="flex items-start justify-between gap-md">
         <div class="flex min-w-0 items-start gap-sm">
-            <x-icon :name="$quest->categoryIcon()" class="mt-[2px] h-6 w-6 shrink-0 text-primary" />
-            <div class="flex min-w-0 flex-col">
-                <h3 class="font-label text-[18px] font-bold leading-[24px]">{{ $quest->description }}</h3>
-                <span class="font-code text-code-sm text-on-surface-variant">#{{ $quest->number }}</span>
+            <span class="mt-[2px] inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-inset text-on-surface-variant">
+                <x-icon :name="$report->categoryIcon()" class="h-5 w-5" />
+            </span>
+            <div class="flex min-w-0 flex-col gap-[2px]">
+                <span class="font-code text-code-sm text-on-surface-variant">#{{ $report->number }} · {{ $report->categoryLabel() }}</span>
+                <h3 class="card-title">{{ $report->description }}</h3>
             </div>
         </div>
-        @if ($quest->isOpen())
-            <span class="shrink-0 text-right"><span class="block font-code text-code font-bold text-gold">+{{ $isReporter ? $xp['discoverer_bonus'] : $xp['party'] }} XP</span><span class="meta">tertunda</span></span>
-        @elseif ($got !== null)
-            <span class="shrink-0 text-right"><span @class(['block font-code text-code font-bold', 'text-success' => $got >= 0, 'text-accent' => $got < 0])>{{ \App\Support\Format::xp($got, true) }}</span><span class="meta">{{ $quest->status === 'resolved' ? 'XP cair' : 'total' }}</span></span>
-        @endif
+        <x-stamp :status="$report->stamp()" class="shrink-0" />
     </div>
-    <p class="font-label text-label text-on-surface-variant">{{ $quest->room->code }}, {{ $quest->room->name }}</p>
-    <div class="flex flex-wrap items-center gap-sm">
-        <x-stamp :status="$quest->status" />
-        @if ($quest->is_raid_boss)
-            <x-stamp status="raid" />
-        @endif
-        <span class="meta">{{ $isReporter ? 'Pelapor pertama' : 'Sudah dikonfirmasi' }}, {{ $quest->partyCount() }} konfirmasi</span>
-    </div>
-    @if ($quest->status === 'rejected')
-        <p class="meta">{{ $quest->reject_reason }}. Ditinjau admin {{ \App\Support\Format::date($quest->moderated_at) }}.</p>
+    <p class="meta">{{ $report->room->code }}, {{ $report->room->name }} ({{ $report->room->building->name }})</p>
+    @if ($report->status === \App\Models\Report::DITOLAK)
+        <div class="alert-banner py-sm text-[13px]">
+            <strong>Alasan penolakan:</strong> {{ $report->reject_reason }}.
+            @if ($report->rejected_at)
+                <span class="block text-[12px] opacity-85">Ditutup {{ \App\Support\Format::date($report->rejected_at) }} · Tidak dihitung ke kuota sertifikat</span>
+            @endif
+        </div>
     @endif
-    <a href="{{ route('quest.show', $quest) }}" class="btn-secondary btn-sm self-start" aria-label="Lihat tiket {{ $quest->number }}">Lihat tiket</a>
+    <div class="flex flex-wrap items-center justify-between gap-sm border-t border-outline-variant pt-md">
+        <div class="flex flex-wrap items-center gap-sm">
+            @if ($user)
+                <span class="meta">{{ $isReporter ? 'Pelapor' : 'Pendukung Laporan' }} · {{ $supporters }} konfirmasi</span>
+            @else
+                <span class="meta">{{ $supporters }} konfirmasi</span>
+            @endif
+        </div>
+        <a href="{{ route('reports.show', $report) }}" class="link" aria-label="Lihat detail laporan {{ $report->number }}">Lihat detail</a>
+    </div>
 </article>

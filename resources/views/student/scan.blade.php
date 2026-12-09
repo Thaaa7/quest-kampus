@@ -1,53 +1,80 @@
-<x-layouts.mobile title="Pindai QR ruangan" heading="Pindai QR ruangan" nav="pindai" dark>
-    <x-slot:actions>
-        <button type="button" class="btn-icon text-on-camera-surface hover:bg-white/10" data-torch hidden aria-label="Nyalakan senter" aria-pressed="false">
-            <x-icon name="flashlight_on" />
-        </button>
-    </x-slot:actions>
-
+<x-layouts.mobile title="Pindai atau Upload QR" heading="Pindai QR Ruangan" subtitle="Arahkan kamera ke stiker QR atau unggah gambar QR ruangan" nav="pindai">
     <div data-scanner data-prefix="{{ $roomUrlPrefix }}" class="flex flex-1 flex-col gap-xl">
-        <section id="scan-live" class="flex flex-col items-center gap-xl">
-            <div class="relative w-full overflow-hidden rounded-lg">
-                <video class="aspect-[3/4] w-full bg-black object-cover" autoplay playsinline muted aria-label="Tampilan kamera"></video>
-                <div class="scan-frame pointer-events-none absolute left-1/2 top-1/2 h-[240px] w-[240px] -translate-x-1/2 -translate-y-1/2" aria-hidden="true"></div>
+        <section id="scan-live" class="flex flex-col items-center gap-lg">
+            <div class="relative w-full overflow-hidden rounded-2xl border border-outline-variant bg-camera-surface shadow-sm">
+                <video class="aspect-[3/4] max-h-[420px] w-full bg-black object-cover" autoplay playsinline muted aria-label="Tampilan kamera pemindai QR"></video>
+                <div class="scan-frame pointer-events-none absolute left-1/2 top-1/2 h-[220px] w-[220px] -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
+                    <span class="scan-line"></span>
+                </div>
+                <div class="pointer-events-none absolute inset-x-0 bottom-md flex justify-center px-md">
+                    <span class="rounded-full border border-white/20 bg-camera-surface/85 px-md py-xs font-label text-caption text-on-camera-surface">Mencari stiker QR ruangan...</span>
+                </div>
             </div>
-            <p class="text-center font-label text-label">Arahkan kamera ke stiker QR di pintu atau dinding ruangan.</p>
-            <p class="notice-info w-full" role="status" data-scan-hint hidden>Belum terbaca? Jauhkan HP sekitar 20 sampai 30 cm sampai QR terlihat tajam, coba Ganti kamera, atau pakai Foto QR di bawah.</p>
-            <button type="button" class="btn-secondary btn-sm" data-camera-switch hidden>
-                <x-icon name="cameraswitch" class="h-5 w-5" />
-                Ganti kamera
-            </button>
-            <div class="flex w-full items-start gap-sm rounded border-2 border-outline bg-surface p-md text-on-surface">
-                <x-icon name="info" class="h-5 w-5 text-primary" />
-                <p class="font-label text-label">Kamu hanya bisa melapor dan mengonfirmasi dari ruangan yang QR-nya kamu pindai. Aturan ini mencegah laporan palsu.</p>
+
+            <div class="flex w-full flex-wrap items-center justify-center gap-sm">
+                <button type="button" class="btn-secondary btn-sm" data-torch hidden aria-pressed="false">
+                    <x-icon name="flashlight_on" class="h-5 w-5" /> Senter
+                </button>
+                <button type="button" class="btn-secondary btn-sm" data-camera-switch hidden>
+                    <x-icon name="cameraswitch" class="h-5 w-5" /> Ganti Kamera
+                </button>
+                <button type="button" class="btn-ghost btn-sm" data-dialog-open="scan-help" aria-haspopup="dialog">
+                    <x-icon name="info" class="h-5 w-5" /> Cara Pindai
+                </button>
             </div>
+
+            <p class="notice-info flex w-full items-start gap-sm">
+                <x-icon name="info" class="h-5 w-5 shrink-0 text-primary" />
+                <span class="font-label text-label">Sesi pindai QR berlaku 30 menit sebagai bukti kehadiran langsung di ruangan.</span>
+            </p>
+            <p class="notice-info w-full" role="status" data-scan-hint hidden>QR belum terbaca? Dekatkan/jauhkan kamera 20-30 cm, nyalakan Senter, atau gunakan Upload Gambar QR di bawah.</p>
         </section>
 
-        <section id="scan-denied" hidden class="flex flex-col items-center gap-lg rounded-lg bg-surface px-lg py-2xl text-center text-on-surface">
+        <section id="scan-denied" hidden class="card flex flex-col items-center gap-lg px-lg py-2xl text-center">
             <x-icon name="no_photography" class="h-12 w-12 text-on-surface-variant" />
             <h2 class="section-title">Kamera belum diizinkan</h2>
-            <p class="text-body text-on-surface-variant" data-denied-reason>Izinkan akses kamera untuk memindai QR ruangan. Buka pengaturan situs di browser, ubah izin Kamera menjadi Izinkan, lalu muat ulang halaman ini.</p>
-            <a href="{{ route('scan') }}" class="btn-primary w-full">Coba lagi</a>
+            <p class="text-body text-on-surface-variant" data-denied-reason>Izinkan akses kamera pada browser untuk memindai QR langsung, atau unggah gambar QR di kartu bawah.</p>
+            <a href="{{ route('scan') }}" class="btn-secondary btn-sm mt-xs">Coba Aktifkan Kamera Lagi</a>
         </section>
 
-        <section class="flex flex-col gap-sm" aria-labelledby="scan-photo-title">
-            <h2 id="scan-photo-title" class="font-label text-label">Kamera tidak menangkap QR?</h2>
-            <label class="btn-secondary w-full cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-[3px] focus-within:outline-focus">
-                <x-icon name="photo_camera" class="h-5 w-5" />
-                Foto QR
-                <input type="file" accept="image/*" capture="environment" class="sr-only" data-scan-photo>
-            </label>
-            <p class="font-label text-label" role="status" data-scan-photo-status hidden></p>
-            <p class="font-label text-label opacity-80">Foto stiker dari dekat, atau buka aplikasi kamera bawaan HP lalu arahkan ke stiker.</p>
-        </section>
+        <x-wave-card tone="blue" padding="p-lg sm:p-xl" aria-labelledby="scan-photo-title">
+            <div class="flex flex-col gap-lg">
+                <div>
+                    <h2 id="scan-photo-title" class="font-title text-[17px] font-bold text-on-surface">Upload Gambar QR dari Galeri / Perangkat</h2>
+                    <p class="font-label text-[13px] text-on-surface/80 mt-xs">Cocok jika Anda memakai laptop atau sudah memfoto stiker QR ruangan terlebih dahulu.</p>
+                </div>
+                {{-- Tanpa atribut capture agar browser membuka galeri/file picker di semua perangkat --}}
+                <label class="btn-primary w-full cursor-pointer">
+                    <x-icon name="photo_camera" class="h-5 w-5" />
+                    Upload Gambar QR (JPG / PNG / WEBP)
+                    <input type="file" accept="image/*" class="sr-only" data-scan-photo>
+                </label>
+                <p class="font-label text-label text-on-surface" role="status" data-scan-photo-status hidden></p>
+            </div>
+        </x-wave-card>
     </div>
 
     <x-slot:after>
-        <dialog id="scan-unknown" class="dialog mb-0 w-full max-w-[480px] rounded-b-none sm:mb-auto sm:rounded-lg" aria-labelledby="scan-unknown-title">
+        <dialog id="scan-unknown" class="dialog mb-0 w-full max-w-[480px] rounded-b-none sm:mb-auto sm:rounded-xl" aria-labelledby="scan-unknown-title">
             <div class="flex flex-col gap-md p-xl">
-                <h2 id="scan-unknown-title" class="section-title">QR ini bukan stiker ruangan</h2>
-                <p class="text-body text-on-surface-variant">Cari stiker bertuliskan Kampus Quest di dekat pintu ruangan.</p>
-                <button type="button" class="btn-primary w-full" data-scan-retry>Pindai ulang</button>
+                <h2 id="scan-unknown-title" class="section-title">QR Ini Bukan Stiker Ruangan</h2>
+                <p class="text-body text-on-surface-variant">QR yang dipindai tidak terdaftar di sistem Lapor Fasilitas Kampus. Pastikan Anda memindai stiker QR resmi di pintu ruangan.</p>
+                <button type="button" class="btn-primary w-full" data-scan-retry>Pindai Ulang</button>
+            </div>
+        </dialog>
+
+        <dialog id="scan-help" class="dialog mb-0 w-full max-w-[480px] rounded-b-none sm:mb-auto sm:rounded-xl" aria-labelledby="scan-help-title">
+            <div class="flex flex-col gap-md p-xl">
+                <div class="flex items-start justify-between gap-md">
+                    <h2 id="scan-help-title" class="section-title">Cara Pindai QR Ruangan</h2>
+                    <button type="button" class="btn-icon -mr-sm -mt-sm" data-dialog-close aria-label="Tutup"><x-icon name="close" /></button>
+                </div>
+                <ol class="flex list-decimal flex-col gap-sm pl-lg font-body text-body text-on-surface-variant">
+                    <li>Arahkan kamera ke stiker QR ruangan dengan jarak 20 sampai 30 cm hingga fokus.</li>
+                    <li>Setelah halaman profil ruangan terbuka, Anda dapat membuat laporan baru atau mengonfirmasi laporan yang sudah ada (berlaku 30 menit).</li>
+                    <li>Jika kamera tidak tersedia atau gambar buram, gunakan tombol <strong>Upload Gambar QR</strong> dari penyimpanan perangkat.</li>
+                </ol>
+                <button type="button" class="btn-primary w-full" data-dialog-close>Mengerti</button>
             </div>
         </dialog>
     </x-slot:after>

@@ -1,17 +1,20 @@
 @props(['status', 'size' => 'sm'])
 @php
-    // Label status dan prioritas dari DESIGN.md: teks berwarna di panel gelap dengan garis tepi senada.
     $map = [
-        'active' => ['Terbuka', 'border-primary text-primary'],
-        'in_progress' => ['Sedang dikerjakan', 'border-secondary text-secondary'],
-        'resolved' => ['Selesai', 'border-success text-success'],
-        'raid' => ['Raid Boss', 'border-accent text-accent'],
-        'rejected' => ['Ditolak', 'border-accent text-accent'],
-        'valid' => ['Sertifikat sah', 'border-success text-success'],
-        'notfound' => ['Tidak terdaftar', 'border-accent text-accent'],
-        'unprinted' => ['Belum dicetak', 'border-secondary text-secondary'],
+        'menunggu' => ['Menunggu', 'bg-primary-container text-on-primary-container border-primary/25', 'bg-primary'],
+        'sedang_dikerjakan' => ['Sedang dikerjakan', 'bg-secondary-container text-secondary border-secondary/25', 'bg-secondary-fill'],
+        'selesai' => ['Selesai', 'bg-success-container text-success border-success/25', 'bg-success'],
+        'mendesak' => ['Mendesak', 'bg-accent-container text-on-accent-container border-accent/30', 'bg-accent'],
+        'ditolak' => ['Ditolak / Bodong', 'bg-accent-container text-on-accent-container border-accent/30', 'bg-accent'],
+        'valid' => ['Sertifikat sah', 'bg-success-container text-success border-success/30', 'bg-success'],
+        'notfound' => ['Tidak terdaftar', 'bg-accent-container text-on-accent-container border-accent/30', 'bg-accent'],
+        'unprinted' => ['Belum dicetak', 'bg-secondary-container text-secondary border-secondary/25', 'bg-secondary-fill'],
+        'aktif' => ['Aktif', 'bg-success-container text-success border-success/25', 'bg-success'],
+        'nonaktif' => ['Nonaktif', 'bg-accent-container text-on-accent-container border-accent/25', 'bg-accent'],
     ];
-    [$label, $colors] = $map[$status] ?? [ucfirst($status), 'border-outline text-on-surface-variant'];
-    $sizing = $size === 'lg' ? 'px-md py-xs text-[14px] leading-[20px]' : 'px-sm py-[2px] text-[13px] leading-[18px]';
+    [$label, $pill, $dot] = $map[$status] ?? [ucfirst(str_replace('_', ' ', (string) $status)), 'bg-surface-inset text-on-surface-variant border-outline-variant', 'bg-outline'];
+    $sizing = $size === 'lg' ? 'px-md py-xs text-[13px] leading-[18px]' : 'px-sm py-[3px] text-[12px] leading-[16px]';
 @endphp
-<span {{ $attributes->class(['inline-flex items-center whitespace-nowrap rounded-full border bg-surface-inset font-label font-semibold', $colors, $sizing]) }}>{{ $label }}</span>
+<span {{ $attributes->class(['inline-flex items-center gap-[6px] whitespace-nowrap rounded-full border font-label font-medium', $pill, $sizing]) }}>
+    <span class="h-[6px] w-[6px] shrink-0 rounded-full {{ $dot }}" aria-hidden="true"></span>{{ $label }}
+</span>

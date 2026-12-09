@@ -2,36 +2,54 @@
     use App\Support\Format;
     $info = $certificate?->info();
 @endphp
-<x-layouts.mobile title="Verifikasi e-sertifikat" heading="Verifikasi e-sertifikat">
-    <form method="GET" action="{{ route('verify') }}" class="flex flex-col gap-sm" data-submitting="Memeriksa nomor seri…">
-        <label for="seri" class="field-label">Nomor seri sertifikat</label>
-        <input id="seri" name="seri" value="{{ $serial }}" required maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: KQ-M-2026-000418" class="input font-code uppercase">
-        <button type="submit" class="btn-primary w-full">Cek sertifikat</button>
-        <p class="meta">Atau pindai QR di sertifikat dengan kamera ponsel. Halaman ini terbuka tanpa login.</p>
+<x-layouts.mobile title="Verifikasi E-Sertifikat" heading="Verifikasi Keaslian E-Sertifikat">
+    <form method="GET" action="{{ route('verify') }}" class="card flex flex-col gap-lg p-lg sm:p-xl" data-submitting="Memeriksa nomor seri…">
+        <div class="flex flex-col gap-xs">
+            <label for="seri" class="field-label">Nomor seri e-sertifikat</label>
+            <input id="seri" name="seri" value="{{ $serial }}" required maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Contoh: LFK-M-2026-000001" class="input font-code uppercase">
+        </div>
+        <button type="submit" class="btn-primary w-full">Cek Keaslian Sertifikat</button>
+        <p class="meta">Halaman publik tanpa login. Pengurus BEM dapat memindai QR pada file PDF sertifikat atau mengetikkan nomor serinya.</p>
     </form>
 
     @if ($serial && $certificate)
-        <section class="card flex flex-col gap-lg p-lg" aria-labelledby="result-title">
-            <h2 id="result-title" class="sr-only">Hasil verifikasi</h2>
-            <x-stamp status="valid" size="lg" class="self-start" />
-            <dl class="grid grid-cols-[136px_1fr] gap-x-md gap-y-sm font-label text-label">
-                <dt class="meta">Nama</dt><dd>{{ $certificate->user->name }}</dd>
-                <dt class="meta">NIM</dt><dd class="font-code">{{ $certificate->user->identifier }}</dd>
-                <dt class="meta">Fakultas</dt><dd>{{ $certificate->user->faculty }}</dd>
-                <dt class="meta">Jenis</dt><dd>{{ $info['name'] }}</dd>
-                <dt class="meta">Tier</dt><dd>{{ $info['tier_name'] }}</dd>
-                <dt class="meta">Total XP</dt><dd>{{ Format::number($certificate->xp_at_issue) }} <span class="meta">(saat diterbitkan)</span></dd>
-                <dt class="meta">Laporan valid</dt><dd>{{ $certificate->valid_reports }}</dd>
-                <dt class="meta">Diterbitkan</dt><dd>{{ Format::longDate($certificate->issued_at) }}</dd>
-                <dt class="meta">Nomor seri</dt><dd class="font-code">{{ $certificate->serial }}</dd>
-                <dt class="meta">Rekomendasi</dt><dd class="font-semibold text-primary">{{ $info['skp'] }} SKP</dd>
-            </dl>
-        </section>
-        <p class="meta">Halaman ini membaca data langsung dari sistem Kampus Quest, {{ Format::longDate(now()) }} pukul {{ Format::time(now()) }}.</p>
+        <x-wave-card tone="green" padding="p-lg sm:p-xl" aria-labelledby="result-title">
+            <h2 id="result-title" class="sr-only">Hasil verifikasi sertifikat sah</h2>
+            <div class="flex flex-wrap items-center justify-between gap-sm mb-md">
+                <x-stamp status="valid" size="lg" />
+                <span class="floating-pill font-code text-[12px]">{{ $certificate->serial }}</span>
+            </div>
+            <p class="font-headline text-[22px] font-bold text-on-surface">{{ $certificate->user->name }}</p>
+            <p class="font-label text-label text-on-surface/80 mb-lg">
+                <span class="font-code">{{ $certificate->user->identifier }}</span> · {{ $certificate->user->faculty ?: 'Sivitas Akademika' }}
+            </p>
+            <div class="grid grid-cols-2 gap-sm sm:grid-cols-4">
+                <div class="rounded-xl border border-outline-variant/60 bg-surface/95 p-md">
+                    <span class="meta block">Jenis Kontribusi</span>
+                    <span class="font-label text-[13px] font-semibold text-on-surface">{{ $info['label'] ?? $info['name'] }}</span>
+                </div>
+                <div class="rounded-xl border border-outline-variant/60 bg-surface/95 p-md">
+                    <span class="meta block">Laporan Valid</span>
+                    <span class="font-code text-[16px] font-bold text-on-surface">{{ $certificate->valid_reports }}</span>
+                </div>
+                <div class="rounded-xl border border-outline-variant/60 bg-surface/95 p-md">
+                    <span class="meta block">Rekomendasi SKP</span>
+                    <span class="font-code text-[16px] font-bold text-primary">{{ $info['skp'] }} SKP</span>
+                </div>
+                <div class="rounded-xl border border-outline-variant/60 bg-surface/95 p-md">
+                    <span class="meta block">Tanggal Terbit</span>
+                    <span class="font-label text-[13px] font-semibold text-on-surface">{{ Format::date($certificate->issued_at) }}</span>
+                </div>
+            </div>
+        </x-wave-card>
+        <p class="meta">Diverifikasi langsung dari basis data Lapor Fasilitas Kampus pada {{ Format::longDate(now()) }} pukul {{ Format::time(now()) }}.</p>
     @elseif ($serial)
-        <section class="card flex flex-col gap-md p-lg" role="alert">
-            <x-stamp status="notfound" size="lg" class="self-start" />
-            <p class="text-body">Nomor seri <span class="font-code">{{ $serial }}</span> tidak ada di sistem. Periksa lagi nomornya atau minta mahasiswa mengirim ulang PDF aslinya.</p>
-        </section>
+        <div class="alert-banner flex flex-col gap-sm" role="alert">
+            <div class="flex items-center justify-between gap-sm">
+                <span class="font-label text-[15px] font-semibold">Nomor Seri Tidak Terdaftar</span>
+                <x-stamp status="notfound" />
+            </div>
+            <p class="text-[14px]">Nomor seri <span class="font-code font-semibold">{{ $serial }}</span> tidak ditemukan dalam sistem. Periksa kembali penulisan kode atau minta pemilik mengirim file PDF asli.</p>
+        </div>
     @endif
 </x-layouts.mobile>

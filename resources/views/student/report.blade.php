@@ -1,60 +1,136 @@
-@php($xp = config('kampusquest.xp'))
-<x-layouts.mobile title="Laporkan kerusakan" heading="Laporkan kerusakan" :subtitle="$room->code.', '.$room->name" :back="route('room.show', $room->qr_token)" back-label="Kembali ke ruangan" nav="pindai">
-    <form id="report-form" method="POST" action="{{ route('quest.store', $room->qr_token) }}" enctype="multipart/form-data" class="flex flex-col gap-xl" data-report-form data-submitting="Mengirim…">
+@php
+    $viaQr = $viaQr ?? false;
+    $subtitle = $room ? ($room->code.' · '.$room->name) : 'Pilih gedung dan ruangan yang bermasalah';
+    $backUrl = $viaQr && $room
+        ? route('room.show', $room->qr_token)
+        : ($room ? route('rooms.show', $room) : route('beranda'));
+    $backLabel = $room ? 'Kembali ke ruangan' : 'Beranda';
+    $formAction = $viaQr && $room
+        ? route('report.store', $room->qr_token)
+        : route('report.direct.store');
+@endphp
+<x-layouts.mobile title="Buat Laporan Kerusakan" heading="Buat Laporan Kerusakan" :subtitle="$subtitle" :back="$backUrl" :back-label="$backLabel" :nav="$viaQr ? 'pindai' : 'beranda'">
+    @if ($room)
+        <x-wave-card :tone="$room->conditionTone()" padding="p-lg" aria-label="Status kondisi ruangan">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+                <div>
+                    <span class="font-code text-[12px] font-bold text-on-surface/80">{{ $room->code }}</span>
+                    <p class="font-label text-[15px] font-bold text-on-surface">{{ $room->name }}</p>
+                    <p class="font-caption text-[12px] text-on-surface/80">{{ $room->location() }}</p>
+                </div>
+                <span class="floating-pill">{{ $room->conditionLabel() }}</span>
+            </div>
+        </x-wave-card>
+    @endif
+
+    <form id="report-form" method="POST" action="{{ $formAction }}" enctype="multipart/form-data" class="flex flex-col gap-xl"
+          data-report-form data-validate-report
+          data-symptoms='@json($symptoms)'
+          data-duplicates-by-room='@json($duplicatesByRoom ?? [])'
+          data-submitting="Mengirim laporan…" novalidate>
         @csrf
         @php($forced = old('force_new', $forced))
         @if ($forced)
             <input type="hidden" name="force_new" value="{{ $forced }}">
         @endif
         @if ($errors->any())
-            <div class="notice-error" role="alert">Laporan belum terkirim. Periksa bagian yang ditandai merah, lalu ambil ulang fotonya bila diminta.</div>
+            <div class="notice-error" role="alert">Laporan belum terkirim. Periksa bagian yang ditandai merah di bawah.</div>
+        @endif
+        <div id="report-client-error" hidden class="notice-error flex flex-col gap-xs" role="alert"></div>
+
+        @if (! $viaQr)
+            <section class="card flex flex-col gap-md p-lg" aria-labelledby="pilih-lokasi-judul">
+                <h2 id="pilih-lokasi-judul" class="section-title flex items-center gap-sm">
+                    <span class="font-code text-code-sm font-medium text-primary">00</span>
+                    <span>Lokasi Gedung &amp; Ruangan</span>
+                </h2>
+                <div class="grid gap-md sm:grid-cols-2">
+                    <div class="flex flex-col gap-xs">
+                        <label for="report-building" class="field-label">Gedung</label>
+                        <select id="report-building" class="input" data-building-filter>
+                            @foreach ($buildings as $b)
+                                <option value="{{ $b->id }}" @selected((int) $selectedBuildingId === (int) $b->id)>{{ $b->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-xs">
+                        <label for="room_id" class="field-label">Ruangan</label>
+                        <select id="room_id" name="room_id" required @class(['input', 'input-error' => $errors->has('room_id')])>
+                            <option value="">Pilih ruangan...</option>
+                            @foreach ($buildings as $b)
+                                <optgroup label="{{ $b->name }}" data-building-group="{{ $b->id }}">
+                                    @foreach ($b->rooms as $r)
+                                        <option value="{{ $r->id }}" data-building="{{ $b->id }}" @selected((string) old('room_id', $room?->id) === (string) $r->id)>
+                                            {{ $r->code }} — {{ $r->name }}
+                                        </option>
+                                    @endforeach
+                                </optgroup>
+                            @endforeach
+                        </select>
+                        @error('room_id')<p class="field-error" role="alert">{{ $message }}</p>@enderror
+                    </div>
+                </div>
+            </section>
         @endif
 
         <fieldset class="flex flex-col gap-md">
-            <legend class="section-title mb-md">1. Apa yang rusak?</legend>
-            <div class="grid grid-cols-2 gap-sm">
+            <legend class="section-title mb-sm flex items-center gap-sm">
+                <span class="font-code text-code-sm font-medium text-primary">01</span>
+                <span>Pilih Kategori Kerusakan</span>
+            </legend>
+            <div class="grid grid-cols-1 gap-sm min-[400px]:grid-cols-2 sm:gap-md">
                 @foreach ($categories as $key => $cat)
-                    <label class="group relative flex min-h-[72px] items-center gap-sm rounded border-2 border-outline bg-surface p-md hover:bg-surface-muted has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-focus">
+                    <label class="group relative flex min-h-[64px] items-center gap-md rounded-xl border border-outline-variant bg-surface p-md pr-[38px] transition duration-state-change ease-state-change hover:border-outline has-[:checked]:border-[1.5px] has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-focus">
                         <input type="radio" name="category" value="{{ $key }}" class="sr-only" @checked(old('category', $forced) === $key)
-                               @if (isset($duplicates[$key])) data-join-url="{{ $duplicates[$key] }}" @endif data-short="{{ $cat['short'] }}">
-                        <x-icon :name="$cat['icon']" class="h-6 w-6 text-on-surface-variant group-has-[:checked]:text-primary" />
-                        <span class="font-label text-label">{{ $cat['label'] }}</span>
+                               @if (isset($duplicates[$key])) data-confirm-url="{{ $duplicates[$key] }}" @endif data-short="{{ $cat['short'] }}">
+                        <x-icon :name="$cat['icon']" class="h-6 w-6 shrink-0 text-on-surface-variant group-has-[:checked]:text-primary" />
+                        <span class="font-label text-label font-medium">{{ $cat['label'] }}</span>
                         <span class="absolute right-sm top-sm hidden text-primary group-has-[:checked]:block"><x-icon name="check_circle" :fill="true" class="h-5 w-5" /></span>
                     </label>
                 @endforeach
             </div>
             @error('category')<p class="field-error" role="alert">{{ $message }}</p>@enderror
 
-            <div id="duplicate-hint" hidden class="notice-info flex flex-col gap-sm" role="status">
-                <p><span id="duplicate-label">Kerusakan ini</span> di ruangan ini sudah dilaporkan. Konfirmasi laporan yang ada saja, tidak perlu membuat laporan baru.</p>
-                <a id="duplicate-link" href="#" class="btn-secondary btn-sm self-start">Lihat Laporan yang Ada</a>
-            </div>
+            <x-wave-card tone="amber" padding="p-lg" id="duplicate-hint" hidden role="status">
+                <div class="flex flex-col gap-md">
+                    <p class="font-label text-label font-semibold text-on-surface">Kerusakan <span id="duplicate-label">kategori ini</span> di ruangan ini sudah dilaporkan.</p>
+                    <p class="font-caption text-caption text-on-surface/80">Untuk mencegah duplikat tiket, konfirmasi laporan yang sudah ada kecuali objek kerusakannya berbeda.</p>
+                    <a id="duplicate-link" href="#" class="btn-secondary btn-sm mt-xs self-start">Lihat &amp; Konfirmasi Laporan</a>
+                </div>
+            </x-wave-card>
         </fieldset>
 
         <section class="flex flex-col gap-sm">
-            <h2 class="section-title">2. Foto kerusakan</h2>
-            <x-camera-field name="photo" label="Foto kerusakan" hint="Ambil foto di lokasi dengan kamera HP." />
+            <h2 class="section-title flex items-center gap-sm">
+                <span class="font-code text-code-sm font-medium text-primary">02</span>
+                <span>Foto Bukti Before</span>
+            </h2>
+            <x-camera-field name="photo" label="Foto kerusakan saat ini" hint="Format JPG, PNG, atau WEBP maksimal 8 MB." />
         </section>
 
         <section class="flex flex-col gap-sm">
-            <h2 class="section-title">3. Keterangan singkat</h2>
-            <label for="description" class="field-label">Keterangan</label>
-            <textarea id="description" name="description" rows="3" maxlength="200" required data-counter="description-count" placeholder="Contoh: AC tidak menyala sejak pagi"
+            <h2 class="section-title flex items-center gap-sm">
+                <span class="font-code text-code-sm font-medium text-primary">03</span>
+                <span>Keterangan Singkat</span>
+            </h2>
+            <div id="symptom-chips-wrap" hidden class="flex flex-col gap-xs">
+                <span class="meta">Pilih cepat gejala umum (opsional):</span>
+                <div id="symptom-chips" class="flex flex-wrap gap-xs" role="group" aria-label="Gejala umum"></div>
+            </div>
+            <label for="description" class="field-label">Keterangan kerusakan</label>
+            <textarea id="description" name="description" rows="3" maxlength="200" required data-counter="description-count" placeholder="Contoh: Unit AC bagian depan mengeluarkan suara keras dan tidak dingin"
                       @class(['input', 'input-error' => $errors->has('description')])>{{ old('description') }}</textarea>
             <div class="flex justify-between gap-sm">
                 @error('description')<p class="field-error" role="alert">{{ $message }}</p>@else<span></span>@enderror
                 <span id="description-count" class="meta font-code" aria-live="polite">0/200</span>
             </div>
         </section>
-
-        <div class="flex flex-col gap-xs">
-            <p class="notice-success">+{{ $xp['create'] }} XP saat laporan terkirim. +{{ $xp['discoverer_bonus'] }} XP lagi saat teknisi menyelesaikannya.</p>
-            <p class="meta">Admin mengurangi {{ abs($xp['penalty']) }} XP dari pelapor bila laporannya terbukti palsu.</p>
-        </div>
     </form>
 
     <x-slot:sticky>
-        <button type="submit" form="report-form" class="btn-primary w-full">Kirim laporan</button>
+        <div class="pt-sm">
+            <button type="submit" form="report-form" class="btn-primary w-full">Kirim Laporan Kerusakan</button>
+        </div>
     </x-slot:sticky>
     <x-slot:after>
         <x-camera-dialog />

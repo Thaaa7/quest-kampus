@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Support\Format;
-use App\Support\Tiers;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -11,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 
-#[Fillable(['name', 'identifier', 'role', 'faculty', 'password'])]
+#[Fillable(['name', 'identifier', 'role', 'faculty', 'is_active', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -24,29 +23,24 @@ class User extends Authenticatable
 
     public const ADMIN = 'admin';
 
-    protected $attributes = ['xp' => 0];
+    protected $attributes = ['is_active' => true];
 
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
-            'xp' => 'integer',
+            'is_active' => 'boolean',
         ];
     }
 
-    public function reportedQuests(): HasMany
+    public function reportedReports(): HasMany
     {
-        return $this->hasMany(Quest::class, 'reporter_id');
+        return $this->hasMany(Report::class, 'reporter_id');
     }
 
     public function confirmations(): HasMany
     {
-        return $this->hasMany(QuestConfirmation::class);
-    }
-
-    public function xpTransactions(): HasMany
-    {
-        return $this->hasMany(XpTransaction::class);
+        return $this->hasMany(ReportConfirmation::class);
     }
 
     public function certificates(): HasMany
@@ -73,7 +67,7 @@ class User extends Authenticatable
         return match ($this->role) {
             self::TEKNISI => 'Teknisi Sarpras',
             self::ADMIN => 'Admin Kampus',
-            default => 'Mahasiswa',
+            default => 'Pelapor',
         };
     }
 
@@ -82,28 +76,15 @@ class User extends Authenticatable
         return Format::initials($this->name);
     }
 
-    public function tier(): ?array
-    {
-        return Tiers::current($this->xp);
-    }
-
-    public function nextTier(): ?array
-    {
-        return Tiers::next($this->xp);
-    }
-
-    /** Quest yang dilaporkan sendiri dan sudah diselesaikan teknisi. */
+    /** Laporan yang dibuat sendiri dan sudah diselesaikan teknisi. */
     public function validReportsCount(): int
     {
-        return $this->reportedQuests()->where('status', Quest::RESOLVED)->count();
+        return $this->reportedReports()->where('status', Report::SELESAI)->count();
     }
 
-    public function pendingXp(): int
+    /** Laporan yang dibuat sendiri dan masih terbuka (menunggu atau sedang dikerjakan). */
+    public function activeReportsCount(): int
     {
-        $xp = config('kampusquest.xp');
-        $asReporter = $this->reportedQuests()->open()->count() * $xp['discoverer_bonus'];
-        $asParty = $this->confirmations()->whereHas('quest', fn ($q) => $q->open())->count() * $xp['party'];
-
-        return $asReporter + $asParty;
+        return $this->reportedReports()->open()->count();
     }
 }

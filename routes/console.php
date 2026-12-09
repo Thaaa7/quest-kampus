@@ -3,7 +3,7 @@
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 
-Artisan::command('kq:user {identifier} {name} {role=mahasiswa} {--faculty=} {--password=}', function () {
+Artisan::command('lf:user {identifier} {name} {role=mahasiswa} {--faculty=} {--password=}', function () {
     $role = $this->argument('role');
     if (! in_array($role, [User::MAHASISWA, User::TEKNISI, User::ADMIN], true)) {
         $this->error('Peran harus mahasiswa, teknisi, atau admin.');
@@ -20,13 +20,13 @@ Artisan::command('kq:user {identifier} {name} {role=mahasiswa} {--faculty=} {--p
 
     $user = User::updateOrCreate(
         ['identifier' => $this->argument('identifier')],
-        ['name' => $this->argument('name'), 'role' => $role, 'faculty' => $this->option('faculty'), 'password' => $password],
+        ['name' => $this->argument('name'), 'role' => $role, 'faculty' => $this->option('faculty'), 'is_active' => true, 'password' => $password],
     );
 
     $this->info("Akun {$user->identifier} ({$user->roleLabel()}) tersimpan.");
-})->purpose('Buat atau perbarui akun Kampus Quest');
+})->purpose('Buat atau perbarui akun Lapor Fasilitas Kampus');
 
-Artisan::command('kq:setup', function () {
+Artisan::command('lf:setup', function () {
     // Aman dijalankan berulang: migrasi selalu, data demo hanya bila belum ada akun.
     if ($this->call('migrate', ['--force' => true]) !== 0) {
         return 1;
@@ -39,8 +39,7 @@ Artisan::command('kq:setup', function () {
     }
 
     $this->call('db:seed', ['--force' => true]);
-    $this->info('Data demo dibuat. Semua akun demo memakai kata sandi: kampusquest');
+    $this->info('Data demo dibuat. Semua akun demo memakai kata sandi: laporfasilitas');
 
     return 0;
-})->purpose('Siapkan database Kampus Quest (migrasi dan data demo)');
-
+})->purpose('Siapkan database Lapor Fasilitas Kampus (migrasi dan data demo)');

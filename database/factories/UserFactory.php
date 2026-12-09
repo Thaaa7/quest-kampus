@@ -20,7 +20,8 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'identifier' => (string) fake()->unique()->numerify('22#####'),
             'role' => User::MAHASISWA,
-            'faculty' => 'Fakultas Teknik',
+            'faculty' => 'Fakultas Teknik dan Kejuruan',
+            'is_active' => true,
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
@@ -34,5 +35,10 @@ class UserFactory extends Factory
     public function admin(): static
     {
         return $this->state(fn () => ['role' => User::ADMIN, 'faculty' => null]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['is_active' => false]);
     }
 }

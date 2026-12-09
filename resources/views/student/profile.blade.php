@@ -1,108 +1,93 @@
 @php
     use App\Support\Format;
-    $max = end($tiers)['xp'];
-    $progress = min(100, max(0, $user->xp / $max * 100));
 @endphp
-<x-layouts.mobile title="XP Saya" heading="XP Saya" nav="xp">
-
-    <section class="flex items-center gap-md">
-        <x-avatar :user="$user" size="lg" />
-        <div class="flex min-w-0 flex-col">
-            <h2 class="font-title text-title">{{ $user->name }}</h2>
-            <p class="meta"><span class="font-code">{{ $user->identifier }}</span>, {{ $user->faculty }}</p>
+<x-layouts.mobile title="Profil & E-Sertifikat" heading="Profil & E-Sertifikat" nav="profil" wide>
+    {{-- Kartu Identitas Pelapor --}}
+    <section class="card flex flex-wrap items-center justify-between gap-lg p-lg sm:p-xl">
+        <div class="flex items-center gap-lg">
+            <x-avatar :user="$user" size="lg" />
+            <div>
+                <h2 class="font-headline text-[22px] font-bold text-on-surface">{{ $user->name }}</h2>
+                <p class="font-code text-code-sm text-on-surface-variant">{{ $user->identifier }} · {{ $user->faculty ?: 'Sivitas Akademika' }}</p>
+            </div>
         </div>
+        <span class="floating-pill text-primary">Akun Aktif</span>
     </section>
 
-    <section class="flex flex-col gap-sm" aria-labelledby="xp-total">
-        <h2 id="xp-total" class="sr-only">Total XP</h2>
-        <p class="font-code text-[32px] font-bold leading-[38px] text-gold">{{ Format::xp($user->xp) }}</p>
-        @if ($tier)
-            <p class="flex items-center gap-xs font-label text-label text-primary">
-                <x-icon name="shield" :fill="true" class="h-5 w-5" /> Tier {{ $tier['level'] }}: {{ $tier['name'] }}
-            </p>
-        @else
-            <p class="font-label text-label text-on-surface-variant">Belum ada tier. Tier pertama terbuka di {{ Format::xp($tiers[0]['xp']) }}.</p>
-        @endif
-    </section>
+    {{-- 3 Kartu KPI Mini Tinted --}}
+    <div class="grid grid-cols-1 gap-md sm:grid-cols-3">
+        <x-kpi-wave-card tone="green" icon="check_circle" label="Laporan Valid Selesai" :value="$validReports" unit="laporan" />
+        <x-kpi-wave-card tone="blue" icon="assignment" label="Laporan Aktif" :value="$activeReports" unit="tiket" />
+        <x-kpi-wave-card tone="amber" icon="groups" label="Konfirmasi Diberikan" :value="$confirmationsCount" unit="dukungan" />
+    </div>
 
-    <section class="flex flex-col gap-md" aria-labelledby="tier-title">
-        <h2 id="tier-title" class="sr-only">Jalur tier</h2>
-        <div class="bar-slot relative h-[20px]" role="img" aria-label="{{ Format::xp($user->xp) }} dari {{ Format::xp($max) }}">
-            <div class="bar-fill absolute inset-y-[2px] left-[2px] rounded-[1px] bg-gold" style="width: calc((100% - 4px) * {{ $progress / 100 }})"></div>
-            @foreach ($tiers as $t)
-                <span @class(['absolute top-1/2 h-[28px] w-[3px] -translate-y-1/2 bg-outline']) style="left: calc({{ $t['xp'] / $max * 100 }}% - 2px)"></span>
-            @endforeach
+    {{-- Daftar E-Sertifikat Kontribusi --}}
+    <section class="flex flex-col gap-md" aria-labelledby="klaim-sertifikat-judul">
+        <div>
+            <h2 id="klaim-sertifikat-judul" class="section-title">Klaim E-Sertifikat Kontribusi</h2>
+            <p class="meta">Sertifikat dihitung berdasarkan jumlah laporan kerusakan milik Anda yang berhasil diselesaikan teknisi.</p>
         </div>
-        <ol class="grid grid-cols-3 gap-sm">
-            @foreach ($tiers as $t)
-                <li @class(['flex flex-col', 'text-right' => $loop->last, 'text-center' => ! $loop->first && ! $loop->last])>
-                    <span @class(['font-code text-code-sm', 'text-on-primary-container' => $user->xp >= $t['xp'], 'text-on-surface-variant' => $user->xp < $t['xp']])>{{ Format::number($t['xp']) }}</span>
-                    <span class="meta">{{ $t['name'] }}</span>
-                </li>
-            @endforeach
-        </ol>
-        @if ($next)
-            <p class="font-label text-label">{{ Format::xp($next['xp'] - $user->xp) }} lagi menuju {{ $next['name'] }}.</p>
-        @else
-            <p class="font-label text-label">Semua tier sudah tercapai.</p>
-        @endif
-    </section>
 
-    <section class="flex flex-col gap-md" aria-labelledby="cert-title">
-        <h2 id="cert-title" class="section-title">E-Sertifikat</h2>
-        @foreach ($certificateTypes as $type)
-            @php($issued = $certificates[$type['key']] ?? null)
-            <article class="card flex flex-col gap-md p-lg">
-                <div class="flex flex-col gap-xs">
-                    @if ($issued)<x-stamp status="resolved" class="self-start" />@endif
-                    <h3 class="card-title">{{ $type['name'] }}</h3>
-                    <p class="meta">Rekomendasi setara {{ $type['skp'] }} SKP</p>
-                </div>
-                @if ($issued)
-                    <p class="font-label text-label">Sertifikat diterbitkan {{ Format::date($issued->issued_at) }}</p>
-                    <p class="font-code text-code">{{ $issued->serial }}</p>
-                    <div class="flex flex-wrap gap-sm">
-                        <a href="{{ route('certificate.pdf', $issued) }}" class="btn-primary btn-sm"><x-icon name="download" class="h-5 w-5" /> Unduh PDF</a>
-                        <button type="button" class="btn-secondary btn-sm" data-copy="{{ $issued->serial }}"><x-icon name="content_copy" class="h-5 w-5" /><span data-copy-label>Salin nomor seri</span></button>
-                    </div>
-                @elseif ($user->xp >= $type['xp'])
-                    <p class="meta">PDF berisi nama, NIM, total XP, jumlah laporan valid, nomor seri, dan QR verifikasi.</p>
-                    <form method="POST" action="{{ route('certificate.claim', $type['key']) }}" data-submitting="Mengirim…">
-                        @csrf
-                        <button type="submit" class="btn-primary w-full">Klaim e-sertifikat</button>
-                    </form>
-                @else
-                    <button type="button" class="btn-primary w-full" disabled><x-icon name="lock" class="h-5 w-5" /> Klaim e-sertifikat</button>
-                    <p class="meta">Terbuka di {{ Format::xp($type['xp']) }} ({{ $type['tier_name'] }}).</p>
-                @endif
-            </article>
-        @endforeach
-    </section>
-
-    <section class="grid grid-cols-3 gap-sm border-y border-outline-variant py-lg text-center">
-        <div><p class="font-code text-[22px] font-bold leading-[28px]">{{ $validReports }}</p><p class="meta">laporan valid</p></div>
-        <div><p class="font-code text-[22px] font-bold leading-[28px]">{{ $partyCount }}</p><p class="meta">konfirmasi party</p></div>
-        <div><p class="font-code text-[22px] font-bold leading-[28px]">{{ Format::number($pendingXp) }}</p><p class="meta">XP tertunda</p></div>
-    </section>
-
-    <a href="{{ route('leaderboard') }}" class="btn-secondary self-start"><x-icon name="leaderboard" class="h-5 w-5" />Lihat peringkat fakultas</a>
-
-    <section class="flex flex-col gap-sm" aria-labelledby="ledger-title">
-        <h2 id="ledger-title" class="section-title">Riwayat XP</h2>
-        @if ($ledger->isEmpty())
-            <p class="meta">Belum ada XP. Laporkan kerusakan atau konfirmasi laporan teman untuk mulai mengumpulkan XP.</p>
-        @else
-            <ul class="divide-y divide-outline-variant border-y border-outline-variant">
-                @foreach ($ledger as $row)
-                    <li class="flex items-start justify-between gap-md py-md">
-                        <div class="flex min-w-0 flex-col">
-                            <span class="font-label text-label">{{ $row->description }}</span>
-                            <span class="meta">{{ Format::date($row->created_at) }}</span>
+        <div class="grid gap-lg md:grid-cols-2">
+            @foreach ($certificateTypes as $key => $info)
+                @php
+                    $cert = $certificates->get($key);
+                    $required = $info['min_valid_reports'];
+                    $progress = min(100, (int) round(($validReports / max(1, $required)) * 100));
+                    $eligible = $validReports >= $required;
+                    $remaining = max(0, $required - $validReports);
+                @endphp
+                <x-wave-card :tone="$cert ? 'green' : 'blue'" padding="p-lg sm:p-xl" class="flex flex-col justify-between gap-lg">
+                    <div class="flex items-start justify-between gap-sm">
+                        <div>
+                            <span class="font-code text-[12px] font-bold text-on-surface/80">REKOMENDASI {{ $info['skp'] }} SKP</span>
+                            <h3 class="font-headline text-[20px] font-bold text-on-surface mt-xs">{{ $info['name'] }}</h3>
+                            <p class="font-label text-[13px] text-on-surface/80 mt-xs">Syarat minimal {{ $required }} laporan valid selesai</p>
                         </div>
-                        <span @class(['shrink-0 font-label text-label font-semibold', 'text-primary' => $row->amount >= 0, 'text-accent' => $row->amount < 0])>{{ Format::xp($row->amount, true) }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
+                        @if ($cert)
+                            <x-stamp status="valid" />
+                        @else
+                            <span class="floating-pill font-code">{{ min($validReports, $required) }} / {{ $required }}</span>
+                        @endif
+                    </div>
+
+                    @if ($cert)
+                        <div class="rounded-xl border border-outline-variant/60 bg-surface/95 p-lg flex flex-col gap-xs">
+                            <span class="meta">Nomor Seri Terbit</span>
+                            <span class="font-code text-[14px] font-bold text-on-surface">{{ $cert->serial }}</span>
+                            <span class="meta">Diterbitkan {{ Format::longDate($cert->issued_at) }} · {{ $cert->valid_reports }} laporan valid</span>
+                        </div>
+                        <div class="mt-xs flex flex-col gap-md sm:flex-row">
+                            <a href="{{ route('certificate.pdf', $cert) }}" class="btn-primary flex-1">
+                                <x-icon name="download" class="h-5 w-5" /> Unduh PDF Sertifikat
+                            </a>
+                            <a href="{{ route('verify.show', $cert->serial) }}" class="btn-secondary">Verifikasi</a>
+                        </div>
+                    @else
+                        <div class="flex flex-col gap-sm">
+                            <div class="flex justify-between font-code text-[12px] text-on-surface/80">
+                                <span>Progres: {{ min($validReports, $required) }}/{{ $required }} laporan</span>
+                                <span>{{ $progress }}%</span>
+                            </div>
+                            <div class="h-2.5 w-full overflow-hidden rounded-full bg-surface/80">
+                                <div class="h-full rounded-full bg-primary transition-all" style="width: {{ $progress }}%"></div>
+                            </div>
+                        </div>
+                        @if ($eligible)
+                            <form method="POST" action="{{ route('certificate.claim', $key) }}" class="mt-xs" data-submitting="Menerbitkan sertifikat…">
+                                @csrf
+                                <button type="submit" class="btn-primary w-full">
+                                    <x-icon name="workspace_premium" class="h-5 w-5" /> Klaim E-Sertifikat Sekarang
+                                </button>
+                            </form>
+                        @else
+                            <button type="button" disabled class="btn-secondary mt-xs w-full opacity-75">
+                                Butuh {{ $remaining }} laporan valid selesai lagi
+                            </button>
+                        @endif
+                    @endif
+                </x-wave-card>
+            @endforeach
+        </div>
     </section>
 </x-layouts.mobile>

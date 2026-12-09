@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Services\CertificateService;
-use App\Support\Tiers;
 use Illuminate\Http\Request;
 use InvalidArgumentException;
 
@@ -13,18 +12,19 @@ class ProfileController extends Controller
     public function show(Request $request)
     {
         $user = $request->user();
+        $validReports = $user->validReportsCount();
+        $activeReports = $user->activeReportsCount();
+        $confirmationsCount = $user->confirmations()->count();
+        $certificates = $user->certificates()->get()->keyBy('tier');
+        $certificateTypes = collect(config('laporfasilitas.certificates'));
 
         return view('student.profile', [
             'user' => $user,
-            'tier' => $user->tier(),
-            'next' => $user->nextTier(),
-            'tiers' => Tiers::all(),
-            'certificates' => $user->certificates()->get()->keyBy('tier'),
-            'certificateTypes' => collect(array_keys(config('kampusquest.certificates')))->map(fn ($k) => Tiers::certificate($k)),
-            'validReports' => $user->validReportsCount(),
-            'partyCount' => $user->confirmations()->count(),
-            'pendingXp' => $user->pendingXp(),
-            'ledger' => $user->xpTransactions()->latest()->latest('id')->take(20)->get(),
+            'certificates' => $certificates,
+            'certificateTypes' => $certificateTypes,
+            'validReports' => $validReports,
+            'activeReports' => $activeReports,
+            'confirmationsCount' => $confirmationsCount,
         ]);
     }
 
@@ -36,6 +36,6 @@ class ProfileController extends Controller
             return redirect()->route('profile')->with('error', $e->getMessage());
         }
 
-        return redirect()->route('profile')->with('status', "Sertifikatmu terbit dengan nomor seri {$certificate->serial}.");
+        return redirect()->route('profile')->with('status', "E-sertifikat berhasil diterbitkan dengan nomor seri {$certificate->serial}.");
     }
 }

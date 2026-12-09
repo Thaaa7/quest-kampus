@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Certificate;
 use App\Models\User;
-use App\Support\Tiers;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -12,15 +11,19 @@ class CertificateService
 {
     public function claim(User $user, string $key): Certificate
     {
-        $info = Tiers::certificate($key);
+        $info = config("laporfasilitas.certificates.{$key}");
         if (! $info) {
-            throw new InvalidArgumentException('Jenis sertifikat tidak dikenal.');
-        }
-        if ($user->xp < $info['xp']) {
-            throw new InvalidArgumentException("{$info['name']} terbuka di ".number_format($info['xp'], 0, ',', '.').' XP.');
+            throw new InvalidArgumentException('Jenis e-sertifikat tidak dikenal.');
         }
 
-        return DB::transaction(function () use ($user, $key, $info) {
+        $validCount = $user->validReportsCount();
+        if ($validCount < $info['min_valid_reports']) {
+            throw new InvalidArgumentException(
+                "{$info['name']} memerlukan minimal {$info['min_valid_reports']} laporan valid selesai (saat ini {$validCount})."
+            );
+        }
+
+        return DB::transaction(function () use ($user, $key, $info, $validCount) {
             $existing = $user->certificates()->where('tier', $key)->first();
             if ($existing) {
                 return $existing;
@@ -30,11 +33,10 @@ class CertificateService
                 'user_id' => $user->id,
                 'tier' => $key,
                 'serial' => 'TMP-'.uniqid(),
-                'xp_at_issue' => $user->xp,
-                'valid_reports' => $user->validReportsCount(),
+                'valid_reports' => $validCount,
                 'issued_at' => now(),
             ]);
-            $certificate->serial = sprintf('KQ-%s-%s-%06d', $info['code'], now()->format('Y'), $certificate->id);
+            $certificate->serial = sprintf('LFK-%s-%s-%06d', $info['code'], now()->format('Y'), $certificate->id);
             $certificate->save();
 
             return $certificate;

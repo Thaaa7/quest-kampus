@@ -16,19 +16,30 @@ class RoomController extends Controller
     {
         $buildings = Building::withCount('rooms')->orderBy('name')->get();
         $building = $buildings->firstWhere('id', $request->integer('gedung')) ?? $buildings->first();
+        $search = trim((string) $request->query('q', ''));
 
         $rooms = $building
-            ? $building->rooms()->with(['openQuests', 'building'])->orderBy('floor')->orderBy('code')->get()
+            ? $building->rooms()
+                ->with(['openReports', 'building'])
+                ->when($search !== '', function ($q) use ($search) {
+                    $like = '%'.$search.'%';
+                    $q->where(fn ($w) => $w->where('code', 'like', $like)->orWhere('name', 'like', $like));
+                })
+                ->orderBy('floor')
+                ->orderBy('code')
+                ->get()
             : collect();
 
         $preview = $rooms->firstWhere('id', $request->integer('ruang')) ?? $rooms->first();
+        $roomQrs = $rooms->mapWithKeys(fn (Room $r) => [$r->id => QrCode::svg($r->scanUrl(), 200)]);
 
         return view('admin.rooms', [
             'buildings' => $buildings,
             'building' => $building,
             'rooms' => $rooms,
+            'search' => $search,
             'preview' => $preview,
-            'previewQr' => $preview ? QrCode::svg($preview->scanUrl(), 200) : null,
+            'roomQrs' => $roomQrs,
         ]);
     }
 
@@ -45,20 +56,7 @@ class RoomController extends Controller
         $room = Room::create($data);
 
         return redirect()->route('admin.rooms', ['gedung' => $room->building_id, 'ruang' => $room->id])
-            ->with('status', "Ruangan {$room->code} ditambahkan. Cetak stiker QR-nya sebelum dipasang.");
-    }
-
-    public function storeBuilding(Request $request)
-    {
-        $request->merge(['code' => Str::upper(trim((string) $request->input('code')))]);
-        $data = $request->validateWithBag('building', [
-            'code' => ['required', 'string', 'max:10', 'unique:buildings,code'],
-            'name' => ['required', 'string', 'max:100'],
-        ], ['code.unique' => 'Kode gedung :input sudah dipakai.'], ['code' => 'kode gedung', 'name' => 'nama gedung']);
-
-        $building = Building::create($data);
-
-        return redirect()->route('admin.rooms', ['gedung' => $building->id])->with('status', "{$building->name} ditambahkan.");
+            ->with('status', "Ruangan {$room->code} ditambahkan. Cetak stiker QR sebelum dipasang.");
     }
 
     public function edit(Room $room)
@@ -81,7 +79,8 @@ class RoomController extends Controller
         if ($request->boolean('reset_token')) {
             $room->qr_token = Room::newToken();
             $room->qr_printed_at = null;
-            $message .= ' Stiker QR lama tidak berlaku lagi, cetak stiker baru.';
+            $room->qr_needs_reprint = true;
+            $message .= ' Token QR lama dinonaktifkan, cetak ulang stiker QR.';
         }
         $room->save();
 
@@ -90,10 +89,13 @@ class RoomController extends Controller
 
     public function print(Request $request)
     {
-        $request->validate(['rooms' => ['required', 'array', 'min:1'], 'rooms.*' => ['integer', 'exists:rooms,id']], ['rooms.required' => 'Pilih minimal satu ruangan untuk dicetak.']);
+        $request->validate(
+            ['rooms' => ['required', 'array', 'min:1'], 'rooms.*' => ['integer', 'exists:rooms,id']],
+            ['rooms.required' => 'Pilih minimal satu ruangan untuk dicetak.']
+        );
 
         $rooms = Room::with('building')->whereIn('id', $request->input('rooms'))->orderBy('code')->get();
-        Room::whereIn('id', $rooms->pluck('id'))->update(['qr_printed_at' => now()]);
+        Room::whereIn('id', $rooms->pluck('id'))->update(['qr_printed_at' => now(), 'qr_needs_reprint' => false]);
 
         return view('admin.print', [
             'rooms' => $rooms,

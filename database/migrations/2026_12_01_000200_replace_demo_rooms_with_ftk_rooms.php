@@ -41,8 +41,12 @@ return new class extends Migration
                 DB::table('rooms')->where('id', $legacy[$old])->update([
                     'building_id' => $buildingIds[$building], 'code' => $code, 'name' => $name, 'floor' => $floor, 'updated_at' => $now,
                 ]);
-                // Catatan moderasi data contoh menyebut kode lama.
-                DB::update('UPDATE quests SET moderation_note = REPLACE(moderation_note, ?, ?) WHERE room_id = ? AND moderation_note IS NOT NULL', [$old, $code, $legacy[$old]]);
+                // Catatan moderasi/audit data contoh menyebut kode lama.
+                if (Schema::hasTable('reports')) {
+                    DB::update('UPDATE reports SET audit_note = REPLACE(audit_note, ?, ?) WHERE room_id = ? AND audit_note IS NOT NULL', [$old, $code, $legacy[$old]]);
+                } elseif (Schema::hasTable('quests')) {
+                    DB::update('UPDATE quests SET moderation_note = REPLACE(moderation_note, ?, ?) WHERE room_id = ? AND moderation_note IS NOT NULL', [$old, $code, $legacy[$old]]);
+                }
             }
 
             foreach ($rooms as $code => [$building, , $name, $floor]) {
@@ -62,7 +66,11 @@ return new class extends Migration
                 'Stopkontak meja baca mati' => 'Stopkontak meja mati',
             ];
             foreach ($texts as $from => $to) {
-                DB::table('quests')->whereIn('room_id', $legacy->values())->where('description', $from)->update(['description' => $to]);
+                if (Schema::hasTable('reports')) {
+                    DB::table('reports')->whereIn('room_id', $legacy->values())->where('description', $from)->update(['description' => $to]);
+                } elseif (Schema::hasTable('quests')) {
+                    DB::table('quests')->whereIn('room_id', $legacy->values())->where('description', $from)->update(['description' => $to]);
+                }
             }
 
             // Gedung contoh yang sekarang kosong (Gedung A, Perpustakaan) dihapus. Gedung buatan admin yang masih berisi ruangan dibiarkan.

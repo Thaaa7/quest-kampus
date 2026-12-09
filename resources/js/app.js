@@ -4,7 +4,39 @@ import { backCameras, nextCamera, pickBackCamera } from './camera.js';
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-/* Stopwatch durasi kerusakan: angka dari server diperbarui tiap detik. */
+/* Toggle tema Light / Dark (DESIGN.md) dengan persistensi localStorage. */
+function setupThemeToggle() {
+    const buttons = $$('[data-theme-toggle]');
+    if (!buttons.length) return;
+
+    const sync = () => {
+        const isDark = document.documentElement.classList.contains('dark');
+        buttons.forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(isDark));
+            btn.setAttribute('aria-label', isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');
+            const lightIcon = $('[data-theme-light]', btn);
+            const darkIcon = $('[data-theme-dark]', btn);
+            const label = $('[data-theme-label]', btn);
+            if (lightIcon) lightIcon.hidden = !isDark;
+            if (darkIcon) darkIcon.hidden = isDark;
+            if (label) label.textContent = isDark ? 'Light' : 'Dark';
+        });
+    };
+
+    buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            try {
+                localStorage.setItem('lfk-theme', isDark ? 'dark' : 'light');
+            } catch {}
+            sync();
+        });
+    });
+
+    sync();
+}
+
+/* Stopwatch durasi prioritas mendesak: angka dari server diperbarui tiap detik. */
 function pad(n) {
     return String(n).padStart(2, '0');
 }
@@ -41,7 +73,8 @@ function setupDialogs() {
 /* Tombol kirim berubah jadi state memuat supaya tidak terkirim dua kali. */
 function setupSubmitting() {
     $$('form[data-submitting]').forEach((form) => {
-        form.addEventListener('submit', () => {
+        form.addEventListener('submit', (e) => {
+            if (e.defaultPrevented) return;
             const btn = $('button[type="submit"]', form) || (form.id && $(`button[type="submit"][form="${form.id}"]`));
             if (!btn) return;
             btn.disabled = true;
@@ -51,9 +84,27 @@ function setupSubmitting() {
     });
 }
 
+/* Nonaktifkan tombol submit hingga file gambar (seperti Foto After teknisi) dipilih. */
+function setupRequireFile() {
+    $$('form[data-require-file]').forEach((form) => {
+        const selector = form.dataset.requireFile;
+        const fileInput = $(selector, form) || $(`input[name="${selector}"]`, form);
+        const submitBtn = $('button[type="submit"]', form);
+        if (!fileInput || !submitBtn) return;
+
+        const sync = () => {
+            submitBtn.disabled = !(fileInput.files && fileInput.files.length > 0);
+        };
+
+        fileInput.addEventListener('change', sync);
+        sync();
+    });
+}
+
 function setupCounters() {
     $$('[data-counter]').forEach((field) => {
         const out = $(`#${field.dataset.counter}`);
+        if (!out) return;
         const update = () => {
             out.textContent = `${field.value.length}/${field.maxLength}`;
         };
@@ -65,6 +116,7 @@ function setupCounters() {
 function setupPasswordToggle() {
     $$('[data-toggle-password]').forEach((btn) => {
         const input = $(`#${btn.dataset.togglePassword}`);
+        if (!input) return;
         btn.addEventListener('click', () => {
             const show = input.type === 'password';
             input.type = show ? 'text' : 'password';
@@ -80,7 +132,7 @@ function setupPasswordToggle() {
 function setupDemoFill() {
     $$('[data-fill-login]').forEach((btn) => btn.addEventListener('click', () => {
         $('#identifier').value = btn.dataset.fillLogin;
-        $('#password').value = 'kampusquest';
+        $('#password').value = 'laporfasilitas';
         $('#password').focus();
     }));
 }
@@ -91,7 +143,7 @@ function setupMenu() {
         const open = $('details[data-menu][open]');
         if (e.key === 'Escape' && open) {
             open.open = false;
-            open.querySelector('summary').focus();
+            open.querySelector('summary')?.focus();
         }
     });
 }
@@ -102,24 +154,47 @@ function setupCopy() {
             try {
                 await navigator.clipboard.writeText(btn.dataset.copy);
                 const label = $('[data-copy-label]', btn);
+                if (!label) return;
                 const original = label.textContent;
                 label.textContent = 'Tersalin';
                 setTimeout(() => (label.textContent = original), 2000);
             } catch {
-                window.prompt('Salin nomor seri ini:', btn.dataset.copy);
+                window.prompt('Salin teks ini:', btn.dataset.copy);
             }
         });
     });
 }
 
-/* Tombol cetak stiker aktif setelah minimal satu ruangan dicentang. */
+/* Tombol cetak stiker aktif setelah minimal satu ruangan dicentang, plus dukungan Pilih Semua. */
 function setupRequireChecked() {
     $$('form[data-require-checked]').forEach((form) => {
         const btn = $('button[type="submit"]', form);
-        if (!btn) return; // gedung tanpa ruangan: tidak ada tombol cetak
-        const update = () => (btn.disabled = !$$('input[type="checkbox"]:checked', form).length);
-        form.addEventListener('change', update);
-        update();
+        const countEl = $('[data-checked-count]', form);
+        const items = $$('input[data-check-item]', form);
+        const allBoxes = $$('input[data-check-all]', form);
+        if (!btn) return;
+
+        const sync = () => {
+            const checked = items.filter((cb) => cb.checked).length;
+            btn.disabled = checked === 0;
+            if (countEl) countEl.textContent = checked > 0 ? `(${checked})` : '';
+            allBoxes.forEach((all) => {
+                all.checked = items.length > 0 && checked === items.length;
+                all.indeterminate = checked > 0 && checked < items.length;
+            });
+        };
+
+        allBoxes.forEach((all) => {
+            all.addEventListener('change', () => {
+                items.forEach((cb) => (cb.checked = all.checked));
+                sync();
+            });
+        });
+
+        form.addEventListener('change', (e) => {
+            if (!e.target.matches('[data-check-all]')) sync();
+        });
+        sync();
     });
 }
 
@@ -127,30 +202,188 @@ function setupPrint() {
     $$('[data-print]').forEach((btn) => btn.addEventListener('click', () => window.print()));
 }
 
-/* Peringatan saat kategori yang dipilih sudah punya laporan aktif di ruangan ini. */
+/* Peringatan saat kategori yang dipilih sudah punya laporan aktif di ruangan terpilih. */
 function setupDuplicateHint() {
     const form = $('[data-report-form]');
     if (!form) return;
     const box = $('#duplicate-hint');
     const link = $('#duplicate-link');
     const label = $('#duplicate-label');
-    $$('input[name="category"]', form).forEach((radio) => {
-        radio.addEventListener('change', () => {
-            const url = radio.dataset.joinUrl;
-            box.hidden = !url;
-            if (url) {
-                link.href = url;
-                label.textContent = radio.dataset.short;
-            }
+    const roomSelect = $('#room_id', form);
+    let byRoom = {};
+    try {
+        byRoom = JSON.parse(form.dataset.duplicatesByRoom || '{}');
+    } catch {}
+
+    const sync = () => {
+        const radio = $('input[name="category"]:checked', form);
+        if (!radio) {
+            box.hidden = true;
+            return;
+        }
+        const roomId = roomSelect?.value;
+        const url = (roomId && byRoom[roomId]?.[radio.value]) || radio.dataset.confirmUrl;
+        box.hidden = !url;
+        if (url) {
+            link.href = url;
+            label.textContent = radio.dataset.short;
+        }
+    };
+
+    $$('input[name="category"]', form).forEach((radio) => radio.addEventListener('change', sync));
+    roomSelect?.addEventListener('change', sync);
+    sync();
+}
+
+/* Saring opsi ruangan di form lapor langsung agar sesuai gedung yang dipilih. */
+function setupBuildingRoomSelect() {
+    const buildingSelect = $('[data-building-filter]');
+    const roomSelect = $('#room_id');
+    if (!buildingSelect || !roomSelect) return;
+
+    const groups = $$('optgroup[data-building-group]', roomSelect);
+    const apply = () => {
+        const bId = buildingSelect.value;
+        let selectedVisible = false;
+        groups.forEach((group) => {
+            const match = !bId || group.dataset.buildingGroup === bId;
+            group.hidden = !match;
+            group.disabled = !match;
+            $$('option', group).forEach((opt) => {
+                opt.hidden = !match;
+                opt.disabled = !match;
+                if (match && opt.selected) selectedVisible = true;
+            });
         });
+        if (!selectedVisible && roomSelect.value !== '') {
+            roomSelect.value = '';
+        }
+        roomSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    buildingSelect.addEventListener('change', apply);
+    apply();
+}
+
+/* Pilihan cepat gejala umum sesuai kategori terpilih agar pelapor tidak perlu mengetik panjang di HP. */
+function setupSymptomChips() {
+    const form = $('[data-report-form]');
+    const wrap = $('#symptom-chips-wrap');
+    const container = $('#symptom-chips');
+    const textarea = $('#description');
+    if (!form || !wrap || !container || !textarea) return;
+
+    let map = {};
+    try {
+        map = JSON.parse(form.dataset.symptoms || '{}');
+    } catch {
+        return;
+    }
+
+    const syncActive = () => {
+        const current = textarea.value.toLowerCase();
+        $$('button', container).forEach((btn) => {
+            const active = current.includes(btn.dataset.symptom.toLowerCase());
+            btn.classList.toggle('chip-active', active);
+            btn.setAttribute('aria-pressed', String(active));
+        });
+    };
+
+    const render = (category) => {
+        const items = map[category] || [];
+        container.replaceChildren();
+        wrap.hidden = items.length === 0;
+        items.forEach((text) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'chip min-h-[38px] px-sm py-xs text-[13px]';
+            btn.dataset.symptom = text;
+            btn.setAttribute('aria-pressed', 'false');
+            btn.textContent = text;
+            btn.addEventListener('click', () => {
+                const cur = textarea.value.trim();
+                if (!cur) {
+                    textarea.value = text;
+                } else if (!cur.toLowerCase().includes(text.toLowerCase())) {
+                    const next = `${cur}, ${text}`;
+                    textarea.value = next.slice(0, textarea.maxLength || 200);
+                }
+                textarea.dispatchEvent(new Event('input', { bubbles: true }));
+                syncActive();
+                textarea.focus();
+            });
+            container.appendChild(btn);
+        });
+        syncActive();
+    };
+
+    $$('input[name="category"]', form).forEach((radio) => {
+        radio.addEventListener('change', () => render(radio.value));
     });
-    $('input[name="category"]:checked', form)?.dispatchEvent(new Event('change'));
+    textarea.addEventListener('input', syncActive);
+
+    const checked = $('input[name="category"]:checked', form);
+    if (checked) render(checked.value);
+}
+
+/* Validasi sisi klien pada form lapor supaya foto tidak hangus terhapus oleh reload saat ada field yang terlewat. */
+function setupReportValidation() {
+    const form = $('form[data-validate-report]');
+    const box = $('#report-client-error');
+    if (!form || !box) return;
+
+    const getMissing = () => {
+        const issues = [];
+        const roomSelect = $('#room_id', form);
+        const category = $('input[name="category"]:checked', form);
+        const photo = $('input[name="photo"]', form);
+        const desc = $('#description', form);
+        if (roomSelect && !roomSelect.value) issues.push({ msg: 'Pilih ruangan terlebih dahulu.', target: roomSelect });
+        if (!category) issues.push({ msg: 'Pilih kategori kerusakan dulu.', target: $('fieldset', form) });
+        if (!photo?.files?.length) issues.push({ msg: 'Ambil atau unggah foto kerusakan dulu.', target: $('[data-camera-open]', form) || $('[data-camera]', form) });
+        if (!desc?.value?.trim()) issues.push({ msg: 'Tulis keterangan singkat kerusakannya.', target: desc });
+        return issues;
+    };
+
+    const clearIfReady = () => {
+        if (!box.hidden && getMissing().length === 0) {
+            box.hidden = true;
+            box.replaceChildren();
+        }
+    };
+
+    form.addEventListener('submit', (e) => {
+        const issues = getMissing();
+        if (!issues.length) {
+            box.hidden = true;
+            return;
+        }
+        e.preventDefault();
+        box.replaceChildren();
+        const title = document.createElement('p');
+        title.className = 'font-semibold';
+        title.textContent = 'Lengkapi bagian berikut sebelum mengirim:';
+        const list = document.createElement('ul');
+        list.className = 'list-disc pl-lg font-body';
+        issues.forEach((item) => {
+            const li = document.createElement('li');
+            li.textContent = item.msg;
+            list.appendChild(li);
+        });
+        box.append(title, list);
+        box.hidden = false;
+        const first = issues[0]?.target;
+        first?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        first?.focus?.();
+    });
+
+    form.addEventListener('input', clearIfReady);
+    form.addEventListener('change', clearIfReady);
 }
 
 /*
- * Kamera untuk foto laporan. Foto diambil dari kamera langsung (getUserMedia).
- * Bila browser tidak mengizinkan (misalnya situs dibuka lewat http di jaringan
- * lokal), dipakai input file dengan atribut capture yang membuka kamera ponsel.
+ * Kamera atau unggah berkas foto laporan. Mendukung kamera langsung (getUserMedia)
+ * serta pemilihan berkas gambar dari galeri/laptop.
  */
 function setupCameraCapture() {
     $$('[data-camera]').forEach((root) => {
@@ -159,8 +392,8 @@ function setupCameraCapture() {
         const img = $('img', preview);
         const empty = $('[data-camera-empty]', root);
         const dialog = $('#camera-dialog');
-        const video = $('video', dialog);
-        const status = $('[data-camera-status]', dialog);
+        const video = dialog ? $('video', dialog) : null;
+        const status = dialog ? $('[data-camera-status]', dialog) : null;
         let stream = null;
 
         const showFile = (file) => {
@@ -168,7 +401,6 @@ function setupCameraCapture() {
             preview.hidden = false;
             empty.hidden = true;
             $('[data-camera-error]', root)?.remove();
-            $$('[data-enable-on-photo]', root.closest('form') || document).forEach((btn) => (btn.disabled = false));
         };
 
         const stop = () => {
@@ -177,7 +409,7 @@ function setupCameraCapture() {
         };
 
         const open = async () => {
-            if (!navigator.mediaDevices?.getUserMedia) {
+            if (!dialog || !video || !navigator.mediaDevices?.getUserMedia) {
                 input.click();
                 return;
             }
@@ -188,13 +420,11 @@ function setupCameraCapture() {
                 return;
             }
             video.srcObject = stream;
-            status.textContent = '';
+            if (status) status.textContent = '';
             dialog.showModal();
             video.play().catch(() => {});
         };
 
-        /* Sebagian browser HP menolak mengisi input file dari skrip. Kalau itu terjadi,
-           buka kamera bawaan lewat input file supaya laporan tetap bisa dikirim. */
         const attach = (file) => {
             try {
                 const transfer = new DataTransfer();
@@ -205,40 +435,45 @@ function setupCameraCapture() {
             }
             if (input.files?.length) {
                 showFile(file);
-                dialog.close();
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                dialog?.close();
                 return;
             }
-            dialog.close();
+            dialog?.close();
             input.click();
         };
 
         $$('[data-camera-open]', root).forEach((btn) => btn.addEventListener('click', open));
-        input.addEventListener('change', () => input.files[0] && showFile(input.files[0]));
+        $$('[data-file-pick]', root).forEach((btn) => btn.addEventListener('click', () => input.click()));
+        input.addEventListener('change', () => input.files?.[0] && showFile(input.files[0]));
 
-        $('[data-camera-shoot]', dialog).onclick = () => {
-            if (!video.videoWidth) {
-                status.textContent = 'Kamera belum siap. Tunggu sebentar lalu coba lagi.';
-                return;
+        if (dialog && video) {
+            const shootBtn = $('[data-camera-shoot]', dialog);
+            if (shootBtn) {
+                shootBtn.onclick = () => {
+                    if (!video.videoWidth) {
+                        if (status) status.textContent = 'Kamera belum siap. Tunggu sebentar lalu coba lagi.';
+                        return;
+                    }
+                    const canvas = document.createElement('canvas');
+                    const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
+                    canvas.width = Math.round(video.videoWidth * scale);
+                    canvas.height = Math.round(video.videoHeight * scale);
+                    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+                    canvas.toBlob((blob) => {
+                        if (!blob) {
+                            if (status) status.textContent = 'Foto gagal disimpan. Ambil ulang sekali lagi.';
+                            return;
+                        }
+                        attach(new File([blob], `foto-${Date.now()}.jpg`, { type: 'image/jpeg' }));
+                    }, 'image/jpeg', 0.85);
+                };
             }
-            const canvas = document.createElement('canvas');
-            const scale = Math.min(1, 1600 / Math.max(video.videoWidth, video.videoHeight));
-            canvas.width = Math.round(video.videoWidth * scale);
-            canvas.height = Math.round(video.videoHeight * scale);
-            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob((blob) => {
-                if (!blob) {
-                    status.textContent = 'Foto gagal disimpan. Jepret sekali lagi.';
-                    return;
-                }
-                attach(new File([blob], `foto-${Date.now()}.jpg`, { type: 'image/jpeg' }));
-            }, 'image/jpeg', 0.85);
-        };
-        dialog.addEventListener('close', stop);
+            dialog.addEventListener('close', stop);
+        }
     });
 }
 
-/* Foto HP (4000 px) yang langsung diperkecil ke ~1000 px jadi bergerigi dan QR-nya tidak terbaca.
-   Diperkecil bertahap setengah demi setengah dengan penghalusan kualitas tinggi. */
 function drawScaled(ctx, source, sx, sy, sw, sh, w, h) {
     let src = source;
     let box = [sx, sy, sw, sh];
@@ -256,7 +491,6 @@ function drawScaled(ctx, source, sx, sy, sw, sh, w, h) {
     ctx.drawImage(src, ...box, 0, 0, w, h);
 }
 
-/* Baca QR dari bagian tengah gambar (crop 1 = seluruh gambar), diperkecil supaya cepat. */
 function decodeQr(source, width, height, ctx, { crop = 1, maxSide = 720, inversion = 'dontInvert' } = {}) {
     const sw = width * crop;
     const sh = height * crop;
@@ -270,7 +504,6 @@ function decodeQr(source, width, height, ctx, { crop = 1, maxSide = 720, inversi
     return jsQR(data.data, w, h, { inversionAttempts: inversion })?.data ?? null;
 }
 
-/* BarcodeDetector hanya dipakai kalau browser benar-benar mendukung QR. */
 async function createQrDetector() {
     if (!('BarcodeDetector' in window)) return null;
     try {
@@ -282,9 +515,7 @@ async function createQrDetector() {
     }
 }
 
-/* Pemindai QR ruangan. Hanya alamat stiker Kampus Quest yang diterima.
-   jsQR selalu ikut membaca, karena di sebagian ponsel Android detektor bawaan
-   browser tidak mengembalikan hasil apa pun tanpa pesan galat. */
+/* Pemindai QR ruangan. Hanya alamat stiker Lapor Fasilitas Kampus (/r/<token>) yang diterima. */
 function setupScanner() {
     const root = $('[data-scanner]');
     if (!root) return;
@@ -294,7 +525,6 @@ function setupScanner() {
     const denied = $('#scan-denied');
     const live = $('#scan-live');
     const unknown = $('#scan-unknown');
-    // Tombol senter ada di samping judul halaman, di luar root pemindai.
     const torchBtn = $('[data-torch]');
     const switchBtn = $('[data-camera-switch]', root);
     const hint = $('[data-scan-hint]', root);
@@ -308,8 +538,6 @@ function setupScanner() {
     let frame = 0;
     let hintTimer = 0;
 
-    /* Stiker diterima bila host-nya sama dan path-nya /r/<kode>. Skema (http/https) mengikuti halaman ini,
-       supaya stiker yang tercetak dengan http tetap terbuka saat situs berjalan di https. */
     const roomUrl = (text) => {
         try {
             const url = new URL(text);
@@ -334,13 +562,11 @@ function setupScanner() {
         }
         if (text !== lastWrong) {
             lastWrong = text;
-            unknown.showModal();
+            unknown?.showModal();
         }
         return true;
     };
 
-    /* detect() yang tidak pernah selesai di sebagian ponsel akan menghentikan pemindaian, jadi diberi batas waktu.
-       Kalau macet atau galat, detektor bawaan tidak dipakai lagi dan jsQR yang membaca. */
     const detect = async (source) => {
         const found = await Promise.race([detector.detect(source), new Promise((r) => setTimeout(r, 1500))]).catch(() => null);
         if (!found) detector = null;
@@ -349,20 +575,16 @@ function setupScanner() {
 
     const scan = async () => {
         if (!stream || busy) return;
-        if (!unknown.open && video.readyState >= 2 && video.videoWidth) {
+        if (!unknown?.open && video.readyState >= 2 && video.videoWidth) {
             let text = null;
             if (detector) {
                 text = await detect(video);
             }
             if (!text) {
                 try {
-                    // Bergantian: area bingkai di tengah dengan resolusi penuh, seluruh tampilan, lalu seluruh tampilan
-                    // diperkecil (480 px meratakan noise dan buram dari kamera HP di ruangan redup).
                     const pass = [{ crop: 0.65, maxSide: 1080 }, { crop: 1 }, { crop: 1, maxSide: 480 }][frame % 3];
                     text = decodeQr(video, video.videoWidth, video.videoHeight, ctx, pass);
-                } catch {
-                    /* frame belum siap, coba di frame berikutnya */
-                }
+                } catch {}
             }
             frame += 1;
             handle(text);
@@ -375,12 +597,11 @@ function setupScanner() {
         photoInput.value = '';
         if (!file) return;
         photoStatus.hidden = false;
-        photoStatus.textContent = 'Membaca QR dari foto...';
+        photoStatus.textContent = 'Membaca QR dari gambar...';
         try {
             const image = await createImageBitmap(file);
             let text = null;
             if (detector) text = await detect(image);
-            // Dua ukuran: QR kecil di foto butuh resolusi tinggi, foto buram lebih mudah terbaca saat diperkecil.
             for (const [crop, maxSide] of [[1, 1200], [0.6, 1200], [1, 800], [0.6, 800]]) {
                 if (text) break;
                 text = decodeQr(image, image.width, image.height, ctx, { crop, maxSide, inversion: 'attemptBoth' });
@@ -389,15 +610,13 @@ function setupScanner() {
             if (handle(text)) {
                 photoStatus.hidden = true;
             } else {
-                photoStatus.textContent = 'QR belum terbaca. Foto lebih dekat sampai QR terlihat jelas dan tidak buram, lalu coba lagi.';
+                photoStatus.textContent = 'QR belum terbaca. Pastikan gambar QR terlihat jelas dan tidak buram, lalu coba lagi.';
             }
         } catch {
-            photoStatus.textContent = 'Foto tidak bisa dibuka. Coba ambil foto lagi.';
+            photoStatus.textContent = 'Gambar tidak dapat dibuka. Pilih file gambar lain (JPG/PNG/WEBP).';
         }
     });
 
-    /* Buka kamera (deviceId tertentu, atau kamera belakang bawaan). Kamera lama ditutup dulu,
-       karena banyak ponsel Android menolak membuka dua kamera sekaligus. */
     const open = async (deviceId) => {
         stream?.getTracks().forEach((t) => t.stop());
         const size = { width: { ideal: 1920 }, height: { ideal: 1080 } };
@@ -416,13 +635,13 @@ function setupScanner() {
             torchBtn.hidden = !caps.torch;
             torchBtn.setAttribute('aria-pressed', 'false');
         }
-        // Petunjuk muncul kalau 8 detik belum ada QR terbaca dari kamera ini.
-        hint.hidden = true;
-        clearTimeout(hintTimer);
-        hintTimer = setTimeout(() => (hint.hidden = false), 8000);
+        if (hint) {
+            hint.hidden = true;
+            clearTimeout(hintTimer);
+            hintTimer = setTimeout(() => (hint.hidden = false), 8000);
+        }
     };
 
-    /* Ganti kamera, kembali ke kamera bawaan kalau kamera pilihan gagal dibuka. */
     const reopen = (deviceId) => open(deviceId).catch(() => open().catch(() => {}));
 
     torchBtn?.addEventListener('click', async () => {
@@ -442,7 +661,7 @@ function setupScanner() {
         if (!navigator.mediaDevices?.getUserMedia) {
             live.hidden = true;
             denied.hidden = false;
-            $('[data-denied-reason]', denied).textContent = 'Browser ini belum bisa membuka kamera dari halaman ini. Pakai tombol Foto QR di bawah, atau buka aplikasi kamera bawaan ponsel lalu arahkan ke stiker QR.';
+            $('[data-denied-reason]', denied).textContent = 'Browser ini belum bisa membuka kamera dari halaman ini. Gunakan Upload Gambar QR di bawah.';
             return;
         }
         try {
@@ -453,9 +672,8 @@ function setupScanner() {
             return;
         }
         scan();
-        // Label kamera baru terbaca setelah izin diberikan, jadi pemilihan kamera utama dilakukan sesudahnya.
         const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
-        switchBtn.hidden = backCameras(devices).length < 2;
+        if (switchBtn) switchBtn.hidden = backCameras(devices).length < 2;
         const better = pickBackCamera(devices, track?.getSettings?.().deviceId);
         if (better) await reopen(better);
     };
@@ -468,10 +686,206 @@ function setupScanner() {
     start();
 }
 
+/* Lightbox foto bukti dengan tombol pembanding Before dan After. */
+function setupPhotoLightbox() {
+    const dialog = $('#photo-lightbox');
+    if (!dialog) return;
+    const img = $('#lightbox-img', dialog);
+    const title = $('#lightbox-title', dialog);
+    const caption = $('#lightbox-caption', dialog);
+    const compare = $('#lightbox-compare', dialog);
+    const beforeBtn = $('[data-lightbox-tab="before"]', dialog);
+    const afterBtn = $('[data-lightbox-tab="after"]', dialog);
+    let currentBefore = '';
+    let currentAfter = '';
+
+    const setMode = (mode) => {
+        const isAfter = mode === 'after' && currentAfter;
+        img.src = isAfter ? currentAfter : currentBefore;
+        beforeBtn.className = isAfter ? 'btn-secondary btn-sm' : 'btn-primary btn-sm';
+        afterBtn.className = isAfter ? 'btn-primary btn-sm' : 'btn-secondary btn-sm';
+    };
+
+    beforeBtn?.addEventListener('click', () => setMode('before'));
+    afterBtn?.addEventListener('click', () => setMode('after'));
+
+    document.addEventListener('click', (e) => {
+        const trigger = e.target.closest('[data-lightbox-src]');
+        if (!trigger) return;
+        currentBefore = trigger.dataset.lightboxBefore || trigger.dataset.lightboxSrc;
+        currentAfter = trigger.dataset.lightboxAfter || '';
+        title.textContent = trigger.dataset.lightboxTitle || 'Foto bukti';
+        caption.textContent = trigger.dataset.lightboxCaption || '';
+        caption.hidden = !caption.textContent;
+        if (currentAfter) {
+            compare.hidden = false;
+            setMode(trigger.dataset.lightboxMode || 'before');
+        } else {
+            compare.hidden = true;
+            img.src = trigger.dataset.lightboxSrc;
+        }
+        img.alt = title.textContent;
+        dialog.showModal();
+    });
+}
+
+/* Pratinjau tiket teknisi tanpa reload halaman penuh; di bawah 1280 px membuka modal agar ringkas. */
+function setupQueuePreview() {
+    const links = $$('[data-queue-select]');
+    const aside = $('#queue-preview');
+    const modal = $('#queue-preview-dialog');
+    if (!links.length || (!aside && !modal)) return;
+
+    const fill = (root, data) => {
+        if (!root) return;
+        const num = $('[data-preview-number]', root);
+        const stamp = $('[data-preview-stamp]', root);
+        const stampDot = $('[data-preview-stamp-dot]', root);
+        const stampLabel = $('[data-preview-stamp-label]', root);
+        const photo = $('[data-preview-photo]', root);
+        const desc = $('[data-preview-description]', root);
+        const loc = $('[data-preview-location]', root);
+        const rep = $('[data-preview-reporter]', root);
+        const flagged = $('[data-preview-flagged]', root);
+        const startForm = $('[data-preview-start-form]', root);
+        const ticketLink = $('[data-preview-ticket-link]', root);
+
+        if (num) num.textContent = `#${data.number}`;
+        if (stamp) {
+            stamp.className = `inline-flex items-center gap-[6px] whitespace-nowrap rounded-full px-sm py-[3px] font-label text-[12px] font-medium leading-[16px] ${data.stampClass}`;
+            if (stampDot) stampDot.className = `h-[7px] w-[7px] shrink-0 rounded-full ${data.stampDot || 'bg-outline'}`;
+            if (stampLabel) {
+                stampLabel.textContent = data.stampLabel;
+            } else {
+                stamp.textContent = data.stampLabel;
+            }
+        }
+        if (photo) {
+            photo.src = data.photoUrl;
+            photo.alt = data.photoAlt;
+        }
+        if (desc) desc.textContent = data.description;
+        if (loc) loc.textContent = data.location;
+        if (rep) rep.textContent = data.reporter;
+        if (flagged) {
+            flagged.hidden = !data.flaggedReason;
+            flagged.textContent = data.flaggedReason || '';
+        }
+        if (startForm) {
+            startForm.hidden = !data.canStart;
+            startForm.action = data.startUrl;
+        }
+        if (ticketLink) ticketLink.href = data.ticketUrl;
+    };
+
+    links.forEach((link) => {
+        link.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+            let data;
+            try {
+                data = JSON.parse(link.dataset.preview || '{}');
+            } catch {
+                return;
+            }
+            e.preventDefault();
+            $$('[data-queue-row]').forEach((tr) => tr.classList.remove('bg-primary-container/60'));
+            $$('[data-queue-select]').forEach((a) => a.removeAttribute('aria-current'));
+            link.closest('[data-queue-row]')?.classList.add('bg-primary-container/60');
+            link.setAttribute('aria-current', 'true');
+
+            fill(aside, data);
+            aside?.setAttribute('aria-label', `Detail laporan ${data.number}`);
+            fill(modal, data);
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('pilih', data.number);
+            window.history.replaceState({}, '', url);
+
+            if (window.innerWidth < 1280 && modal) {
+                modal.showModal();
+            }
+        });
+    });
+}
+
+/* Pratinjau stiker QR ruangan admin di dalam modal tanpa reload halaman. */
+function setupStickerPreview() {
+    const modal = $('#sticker-modal');
+    const body = $('#sticker-modal-body');
+    const title = $('#sticker-modal-title');
+    if (!modal || !body || !title) return;
+
+    $$('[data-sticker-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const tpl = $(`#sticker-tpl-${btn.dataset.stickerOpen}`);
+            if (!tpl) return;
+            title.textContent = `Pratinjau stiker ${btn.dataset.stickerCode}`;
+            body.replaceChildren(tpl.content.cloneNode(true));
+            modal.showModal();
+        });
+    });
+}
+
+/* Kanvas Denah QR Admin: klik peta saat mode edit untuk memperbarui koordinat X/Y (%) + kontrol zoom. */
+function setupFloorPlan() {
+    const canvas = $('[data-floorplan-canvas]');
+    if (!canvas) return;
+
+    const isEdit = canvas.dataset.editMode === 'true';
+    const inputX = $('#qr_pin_x');
+    const inputY = $('#qr_pin_y');
+    const coordsLabel = $('[data-pin-coords]');
+    const activePin = $('[data-active-pin]', canvas);
+
+    if (isEdit && inputX && inputY) {
+        const updateMarker = (x, y) => {
+            const clampedX = Math.max(0, Math.min(100, Math.round(x * 10) / 10));
+            const clampedY = Math.max(0, Math.min(100, Math.round(y * 10) / 10));
+            inputX.value = clampedX.toFixed(1);
+            inputY.value = clampedY.toFixed(1);
+            if (coordsLabel) {
+                coordsLabel.textContent = `X: ${clampedX.toFixed(1)}% · Y: ${clampedY.toFixed(1)}%`;
+            }
+            if (activePin) {
+                activePin.style.left = `${clampedX}%`;
+                activePin.style.top = `${clampedY}%`;
+            }
+        };
+
+        canvas.addEventListener('click', (e) => {
+            if (e.target.closest('a[href]')) return;
+            const rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+            const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+            updateMarker(xPct, yPct);
+        });
+
+        inputX.addEventListener('input', () => updateMarker(Number(inputX.value || 0), Number(inputY.value || 0)));
+        inputY.addEventListener('input', () => updateMarker(Number(inputX.value || 0), Number(inputY.value || 0)));
+    }
+
+    let scale = 1;
+    const zoomLabel = $('[data-map-zoom-label]');
+    $$('[data-map-zoom]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            scale = btn.dataset.mapZoom === 'in' ? Math.min(1.6, scale + 0.15) : Math.max(0.85, scale - 0.15);
+            canvas.style.transform = `scale(${scale.toFixed(2)})`;
+            if (zoomLabel) zoomLabel.textContent = `${Math.round(scale * 100)}%`;
+        });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    setupThemeToggle();
     startStopwatches();
     setupDialogs();
+    setupBuildingRoomSelect();
+    setupDuplicateHint();
+    setupSymptomChips();
+    setupReportValidation();
     setupSubmitting();
+    setupRequireFile();
     setupCounters();
     setupPasswordToggle();
     setupCopy();
@@ -479,7 +893,10 @@ document.addEventListener('DOMContentLoaded', () => {
     setupMenu();
     setupPrint();
     setupRequireChecked();
-    setupDuplicateHint();
     setupCameraCapture();
     setupScanner();
+    setupPhotoLightbox();
+    setupQueuePreview();
+    setupStickerPreview();
+    setupFloorPlan();
 });

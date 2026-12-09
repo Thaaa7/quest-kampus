@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "kampus-quest/kampus-quest",
     "type": "project",
-    "description": "Kampus Quest: pelaporan kerusakan fasilitas kampus bergaya quest.",
+    "description": "Lapor Fasilitas Kampus: sistem pelaporan dan pemeliharaan fasilitas kampus berbasis QR ruangan.",
     "keywords": [
         "laravel",
         "kampus",

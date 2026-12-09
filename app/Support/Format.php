@@ -11,13 +11,6 @@ class Format
         return number_format($value, 0, ',', '.');
     }
 
-    public static function xp(int $value, bool $signed = false): string
-    {
-        $sign = $signed && $value > 0 ? '+' : '';
-
-        return $sign.self::number($value)."\u{00A0}XP";
-    }
-
     /** 01:24:37 */
     public static function clock(int $seconds): string
     {

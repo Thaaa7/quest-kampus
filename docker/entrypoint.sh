@@ -30,7 +30,7 @@ fi
 # Migrasi, lalu data demo hanya kalau database masih kosong.
 # Database bisa butuh beberapa detik untuk siap, jadi dicoba ulang.
 tries=0
-until php artisan kq:setup --no-interaction; do
+until php artisan lf:setup --no-interaction; do
   tries=$((tries + 1))
   if [ "$tries" -ge 10 ]; then
     echo "Database belum bisa dihubungi setelah 10 kali coba." >&2
