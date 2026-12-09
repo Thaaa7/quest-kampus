@@ -9,6 +9,7 @@
     'dark' => false,
     'wordmark' => false,
     'wide' => false,
+    'flushTop' => false,
 ])
 @php($showBottomNav = auth()->user()?->role === \App\Models\User::MAHASISWA)
 <!DOCTYPE html>
@@ -19,8 +20,9 @@
 <body @class(['min-h-screen flex flex-col', 'bg-camera-surface text-on-camera-surface' => $dark])>
 <a href="#konten" class="skip-link">Lewati ke konten</a>
 <x-navbar :active="$nav" />
+{{ $hero ?? '' }}
 
-<main id="konten" @class(['mx-auto flex w-full flex-1 flex-col gap-lg px-lg pt-lg sm:gap-xl sm:pt-xl md:px-xl', 'pb-[116px] md:pb-2xl' => $showBottomNav, 'pb-2xl' => ! $showBottomNav, 'max-w-[1280px]' => $wide, 'max-w-[760px]' => ! $wide])>
+<main id="konten" @class(['mx-auto flex w-full flex-1 flex-col gap-lg px-lg sm:gap-xl md:px-xl', 'pt-md sm:pt-lg' => $flushTop, 'pt-lg sm:pt-xl' => ! $flushTop, 'pb-[104px] md:pb-2xl' => $showBottomNav, 'pb-2xl' => ! $showBottomNav, 'max-w-[1280px]' => $wide, 'max-w-[760px]' => ! $wide])>
     @if ($back)
         <a href="{{ $back }}" class="link inline-flex min-h-[44px] items-center gap-sm self-start no-underline hover:underline">
             <x-icon name="arrow_back" class="h-5 w-5" />{{ $backLabel }}
@@ -44,6 +46,7 @@
 @if ($showBottomNav)
     <x-bottom-nav :active="$nav" />
 @endif
+<x-export-reports-dialog />
 {{ $after ?? '' }}
 </body>
 </html>

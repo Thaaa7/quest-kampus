@@ -26,17 +26,17 @@
     $roleLabel = $user?->roleLabel();
 @endphp
 <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface/95 backdrop-blur">
-    <div class="mx-auto flex min-h-[60px] max-w-[1280px] items-center gap-md px-lg md:px-xl">
+    <div class="mx-auto flex h-[60px] max-w-[1280px] items-center gap-md px-lg md:px-xl">
         <a href="{{ $user ? $user->homeRoute() : route('login') }}" class="inline-flex shrink-0 items-center gap-sm whitespace-nowrap font-headline text-[16px] font-semibold tracking-[-0.02em] text-on-surface md:text-[17px]">
             <span class="inline-flex h-[32px] w-[32px] items-center justify-center rounded-xl bg-primary font-code text-[12px] font-bold text-on-primary shadow-sm" aria-hidden="true">LF</span>
             <span>Lapor Fasilitas</span>
         </a>
 
         @if ($links)
-            <nav class="ml-lg hidden items-center gap-xs md:flex" aria-label="Navigasi utama">
+            <nav class="ml-lg hidden h-full items-center gap-xs md:flex" aria-label="Navigasi utama">
                 @foreach ($links as $key => [$label, $url])
                     <a href="{{ $url }}" @if ($active === $key) aria-current="page" @endif
-                       @class(['inline-flex min-h-[44px] items-center gap-sm border-b-2 px-md font-label text-[13px] transition-colors duration-state-change ease-state-change', 'border-primary font-semibold text-primary' => $active === $key, 'border-transparent font-medium text-on-surface-variant hover:text-on-surface' => $active !== $key])>
+                       @class(['inline-flex h-full min-h-[44px] items-center gap-sm border-b-2 px-md font-label text-[13px] transition-colors duration-state-change ease-state-change', 'border-primary font-semibold text-primary' => $active === $key, 'border-transparent font-medium text-on-surface-variant hover:border-outline-variant hover:text-on-surface' => $active !== $key])>
                         {{ $label }}
                     </a>
                 @endforeach

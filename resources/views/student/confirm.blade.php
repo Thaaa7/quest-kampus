@@ -5,7 +5,7 @@
     $progressPct = min(100, (int) round(($recent / max(1, $threshold)) * 100));
 @endphp
 <x-layouts.mobile title="Konfirmasi Laporan" heading="Konfirmasi Laporan" :subtitle="$report->room->code.' · '.$report->room->name" :back="route('reports.index')" back-label="Semua Laporan" nav="semua">
-    <article class="card flex flex-col gap-md p-lg">
+    <article class="mx-card flex flex-col gap-md p-lg">
         <div class="flex flex-wrap items-center justify-between gap-sm">
             <span class="font-code text-code-sm text-on-surface-variant">{{ $report->categoryLabel() }}</span>
             <x-stamp :status="$report->stamp()" />
@@ -21,21 +21,21 @@
         </button>
     </article>
 
-    <x-wave-card tone="blue" padding="p-lg sm:p-xl">
+    <x-wave-card :tone="$report->is_urgent ? 'red' : 'blue'" padding="p-lg sm:p-xl">
         <div class="flex flex-col gap-sm">
             <div class="flex items-center justify-between gap-sm">
                 <span class="font-label text-[15px] font-bold text-on-surface">{{ $recent }} / {{ $threshold }} konfirmasi dalam {{ $window }} menit</span>
-                <span class="floating-pill font-code">{{ $report->confirmations_count }} total</span>
+                <span class="pill-muted font-code">{{ $report->confirmations_count }} total</span>
             </div>
-            <p class="font-caption text-caption text-on-surface/80">
+            <p class="font-caption text-caption text-on-surface-variant">
                 @if ($report->is_urgent)
                     Laporan ini sudah berstatus <strong>Prioritas Mendesak</strong> dan disematkan di urutan teratas antrean teknisi.
                 @else
                     Bila mencapai {{ $threshold }} konfirmasi dalam {{ $window }} menit, tiket naik otomatis menjadi <strong>Prioritas Mendesak</strong>.
                 @endif
             </p>
-            <div class="h-2.5 w-full overflow-hidden rounded-full bg-surface/80">
-                <div class="h-full rounded-full bg-primary transition-all" style="width: {{ $progressPct }}%"></div>
+            <div class="h-2.5 w-full overflow-hidden rounded-full bg-surface-muted" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progressPct }}" aria-label="Progres konfirmasi prioritas mendesak">
+                <div class="h-full rounded-full {{ $report->is_urgent ? 'bg-accent' : 'bg-primary' }} transition-all" style="width: {{ $progressPct }}%"></div>
             </div>
         </div>
     </x-wave-card>
@@ -51,7 +51,7 @@
         @else
             <form method="POST" action="{{ route('reports.confirm', $report) }}" data-submitting="Mengonfirmasi…">
                 @csrf
-                <button type="submit" class="btn-primary w-full">Konfirmasi Masalah Ini</button>
+                <button type="submit" class="mx-cta w-full">Konfirmasi Masalah Ini</button>
             </form>
         @endif
 
@@ -67,7 +67,7 @@
             <h2 class="field-label">Pendukung Laporan Terbaru</h2>
             <div class="flex flex-wrap gap-xs">
                 @foreach ($supporters as $supporter)
-                    <span class="floating-pill">{{ $supporter->name }}</span>
+                    <span class="pill-muted">{{ $supporter->name }}</span>
                 @endforeach
             </div>
         </section>

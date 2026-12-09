@@ -1,18 +1,23 @@
 @php
     use App\Models\User;
 @endphp
-<x-layouts.admin title="Manajemen Akun Pengguna" active="users">
-    <header class="flex flex-wrap items-center justify-between gap-md">
-        <div>
-            <h1 class="font-headline text-headline text-on-surface">Manajemen Akun Pengguna</h1>
-            <p class="meta">Buat akun baru, kelola peran, reset kata sandi, dan aktif/nonaktifkan akun tanpa akses terminal.</p>
-        </div>
-    </header>
+<x-layouts.admin title="Manajemen Akun Pengguna" active="users" flush-top>
+    <x-slot:hero>
+        <section class="mx-header py-lg" aria-label="Header Manajemen Akun">
+            <svg class="pointer-events-none absolute -right-12 -top-12 h-44 w-44 text-white/10" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+                <circle cx="110" cy="80" r="85" />
+            </svg>
+            <div class="relative z-10 mx-auto max-w-[1280px] px-lg lg:px-xl">
+                <h1 class="font-headline text-[20px] font-bold leading-tight text-white sm:text-[24px]">Manajemen Akun Pengguna</h1>
+                <p class="mt-[2px] font-caption text-[13px] text-white/80">Buat akun baru, kelola peran, reset kata sandi, dan aktif/nonaktifkan akun tanpa akses terminal.</p>
+            </div>
+        </section>
+    </x-slot:hero>
 
     <div class="grid items-start gap-xl xl:grid-cols-[1fr_360px]">
         {{-- Kolom Kiri: Filter & Tabel Akun --}}
-        <div class="flex flex-col gap-md">
-            <form method="GET" action="{{ route('admin.users.index') }}" class="card grid gap-md p-md sm:grid-cols-2 lg:grid-cols-[1fr_170px_140px_auto]">
+        <div class="flex min-w-0 flex-col gap-md">
+            <form method="GET" action="{{ route('admin.users.index') }}" class="mx-card grid gap-md p-md sm:grid-cols-2 lg:grid-cols-[1fr_170px_140px_auto]">
                 <div class="relative sm:col-span-2 lg:col-span-1">
                     <label for="user-q" class="sr-only">Cari akun</label>
                     <x-icon name="search" class="pointer-events-none absolute left-md top-1/2 h-4 w-4 -translate-y-1/2 text-on-surface-variant" />
@@ -37,7 +42,7 @@
                 </div>
             </form>
 
-            <section class="card overflow-x-auto" aria-label="Daftar akun pengguna">
+            <section class="mx-card overflow-x-auto" aria-label="Daftar akun pengguna">
                 <table class="table-stack w-full border-collapse">
                     <thead>
                         <tr class="border-b border-outline-variant">
@@ -68,9 +73,9 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="td font-code text-code-sm" data-label="NIM / NIP">{{ $u->identifier }}</td>
+                                <td class="td whitespace-nowrap font-code text-code-sm" data-label="NIM / NIP">{{ $u->identifier }}</td>
                                 <td class="td" data-label="Peran">
-                                    <span class="inline-flex rounded-full border px-sm py-[2px] font-label text-[12px] font-medium {{ $rolePill }}">
+                                    <span class="inline-flex whitespace-nowrap rounded-full border px-sm py-[2px] font-label text-[12px] font-medium {{ $rolePill }}">
                                         {{ $u->roleLabel() }}
                                     </span>
                                 </td>
@@ -105,7 +110,7 @@
         </div>
 
         {{-- Kolom Kanan: Form Buat Akun Baru --}}
-        <aside class="card sticky top-[84px] flex flex-col gap-md p-lg sm:p-xl">
+        <aside class="mx-card sticky top-[84px] flex flex-col gap-md p-lg sm:p-xl">
             <div>
                 <h2 class="section-title">Buat Akun Baru</h2>
                 <p class="meta">Tambahkan akun Pelapor, Teknisi, atau Admin baru.</p>
@@ -145,7 +150,7 @@
                     <label for="create_password_confirmation" class="field-label">Konfirmasi kata sandi</label>
                     <input id="create_password_confirmation" type="password" name="password_confirmation" required minlength="8" class="input">
                 </div>
-                <button type="submit" class="btn-primary mt-sm w-full">Simpan Akun Baru</button>
+                <button type="submit" class="mx-cta mt-sm w-full">Simpan Akun Baru</button>
             </form>
         </aside>
     </div>

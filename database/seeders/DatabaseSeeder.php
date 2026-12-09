@@ -162,11 +162,20 @@ class DatabaseSeeder extends Seeder
         }
 
         $pins = [
-            'FTK.C.2.03.L' => [72.0, 35.0, 'Kusen pintu kiri (tinggi 140 cm)'],
-            'FTK.C.2.02.L' => [51.0, 35.0, 'Dinding samping pintu masuk lab'],
-            'FTK.C.1.03.L' => [60.0, 42.0, 'Samping papan nama ruangan'],
-            'FTK.E.2.02' => [38.0, 36.0, 'Pintu depan dekat saklar lampu'],
-            'FTK.E.2.04' => [68.0, 62.0, 'Kusen pintu kanan ruang kuliah'],
+            // Lantai 1 (denah_1.png)
+            'FTK.C.1.01.L' => [24.2, 39.0, 'Pintu masuk Lab LCI di koridor tengah Lt. 1'],
+            'FTK.C.1.02.L' => [24.8, 51.2, 'Kusen pintu R. Kuliah Hybrid / Lab MI I'],
+            'FTK.C.1.03.L' => [11.4, 52.0, 'Pintu masuk Lab Ilmu Komputer sisi barat'],
+            'FTK.E.1.01.L' => [70.5, 38.7, 'Pintu sisi barat Ruang Kuliah Lt. 1 Gedung E'],
+            'FTK.E.1.02.L' => [83.5, 38.7, 'Pintu sisi timur Ruang Kuliah Lt. 1 Gedung E'],
+            // Lantai 2 (denah_2.png)
+            'FTK.B.2.01.L' => [53.3, 41.5, 'Kusen pintu masuk Lab MI Lt. 2'],
+            'FTK.B.2.03.L' => [59.9, 41.8, 'Dinding samping pintu Lab Jaringan'],
+            'FTK.C.2.02.L' => [12.2, 48.5, 'Pintu masuk Lab SI / Riset Sistem Informasi'],
+            'FTK.C.2.03.L' => [23.9, 37.8, 'Kusen pintu kiri Lab of Informatics (140 cm)'],
+            'FTK.E.2.02' => [77.2, 38.2, 'Pintu depan area Prodi SI Lt. 2'],
+            'FTK.E.2.03' => [83.0, 29.8, 'Kusen pintu area PTI Lt. 2'],
+            'FTK.E.2.04' => [73.5, 23.8, 'Pintu depan area Ilkom / TI Lt. 2'],
         ];
 
         $rooms = [];

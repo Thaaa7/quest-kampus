@@ -3,15 +3,15 @@
         <div class="flex flex-col gap-lg sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-col gap-xs">
                 <div class="flex flex-wrap items-center gap-sm">
-                    <span class="font-code text-[13px] font-bold text-on-surface/80">GEDUNG {{ $building->code }}</span>
-                    <span class="floating-pill">{{ $summary['status_label'] }}</span>
+                    <span class="font-code text-[13px] font-bold text-on-surface-variant">GEDUNG {{ $building->code }}</span>
+                    <span class="pill-muted">{{ $summary['status_label'] }}</span>
                 </div>
                 <h1 class="font-headline text-[22px] sm:text-[24px] font-bold text-on-surface">{{ $building->name }}</h1>
-                <p class="font-label text-label text-on-surface/80">
+                <p class="font-label text-label text-on-surface-variant">
                     {{ $rooms->count() }} ruangan terdaftar · {{ $summary['open'] }} laporan terbuka
                 </p>
             </div>
-            <a href="{{ route('report.direct.create', ['gedung' => $building->id]) }}" class="btn-primary w-full sm:w-auto shrink-0">
+            <a href="{{ route('report.direct.create', ['gedung' => $building->id]) }}" class="mx-cta w-full sm:w-auto shrink-0">
                 <x-icon name="add" class="h-5 w-5" /> Buat Laporan di Gedung Ini
             </a>
         </div>
@@ -24,7 +24,7 @@
         </div>
 
         @if ($rooms->isEmpty())
-            <div class="panel px-lg py-2xl text-center meta">Belum ada ruangan terdaftar di gedung ini.</div>
+            <div class="mx-card px-lg py-2xl text-center meta">Belum ada ruangan terdaftar di gedung ini.</div>
         @else
             <div class="grid grid-cols-1 gap-md sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($rooms as $room)
@@ -32,11 +32,11 @@
                         $openCount = $room->openReports->count();
                         $condStamp = match ($room->conditionStatus()) {
                             'mendesak' => 'mendesak',
-                            'aktif' => 'sedang_dikerjakan',
-                            default => 'selesai',
+                            'aktif' => 'ada_laporan',
+                            default => 'normal',
                         };
                     @endphp
-                    <article class="card flex flex-col justify-between gap-md p-lg">
+                    <article class="mx-card mx-card-link flex flex-col justify-between gap-md p-lg">
                         <div class="flex flex-col gap-xs">
                             <div class="flex items-center justify-between gap-sm">
                                 <span class="font-code text-code-sm font-bold text-primary">{{ $room->code }}</span>

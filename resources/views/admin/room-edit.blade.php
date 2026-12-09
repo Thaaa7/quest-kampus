@@ -3,7 +3,7 @@
         <x-icon name="arrow_back" class="h-5 w-5" /> Kembali ke Daftar Ruangan
     </a>
     <h1 class="font-headline text-headline">Ubah Ruangan {{ $room->code }}</h1>
-    <form method="POST" action="{{ route('admin.rooms.update', $room) }}" class="card flex max-w-[560px] flex-col gap-lg p-lg sm:p-xl">
+    <form method="POST" action="{{ route('admin.rooms.update', $room) }}" class="mx-card flex max-w-[560px] flex-col gap-lg p-lg sm:p-xl">
         @csrf
         @method('PUT')
         @include('admin.partials.room-fields', ['bag' => $errors, 'room' => $room, 'selectedBuilding' => $room->building_id])
@@ -16,7 +16,7 @@
         </label>
         <div class="flex justify-end gap-sm pt-sm">
             <a href="{{ route('admin.rooms', ['gedung' => $room->building_id]) }}" class="btn-secondary btn-sm">Batal</a>
-            <button type="submit" class="btn-primary btn-sm">Simpan Perubahan</button>
+            <button type="submit" class="mx-cta btn-sm">Simpan Perubahan</button>
         </div>
     </form>
 </x-layouts.admin>

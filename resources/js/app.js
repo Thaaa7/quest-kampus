@@ -826,32 +826,109 @@ function setupStickerPreview() {
     });
 }
 
-/* Kanvas Denah QR Admin: klik peta saat mode edit untuk memperbarui koordinat X/Y (%) + kontrol zoom. */
+/* Kanvas Denah QR (Admin & Teknisi): pindah pin/ruangan tanpa reload + jaga posisi scroll. */
 function setupFloorPlan() {
+    const SCROLL_KEY = 'lfk-fp-scroll';
+
+    try {
+        const raw = sessionStorage.getItem(SCROLL_KEY);
+        if (raw) {
+            sessionStorage.removeItem(SCROLL_KEY);
+            const saved = JSON.parse(raw);
+            if (saved && saved.path === window.location.pathname && Number.isFinite(saved.y)) {
+                requestAnimationFrame(() => window.scrollTo({ top: saved.y, behavior: 'instant' }));
+            }
+        }
+    } catch {}
+
+    const saveScroll = () => {
+        try {
+            sessionStorage.setItem(SCROLL_KEY, JSON.stringify({
+                path: window.location.pathname,
+                y: window.scrollY,
+            }));
+        } catch {}
+    };
+
+    $$('a[data-fp-preserve-scroll]').forEach((link) => {
+        link.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            saveScroll();
+        });
+    });
+
+    $$('form[data-fp-preserve-scroll]').forEach((form) => {
+        form.addEventListener('submit', saveScroll);
+    });
+
     const canvas = $('[data-floorplan-canvas]');
     if (!canvas) return;
 
     const isEdit = canvas.dataset.editMode === 'true';
     const inputX = $('#qr_pin_x');
     const inputY = $('#qr_pin_y');
+    const inputNote = $('#qr_location_note');
     const coordsLabel = $('[data-pin-coords]');
-    const activePin = $('[data-active-pin]', canvas);
+    const newPin = $('[data-fp-new-pin]', canvas);
+    const newPinLabel = $('[data-fp-new-pin-label]', canvas);
+    let activePin = $('[data-active-pin]', canvas) || (newPin && !newPin.hidden ? newPin : null);
+
+    const applyWaveTone = (el, tone) => {
+        if (!el || !tone) return;
+        const tones = ['red', 'amber', 'green', 'blue'];
+        const target = tones.includes(tone) ? tone : 'blue';
+        tones.forEach((t) => el.classList.remove(`wave-${t}`));
+        el.classList.add(`wave-${target}`);
+        $$('[data-wave-blob] path', el).forEach((p) => {
+            tones.forEach((t) => p.classList.remove(`wave-blob-${t}`));
+            p.classList.add(`wave-blob-${target}`);
+        });
+    };
+
+    const syncPinHighlights = (roomId) => {
+        const idStr = String(roomId);
+        $$('[data-pin-id]', canvas).forEach((pin) => {
+            const idleBorder = pin.dataset.pinIdleBorder || 'border-primary';
+            const isSel = pin.dataset.pinId === idStr;
+            pin.classList.remove('border-primary', 'ring-4', 'ring-primary/25', 'z-20', idleBorder);
+            if (isSel) {
+                pin.classList.add('border-primary', 'ring-4', 'ring-primary/25', 'z-20');
+            } else {
+                pin.classList.add(idleBorder);
+            }
+        });
+
+        $$('[data-list-room-id]').forEach((item) => {
+            const isSel = item.dataset.listRoomId === idStr;
+            item.classList.remove(
+                'border-primary', 'bg-primary-container', 'text-on-primary-container',
+                'border-outline-variant', 'bg-surface-inset', 'text-on-surface', 'hover:border-outline'
+            );
+            if (isSel) {
+                item.classList.add('border-primary', 'bg-primary-container', 'text-on-primary-container');
+            } else {
+                item.classList.add('border-outline-variant', 'bg-surface-inset', 'text-on-surface', 'hover:border-outline');
+            }
+        });
+    };
+
+    const updateMarker = (x, y) => {
+        if (!isEdit || !inputX || !inputY) return;
+        const clampedX = Math.max(0, Math.min(100, Math.round(x * 10) / 10));
+        const clampedY = Math.max(0, Math.min(100, Math.round(y * 10) / 10));
+        inputX.value = clampedX.toFixed(1);
+        inputY.value = clampedY.toFixed(1);
+        if (coordsLabel) {
+            coordsLabel.textContent = `X: ${clampedX.toFixed(1)}% · Y: ${clampedY.toFixed(1)}%`;
+        }
+        if (activePin) {
+            activePin.hidden = false;
+            activePin.style.left = `${clampedX}%`;
+            activePin.style.top = `${clampedY}%`;
+        }
+    };
 
     if (isEdit && inputX && inputY) {
-        const updateMarker = (x, y) => {
-            const clampedX = Math.max(0, Math.min(100, Math.round(x * 10) / 10));
-            const clampedY = Math.max(0, Math.min(100, Math.round(y * 10) / 10));
-            inputX.value = clampedX.toFixed(1);
-            inputY.value = clampedY.toFixed(1);
-            if (coordsLabel) {
-                coordsLabel.textContent = `X: ${clampedX.toFixed(1)}% · Y: ${clampedY.toFixed(1)}%`;
-            }
-            if (activePin) {
-                activePin.style.left = `${clampedX}%`;
-                activePin.style.top = `${clampedY}%`;
-            }
-        };
-
         canvas.addEventListener('click', (e) => {
             if (e.target.closest('a[href]')) return;
             const rect = canvas.getBoundingClientRect();
@@ -864,6 +941,173 @@ function setupFloorPlan() {
         inputX.addEventListener('input', () => updateMarker(Number(inputX.value || 0), Number(inputY.value || 0)));
         inputY.addEventListener('input', () => updateMarker(Number(inputX.value || 0), Number(inputY.value || 0)));
     }
+
+    const adminInspector = $('[data-fp-inspector]');
+    const adminEditor = $('[data-fp-editor]');
+    const techInspector = $('[data-fp-tech-inspector]');
+
+    const renderTechReports = (listEl, reports) => {
+        if (!listEl) return;
+        listEl.innerHTML = '';
+        if (!reports || !reports.length) {
+            const empty = document.createElement('p');
+            empty.className = 'panel p-md text-center meta';
+            empty.textContent = 'Tidak ada laporan kerusakan aktif di ruangan ini.';
+            listEl.appendChild(empty);
+            return;
+        }
+        const stampMap = {
+            mendesak: ['Mendesak', 'bg-accent-container text-on-accent-container border-accent/30', 'bg-accent'],
+            sedang_dikerjakan: ['Sedang dikerjakan', 'bg-secondary-container text-secondary border-secondary/25', 'bg-secondary-fill'],
+            menunggu: ['Menunggu', 'bg-primary-container text-on-primary-container border-primary/25', 'bg-primary'],
+        };
+
+        reports.forEach((rep) => {
+            const a = document.createElement('a');
+            a.href = rep.ticketUrl;
+            a.className = 'flex flex-col gap-xs rounded-xl border border-outline-variant bg-surface-inset p-md hover:border-primary';
+
+            const top = document.createElement('div');
+            top.className = 'flex items-center justify-between gap-xs';
+
+            const num = document.createElement('span');
+            num.className = 'font-code text-[12px] font-bold text-primary';
+            num.textContent = `#${rep.number}`;
+
+            const [sLabel, sPill, sDot] = stampMap[rep.stamp] || stampMap.menunggu;
+            const badge = document.createElement('span');
+            badge.className = `inline-flex items-center gap-[6px] whitespace-nowrap rounded-full border font-label font-medium px-sm py-[3px] text-[12px] leading-[16px] ${sPill}`;
+            const dot = document.createElement('span');
+            dot.className = `h-[6px] w-[6px] shrink-0 rounded-full ${sDot}`;
+            dot.setAttribute('aria-hidden', 'true');
+            badge.append(dot, document.createTextNode(sLabel));
+
+            top.append(num, badge);
+
+            const desc = document.createElement('p');
+            desc.className = 'font-label text-[13px] font-medium text-on-surface';
+            desc.textContent = rep.description;
+
+            const meta = document.createElement('span');
+            meta.className = 'meta';
+            meta.textContent = `${rep.categoryShort} · ${rep.confirmationsCount} konfirmasi · Buka Tiket →`;
+
+            a.append(top, desc, meta);
+            listEl.appendChild(a);
+        });
+    };
+
+    const selectRoomInPlace = (data) => {
+        if (!data) return;
+        syncPinHighlights(data.id);
+
+        if (adminInspector) {
+            applyWaveTone($('[data-fp-wave]', adminInspector), data.pinTone);
+            const codeEl = $('[data-fp-code]', adminInspector);
+            const nameEl = $('[data-fp-name]', adminInspector);
+            const locEl = $('[data-fp-location]', adminInspector);
+            const pinLbl = $('[data-fp-pin-label]', adminInspector);
+            const qrWrap = $('[data-fp-qr]', adminInspector);
+            const printedEl = $('[data-fp-printed]', adminInspector);
+            const pinTxt = $('[data-fp-pin-text]', adminInspector);
+            const noteEl = $('[data-fp-location-note]', adminInspector);
+            const condEl = $('[data-fp-condition]', adminInspector);
+            const printInput = $('[data-fp-print-room]', adminInspector);
+            const editLink = $('[data-fp-edit-link]', adminInspector);
+            const resetForm = $('[data-fp-reset-form]', adminInspector);
+
+            if (codeEl) codeEl.textContent = data.code;
+            if (nameEl) nameEl.textContent = data.name;
+            if (locEl) locEl.textContent = data.location;
+            if (pinLbl) pinLbl.textContent = data.pinLabel;
+            if (printedEl) printedEl.textContent = data.printedText;
+            if (pinTxt) {
+                pinTxt.textContent = data.hasPin
+                    ? `Pin: X ${Number(data.x).toFixed(1)}% · Y ${Number(data.y).toFixed(1)}%`
+                    : 'Pin belum ditempatkan';
+            }
+            if (noteEl) noteEl.textContent = data.locationNote || 'Belum diisi';
+            if (condEl) condEl.textContent = `${data.conditionLabel} (${data.openCount})`;
+            if (printInput) printInput.value = String(data.id);
+            if (editLink) editLink.href = data.editUrl;
+            if (resetForm) resetForm.action = data.resetUrl;
+
+            const tpl = document.getElementById(`fp-qr-${data.id}`);
+            if (qrWrap && tpl) {
+                qrWrap.innerHTML = '';
+                qrWrap.appendChild(tpl.content.cloneNode(true));
+            }
+        }
+
+        if (adminEditor && isEdit) {
+            const saveForm = $('[data-fp-save-form]', adminEditor);
+            const clearForm = $('[data-fp-clear-form]', adminEditor);
+            const targetCode = $('[data-fp-target-code]', adminEditor);
+
+            if (saveForm) saveForm.action = data.saveUrl;
+            if (targetCode) targetCode.textContent = `Target: ${data.code}`;
+            if (inputNote) inputNote.value = data.locationNote || '';
+            if (clearForm) {
+                clearForm.hidden = !data.hasPin;
+                clearForm.action = data.clearUrl;
+            }
+
+            if (data.hasPin) {
+                if (newPin) newPin.hidden = true;
+                activePin = $(`[data-pin-id="${data.id}"]`, canvas);
+                updateMarker(Number(data.x), Number(data.y));
+            } else {
+                activePin = newPin;
+                if (newPinLabel) newPinLabel.textContent = `PIN BARU: ${data.code}`;
+                updateMarker(50, 50);
+            }
+        }
+
+        if (techInspector) {
+            applyWaveTone($('[data-fp-wave]', techInspector), data.conditionTone);
+            const codeEl = $('[data-fp-code]', techInspector);
+            const nameEl = $('[data-fp-name]', techInspector);
+            const locEl = $('[data-fp-location]', techInspector);
+            const condLbl = $('[data-fp-condition-label]', techInspector);
+            const coordsEl = $('[data-fp-coords]', techInspector);
+            const noteEl = $('[data-fp-location-note]', techInspector);
+            const qrStatusEl = $('[data-fp-qr-status]', techInspector);
+            const openCountEl = $('[data-fp-open-count]', techInspector);
+            const openListEl = $('[data-fp-open-list]', techInspector);
+
+            if (codeEl) codeEl.textContent = data.code;
+            if (nameEl) nameEl.textContent = data.name;
+            if (locEl) locEl.textContent = data.location;
+            if (condLbl) condLbl.textContent = data.conditionLabel;
+            if (coordsEl) {
+                coordsEl.textContent = data.hasPin
+                    ? `X ${Number(data.x).toFixed(1)}% · Y ${Number(data.y).toFixed(1)}%`
+                    : 'Belum dipetakan Admin';
+            }
+            if (noteEl) noteEl.textContent = data.locationNote || 'Belum ada catatan';
+            if (qrStatusEl) qrStatusEl.textContent = data.qrPinLabel;
+            if (openCountEl) openCountEl.textContent = String((data.openReports || []).length);
+            renderTechReports(openListEl, data.openReports || []);
+        }
+    };
+
+    $$('[data-fp-select]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+            let data = null;
+            try {
+                data = JSON.parse(el.dataset.fpRoom || 'null');
+            } catch {}
+            if (!data) return;
+            e.preventDefault();
+            selectRoomInPlace(data);
+            if (el.href) {
+                try {
+                    window.history.replaceState(null, '', el.href);
+                } catch {}
+            }
+        });
+    });
 
     let scale = 1;
     const zoomLabel = $('[data-map-zoom-label]');

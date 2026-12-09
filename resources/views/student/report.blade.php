@@ -14,11 +14,11 @@
         <x-wave-card :tone="$room->conditionTone()" padding="p-lg" aria-label="Status kondisi ruangan">
             <div class="flex flex-wrap items-center justify-between gap-sm">
                 <div>
-                    <span class="font-code text-[12px] font-bold text-on-surface/80">{{ $room->code }}</span>
+                    <span class="font-code text-[12px] font-bold text-on-surface-variant">{{ $room->code }}</span>
                     <p class="font-label text-[15px] font-bold text-on-surface">{{ $room->name }}</p>
-                    <p class="font-caption text-[12px] text-on-surface/80">{{ $room->location() }}</p>
+                    <p class="font-caption text-[12px] text-on-surface-variant">{{ $room->location() }}</p>
                 </div>
-                <span class="floating-pill">{{ $room->conditionLabel() }}</span>
+                <span class="pill-muted">{{ $room->conditionLabel() }}</span>
             </div>
         </x-wave-card>
     @endif
@@ -39,9 +39,9 @@
         <div id="report-client-error" hidden class="notice-error flex flex-col gap-xs" role="alert"></div>
 
         @if (! $viaQr)
-            <section class="card flex flex-col gap-md p-lg" aria-labelledby="pilih-lokasi-judul">
+            <section class="mx-card flex flex-col gap-md p-lg" aria-labelledby="pilih-lokasi-judul">
                 <h2 id="pilih-lokasi-judul" class="section-title flex items-center gap-sm">
-                    <span class="font-code text-code-sm font-medium text-primary">00</span>
+                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container font-label text-[13px] font-bold text-on-primary-container">1</span>
                     <span>Lokasi Gedung &amp; Ruangan</span>
                 </h2>
                 <div class="grid gap-md sm:grid-cols-2">
@@ -61,7 +61,7 @@
                                 <optgroup label="{{ $b->name }}" data-building-group="{{ $b->id }}">
                                     @foreach ($b->rooms as $r)
                                         <option value="{{ $r->id }}" data-building="{{ $b->id }}" @selected((string) old('room_id', $room?->id) === (string) $r->id)>
-                                            {{ $r->code }} — {{ $r->name }}
+                                            {{ $r->code }} · {{ $r->name }}
                                         </option>
                                     @endforeach
                                 </optgroup>
@@ -75,17 +75,19 @@
 
         <fieldset class="flex flex-col gap-md">
             <legend class="section-title mb-sm flex items-center gap-sm">
-                <span class="font-code text-code-sm font-medium text-primary">01</span>
+                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container font-label text-[13px] font-bold text-on-primary-container">{{ $viaQr ? 1 : 2 }}</span>
                 <span>Pilih Kategori Kerusakan</span>
             </legend>
-            <div class="grid grid-cols-1 gap-sm min-[400px]:grid-cols-2 sm:gap-md">
+            <div class="grid grid-cols-2 gap-sm sm:grid-cols-4 sm:gap-md">
                 @foreach ($categories as $key => $cat)
-                    <label class="group relative flex min-h-[64px] items-center gap-md rounded-xl border border-outline-variant bg-surface p-md pr-[38px] transition duration-state-change ease-state-change hover:border-outline has-[:checked]:border-[1.5px] has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-focus">
+                    <label class="group relative flex min-h-[64px] items-center gap-sm rounded-2xl border border-outline-variant/70 bg-surface p-sm pr-[30px] shadow-sm transition duration-state-change ease-state-change hover:border-outline sm:min-h-[104px] sm:flex-col sm:items-start sm:justify-between sm:p-md has-[:checked]:border-primary has-[:checked]:bg-primary-container has-[:checked]:text-on-primary-container has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-[3px] has-[:focus-visible]:outline-focus">
                         <input type="radio" name="category" value="{{ $key }}" class="sr-only" @checked(old('category', $forced) === $key)
                                @if (isset($duplicates[$key])) data-confirm-url="{{ $duplicates[$key] }}" @endif data-short="{{ $cat['short'] }}">
-                        <x-icon :name="$cat['icon']" class="h-6 w-6 shrink-0 text-on-surface-variant group-has-[:checked]:text-primary" />
-                        <span class="font-label text-label font-medium">{{ $cat['label'] }}</span>
-                        <span class="absolute right-sm top-sm hidden text-primary group-has-[:checked]:block"><x-icon name="check_circle" :fill="true" class="h-5 w-5" /></span>
+                        <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-inset text-on-surface-variant transition-colors group-has-[:checked]:bg-primary group-has-[:checked]:text-on-primary">
+                            <x-icon :name="$cat['icon']" class="h-5 w-5" />
+                        </span>
+                        <span class="font-label text-[13px] font-medium leading-[18px] sm:text-label">{{ $cat['label'] }}</span>
+                        <span class="absolute right-[8px] top-[8px] hidden text-primary group-has-[:checked]:block"><x-icon name="check_circle" :fill="true" class="h-5 w-5" /></span>
                     </label>
                 @endforeach
             </div>
@@ -94,7 +96,7 @@
             <x-wave-card tone="amber" padding="p-lg" id="duplicate-hint" hidden role="status">
                 <div class="flex flex-col gap-md">
                     <p class="font-label text-label font-semibold text-on-surface">Kerusakan <span id="duplicate-label">kategori ini</span> di ruangan ini sudah dilaporkan.</p>
-                    <p class="font-caption text-caption text-on-surface/80">Untuk mencegah duplikat tiket, konfirmasi laporan yang sudah ada kecuali objek kerusakannya berbeda.</p>
+                    <p class="font-caption text-caption text-on-surface-variant">Untuk mencegah duplikat tiket, konfirmasi laporan yang sudah ada kecuali objek kerusakannya berbeda.</p>
                     <a id="duplicate-link" href="#" class="btn-secondary btn-sm mt-xs self-start">Lihat &amp; Konfirmasi Laporan</a>
                 </div>
             </x-wave-card>
@@ -102,7 +104,7 @@
 
         <section class="flex flex-col gap-sm">
             <h2 class="section-title flex items-center gap-sm">
-                <span class="font-code text-code-sm font-medium text-primary">02</span>
+                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container font-label text-[13px] font-bold text-on-primary-container">{{ $viaQr ? 2 : 3 }}</span>
                 <span>Foto Bukti Before</span>
             </h2>
             <x-camera-field name="photo" label="Foto kerusakan saat ini" hint="Format JPG, PNG, atau WEBP maksimal 8 MB." />
@@ -110,7 +112,7 @@
 
         <section class="flex flex-col gap-sm">
             <h2 class="section-title flex items-center gap-sm">
-                <span class="font-code text-code-sm font-medium text-primary">03</span>
+                <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary-container font-label text-[13px] font-bold text-on-primary-container">{{ $viaQr ? 3 : 4 }}</span>
                 <span>Keterangan Singkat</span>
             </h2>
             <div id="symptom-chips-wrap" hidden class="flex flex-col gap-xs">
@@ -129,7 +131,7 @@
 
     <x-slot:sticky>
         <div class="pt-sm">
-            <button type="submit" form="report-form" class="btn-primary w-full">Kirim Laporan Kerusakan</button>
+            <button type="submit" form="report-form" class="mx-cta w-full">Kirim Laporan Kerusakan</button>
         </div>
     </x-slot:sticky>
     <x-slot:after>

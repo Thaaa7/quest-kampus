@@ -14,7 +14,7 @@
         <x-stamp :status="$target->is_active ? 'aktif' : 'nonaktif'" size="lg" />
     </div>
 
-    <form method="POST" action="{{ route('admin.users.update', $target) }}" class="card flex max-w-[600px] flex-col gap-lg p-lg sm:p-xl" data-submitting="Menyimpan perubahan…">
+    <form method="POST" action="{{ route('admin.users.update', $target) }}" class="mx-card flex max-w-[600px] flex-col gap-lg p-lg sm:p-xl" data-submitting="Menyimpan perubahan…">
         @csrf
         @method('PUT')
         <div class="flex flex-col gap-xs">
@@ -64,7 +64,7 @@
 
         <div class="flex justify-end gap-sm pt-sm">
             <a href="{{ route('admin.users.index') }}" class="btn-secondary">Batal</a>
-            <button type="submit" class="btn-primary">Simpan Perubahan</button>
+            <button type="submit" class="mx-cta">Simpan Perubahan</button>
         </div>
     </form>
 </x-layouts.admin>

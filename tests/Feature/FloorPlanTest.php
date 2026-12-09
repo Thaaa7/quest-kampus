@@ -90,6 +90,48 @@ class FloorPlanTest extends TestCase
             ->assertSee($this->room->code);
     }
 
+    public function test_default_floorplan_images_from_ftk_are_protected_by_role(): void
+    {
+        $student = User::factory()->create();
+        $tech = User::factory()->technician()->create();
+        $admin = User::factory()->admin()->create();
+
+        // Guest & Pelapor ditolak.
+        $this->get(route('admin.floorplans.default-image', 1))->assertRedirect(route('login'));
+        $this->get(route('technician.floorplans.default-image', 2))->assertRedirect(route('login'));
+
+        $this->actingAs($student)->get(route('admin.floorplans.default-image', 1))->assertForbidden();
+        $this->actingAs($student)->get(route('technician.floorplans.default-image', 2))->assertForbidden();
+
+        // Teknisi dapat mengakses gambar denah bawaan Lantai 1 & 2, namun ditolak di rute Admin.
+        $this->actingAs($tech)->get(route('admin.floorplans.default-image', 1))->assertForbidden();
+        $this->actingAs($tech)->get(route('technician.floorplans.default-image', 1))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+        $this->actingAs($tech)->get(route('technician.floorplans.default-image', 2))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+        $this->actingAs($tech)->get(route('technician.floorplans.index', ['gedung' => 'semua', 'lantai' => 2]))
+            ->assertOk()
+            ->assertSee('Semua Gedung (FTK)')
+            ->assertSee(route('technician.floorplans.default-image', 2), false)
+            ->assertSee($this->room->code);
+
+        // Admin dapat mengakses gambar denah bawaan Lantai 1 & 2, namun ditolak di rute Teknisi.
+        $this->actingAs($admin)->get(route('technician.floorplans.default-image', 2))->assertForbidden();
+        $this->actingAs($admin)->get(route('admin.floorplans.default-image', 1))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+        $this->actingAs($admin)->get(route('admin.floorplans.default-image', 2))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+        $this->actingAs($admin)->get(route('admin.floorplans.index', ['gedung' => 'semua', 'lantai' => 2]))
+            ->assertOk()
+            ->assertSee('Semua Gedung (FTK)')
+            ->assertSee(route('admin.floorplans.default-image', 2), false)
+            ->assertSee($this->room->code);
+    }
+
     public function test_admin_can_save_update_and_clear_room_qr_pin(): void
     {
         $admin = User::factory()->admin()->create();
@@ -118,6 +160,20 @@ class FloorPlanTest extends TestCase
         $this->room->refresh();
         $this->assertFalse($this->room->hasPin());
         $this->assertNull($this->room->qr_location_note);
+
+        // Simpan pin dengan scope=semua & stay_edit=1 mempertahankan cakupan Semua Gedung & mode edit.
+        $this->post(route('admin.floorplans.pin.save', $this->room), [
+            'qr_pin_x' => 23.9,
+            'qr_pin_y' => 37.8,
+            'qr_location_note' => 'Kusen pintu lab',
+            'scope' => 'semua',
+            'stay_edit' => '1',
+        ])->assertRedirect(route('admin.floorplans.index', [
+            'gedung' => 'semua',
+            'lantai' => 2,
+            'ruang' => $this->room->id,
+            'mode' => 'edit',
+        ]));
     }
 
     public function test_admin_can_upload_and_view_floor_plan_image_in_disk_and_database_modes(): void

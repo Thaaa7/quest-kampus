@@ -21,24 +21,45 @@ class FloorPlanController extends Controller
         $unpinnedCount = Room::where(fn ($q) => $q->whereNull('qr_pin_x')->orWhereNull('qr_pin_y'))->count();
 
         $buildings = Building::withCount('rooms')->orderBy('name')->get();
-        $building = $buildings->firstWhere('id', $request->integer('gedung'))
-            ?? $buildings->firstWhere('code', 'C')
-            ?? $buildings->first();
+        $requestedRoom = $request->integer('ruang')
+            ? Room::with('building')->find($request->integer('ruang'))
+            : null;
+        $gedungParam = $request->query('gedung');
+        $allBuildings = $gedungParam === 'semua' || (! $request->filled('gedung') && ! $request->filled('ruang'));
+        $building = ! $allBuildings
+            ? ($buildings->firstWhere('id', $request->integer('gedung') ?: $requestedRoom?->building_id)
+                ?? $buildings->firstWhere('code', 'C')
+                ?? $buildings->first())
+            : null;
 
-        $floors = $building
-            ? Room::where('building_id', $building->id)
-                ->select('floor')
+        $floorsQuery = Room::query();
+        if (! $allBuildings && $building) {
+            $floorsQuery->where('building_id', $building->id);
+        }
+        $floors = $buildings->isNotEmpty()
+            ? $floorsQuery->select('floor')
                 ->distinct()
                 ->orderByRaw('CASE WHEN floor IS NULL THEN 999 ELSE floor END ASC')
                 ->pluck('floor')
                 ->values()
             : collect();
 
+        if ($allBuildings && $buildings->isNotEmpty()) {
+            foreach ([1, 2] as $stdFloor) {
+                if (! $floors->contains($stdFloor) && is_file(resource_path("floorplans/denah_{$stdFloor}.png"))) {
+                    $floors->push($stdFloor);
+                }
+            }
+            $floors = $floors->sortBy(fn ($f) => $f === null ? 999 : $f)->values();
+        }
+
         $lantaiParam = $request->query('lantai');
         if ($lantaiParam === 'none' && $floors->contains(fn ($f) => $f === null)) {
             $selectedFloor = null;
         } elseif ($lantaiParam !== null && $lantaiParam !== '' && is_numeric($lantaiParam) && $floors->contains((int) $lantaiParam)) {
             $selectedFloor = (int) $lantaiParam;
+        } elseif ($requestedRoom && ($allBuildings || ($building && $requestedRoom->building_id === $building->id)) && $floors->contains($requestedRoom->floor)) {
+            $selectedFloor = $requestedRoom->floor;
         } elseif ($floors->contains(2)) {
             $selectedFloor = 2;
         } else {
@@ -46,34 +67,58 @@ class FloorPlanController extends Controller
         }
 
         $search = trim((string) $request->query('q', ''));
-        $rooms = $building
-            ? Room::where('building_id', $building->id)
-                ->when($selectedFloor === null, fn ($q) => $q->whereNull('floor'), fn ($q) => $q->where('floor', $selectedFloor))
+        $statusFilter = trim((string) $request->query('status', ''));
+        $rooms = $buildings->isNotEmpty()
+            ? Room::when(! $allBuildings && $building, fn ($q) => $q->where('building_id', $building->id))
+                ->when(
+                    $selectedFloor === null,
+                    fn ($q) => $q->whereNull('floor'),
+                    fn ($q) => $allBuildings && $selectedFloor === 1
+                        ? $q->where(fn ($w) => $w->where('floor', 1)->orWhereNull('floor'))
+                        : $q->where('floor', $selectedFloor)
+                )
                 ->when($search !== '', function ($q) use ($search) {
                     $like = '%'.$search.'%';
                     $q->where(fn ($w) => $w->where('code', 'like', $like)
                         ->orWhere('name', 'like', $like)
-                        ->orWhere('qr_location_note', 'like', $like));
+                        ->orWhere('qr_location_note', 'like', $like)
+                        ->orWhereHas('building', fn ($b) => $b->where('name', 'like', $like)));
                 })
                 ->with(['openReports', 'building'])
+                ->orderBy('building_id')
                 ->orderBy('code')
                 ->get()
             : collect();
 
+        $rooms = match ($statusFilter) {
+            'terpasang' => $rooms->filter(fn (Room $r) => $r->qrPinStatus() === 'terpasang')->values(),
+            'belum_cetak' => $rooms->filter(fn (Room $r) => $r->qrPinStatus() === 'belum_cetak')->values(),
+            'reset' => $rooms->filter(fn (Room $r) => $r->qrPinStatus() === 'reset')->values(),
+            'belum_dipin' => $rooms->reject(fn (Room $r) => $r->hasPin())->values(),
+            default => $rooms,
+        };
+
         $pinnedRooms = $rooms->filter(fn (Room $r) => $r->hasPin())->values();
         $unpinnedRooms = $rooms->reject(fn (Room $r) => $r->hasPin())->values();
 
-        $selected = $rooms->firstWhere('id', $request->integer('ruang'))
+        $selected = ($requestedRoom ? $rooms->firstWhere('id', $requestedRoom->id) : null)
             ?? $pinnedRooms->first()
             ?? $rooms->first();
 
         $selectedQr = $selected ? QrCode::svg($selected->scanUrl(), 180) : null;
+        $roomQrs = $rooms->mapWithKeys(fn (Room $r) => [$r->id => QrCode::svg($r->scanUrl(), 180)]);
 
-        $floorPlan = $building
+        $floorPlan = (! $allBuildings && $building)
             ? FloorPlan::where('building_id', $building->id)
                 ->when($selectedFloor === null, fn ($q) => $q->whereNull('floor'), fn ($q) => $q->where('floor', $selectedFloor))
                 ->first()
             : null;
+
+        $imageUrl = $floorPlan
+            ? route('admin.floorplans.image', $floorPlan)
+            : (in_array($selectedFloor, [1, 2], true) && is_file(resource_path("floorplans/denah_{$selectedFloor}.png"))
+                ? route('admin.floorplans.default-image', $selectedFloor)
+                : null);
 
         $mode = $request->query('mode') === 'edit' ? 'edit' : 'view';
 
@@ -89,6 +134,7 @@ class FloorPlanController extends Controller
             ],
             'buildings' => $buildings,
             'building' => $building,
+            'allBuildings' => $allBuildings,
             'floors' => $floors,
             'selectedFloor' => $selectedFloor,
             'rooms' => $rooms,
@@ -96,9 +142,12 @@ class FloorPlanController extends Controller
             'unpinnedRooms' => $unpinnedRooms,
             'selected' => $selected,
             'selectedQr' => $selectedQr,
+            'roomQrs' => $roomQrs,
             'floorPlan' => $floorPlan,
+            'imageUrl' => $imageUrl,
             'mode' => $mode,
             'search' => $search,
+            'statusFilter' => $statusFilter,
         ]);
     }
 
@@ -151,6 +200,18 @@ class FloorPlanController extends Controller
         return PhotoStore::response($floorPlan->image_path) ?? abort(404);
     }
 
+    public function defaultImage(int $floor)
+    {
+        abort_unless(in_array($floor, [1, 2], true), 404);
+        $path = resource_path("floorplans/denah_{$floor}.png");
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'private, max-age=3600',
+        ]);
+    }
+
     public function savePin(Request $request, Room $room)
     {
         $data = $request->validateWithBag('pin', [
@@ -168,15 +229,17 @@ class FloorPlanController extends Controller
             'qr_location_note' => $data['qr_location_note'] ?: null,
         ])->save();
 
+        $gedungRedirect = $request->input('scope') === 'semua' ? 'semua' : $room->building_id;
+
         return redirect()->route('admin.floorplans.index', [
-            'gedung' => $room->building_id,
+            'gedung' => $gedungRedirect,
             'lantai' => $room->floor === null ? 'none' : $room->floor,
             'ruang' => $room->id,
             'mode' => $request->boolean('stay_edit') ? 'edit' : 'view',
         ])->with('status', "Posisi pin QR ruangan {$room->code} berhasil disimpan.");
     }
 
-    public function clearPin(Room $room)
+    public function clearPin(Request $request, Room $room)
     {
         $room->forceFill([
             'qr_pin_x' => null,
@@ -184,15 +247,17 @@ class FloorPlanController extends Controller
             'qr_location_note' => null,
         ])->save();
 
+        $gedungRedirect = $request->input('scope') === 'semua' ? 'semua' : $room->building_id;
+
         return redirect()->route('admin.floorplans.index', [
-            'gedung' => $room->building_id,
+            'gedung' => $gedungRedirect,
             'lantai' => $room->floor === null ? 'none' : $room->floor,
             'ruang' => $room->id,
             'mode' => 'edit',
         ])->with('status', "Pin denah ruangan {$room->code} telah dihapus.");
     }
 
-    public function resetToken(Room $room)
+    public function resetToken(Request $request, Room $room)
     {
         $room->forceFill([
             'qr_token' => Room::newToken(),
@@ -200,8 +265,10 @@ class FloorPlanController extends Controller
             'qr_needs_reprint' => true,
         ])->save();
 
+        $gedungRedirect = $request->input('scope') === 'semua' ? 'semua' : $room->building_id;
+
         return redirect()->route('admin.floorplans.index', [
-            'gedung' => $room->building_id,
+            'gedung' => $gedungRedirect,
             'lantai' => $room->floor === null ? 'none' : $room->floor,
             'ruang' => $room->id,
         ])->with('status', "Token QR ruangan {$room->code} direset. Stiker lama tidak berlaku lagi; silakan cetak ulang stiker baru.");

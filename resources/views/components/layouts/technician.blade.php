@@ -1,4 +1,4 @@
-@props(['title', 'active' => 'antrean'])
+@props(['title', 'active' => 'antrean', 'flushTop' => false])
 @php
     $user = auth()->user();
     $links = [
@@ -19,8 +19,8 @@
 
 <div class="flex min-h-screen">
     {{-- Sidebar kiri 240px (WattVision + Figma 04 Teknisi) --}}
-    <aside class="hidden w-[240px] shrink-0 flex-col border-r border-outline-variant bg-sidebar p-lg lg:flex">
-        <a href="{{ route('technician.queue') }}" class="flex items-center gap-sm px-xs pb-xl">
+    <aside class="sticky top-0 hidden h-screen w-[240px] shrink-0 flex-col border-r border-outline-variant bg-sidebar p-lg lg:flex">
+        <a href="{{ route('technician.queue') }}" class="flex items-center gap-sm px-xs pb-lg">
             <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-code text-[13px] font-bold text-on-primary shadow-sm">LF</span>
             <div class="flex flex-col leading-tight">
                 <span class="font-headline text-[15px] font-bold text-on-surface">Lapor Fasilitas</span>
@@ -28,21 +28,29 @@
             </div>
         </a>
 
-        <nav class="flex flex-1 flex-col gap-xs" aria-label="Navigasi teknisi">
+        <p class="px-md pb-xs font-label text-[11px] font-semibold uppercase tracking-[0.06em] text-on-surface-variant/80">Menu</p>
+        <nav class="flex flex-1 flex-col gap-xs overflow-y-auto" aria-label="Navigasi teknisi">
             @foreach ($links as $key => [$label, $icon, $url])
                 @php($isCurrent = $active === $key)
                 <a href="{{ $url }}" @if ($isCurrent) aria-current="page" @endif
-                   @class(['flex min-h-[44px] items-center gap-sm rounded-xl px-md font-label text-[13px] transition-colors', 'bg-surface font-semibold text-primary shadow-sm border border-outline-variant' => $isCurrent, 'font-medium text-on-surface-variant hover:bg-surface/70 hover:text-on-surface' => ! $isCurrent])>
+                   @class(['flex min-h-[44px] items-center gap-sm rounded-xl px-md font-label text-[13px] transition-colors', 'bg-primary font-semibold text-on-primary shadow-sm' => $isCurrent, 'font-medium text-on-surface-variant hover:bg-surface hover:text-on-surface' => ! $isCurrent])>
                     <x-icon :name="$icon" class="h-5 w-5" :fill="$isCurrent" />
                     <span>{{ $label }}</span>
                 </a>
             @endforeach
         </nav>
 
-        <div class="border-t border-outline-variant pt-md">
+        <div class="border-t border-outline-variant pt-md flex flex-col gap-sm">
+            <div class="flex items-center gap-sm rounded-xl border border-outline-variant bg-surface p-sm">
+                <x-avatar :user="$user" size="sm" />
+                <div class="min-w-0 leading-tight">
+                    <span class="block truncate font-label text-[12px] font-semibold text-on-surface">{{ $user->name }}</span>
+                    <span class="block font-code text-[11px] text-on-surface-variant">{{ $user->identifier }}</span>
+                </div>
+            </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit" class="btn-primary w-full btn-sm">
+                <button type="submit" class="btn-ghost w-full justify-start btn-sm text-on-surface-variant hover:bg-accent-container/60 hover:text-accent">
                     <x-icon name="logout" class="h-4 w-4" /> Keluar Sesi
                 </button>
             </form>
@@ -84,7 +92,13 @@
                     <div class="absolute inset-x-0 top-full border-b border-outline-variant bg-surface px-lg pb-lg pt-sm shadow-lg">
                         <nav class="flex flex-col" aria-label="Menu teknisi">
                             @foreach ($links as $key => [$label, $icon, $url])
-                                <a href="{{ $url }}" class="flex min-h-[44px] items-center gap-sm border-b border-outline-variant py-xs font-label text-label">{{ $label }}</a>
+                                <a href="{{ $url }}" class="flex min-h-[44px] items-center justify-between gap-sm border-b border-outline-variant py-xs font-label text-label">
+                                    <span class="flex items-center gap-sm">
+                                        <x-icon :name="$icon" class="h-5 w-5 shrink-0 text-on-surface-variant" />
+                                        <span>{{ $label }}</span>
+                                    </span>
+                                    <svg class="h-4 w-4 shrink-0 text-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                                </a>
                             @endforeach
                         </nav>
                         <form method="POST" action="{{ route('logout') }}" class="mt-lg">
@@ -95,13 +109,15 @@
                 </details>
             </div>
         </header>
+        {{ $hero ?? '' }}
 
-        <main id="konten" class="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-lg px-lg py-lg sm:gap-xl sm:py-xl lg:px-xl">
+        <main id="konten" @class(['mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-lg px-lg sm:gap-xl lg:px-xl', 'pt-lg pb-lg sm:pt-xl sm:pb-xl' => $flushTop, 'py-lg sm:py-xl' => ! $flushTop])>
             <x-flash />
             {{ $slot }}
         </main>
     </div>
 </div>
+<x-export-reports-dialog />
 {{ $after ?? '' }}
 </body>
 </html>

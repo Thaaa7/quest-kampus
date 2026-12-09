@@ -8,38 +8,52 @@
     $afterUrl = $report->photo_after ? route('photo', [$report, 'after']) : null;
     $rejectionUrl = $report->photo_rejection ? route('photo', [$report, 'rejection']) : null;
 @endphp
-<x-layouts.technician :title="'Tiket #'.$report->number" :active="$report->status === Report::SEDANG_DIKERJAKAN ? 'dikerjakan' : ($report->status === Report::SELESAI ? 'selesai' : ($report->status === Report::DITOLAK ? 'ditolak' : 'antrean'))">
-    <div class="flex flex-wrap items-center justify-between gap-md">
-        <a href="{{ route('technician.queue', ['tab' => $report->status]) }}" class="link inline-flex min-h-[44px] items-center gap-sm no-underline hover:underline">
-            <x-icon name="arrow_back" class="h-5 w-5" /> Kembali ke Antrean
-        </a>
-        <div class="flex items-center gap-sm">
-            <span class="font-code text-[15px] font-bold text-on-surface">#{{ $report->number }}</span>
-            <x-stamp :status="$report->stamp()" size="lg" />
-        </div>
-    </div>
+<x-layouts.technician :title="'Tiket #'.$report->number" :active="$report->status === Report::SEDANG_DIKERJAKAN ? 'dikerjakan' : ($report->status === Report::SELESAI ? 'selesai' : ($report->status === Report::DITOLAK ? 'ditolak' : 'antrean'))" flush-top>
+    <x-slot:hero>
+        <section class="mx-header py-lg" aria-label="Header Tiket">
+            <svg class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 text-white/10" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+                <circle cx="110" cy="80" r="85" />
+            </svg>
+            <div class="relative z-10 mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-md px-lg lg:px-xl">
+                <div class="flex min-w-0 flex-col gap-xs">
+                    <a href="{{ route('technician.queue', ['tab' => $report->status]) }}" class="inline-flex min-h-[36px] items-center gap-xs self-start font-label text-[13px] font-medium text-white/85 hover:text-white">
+                        <x-icon name="arrow_back" class="h-4 w-4" /> Kembali ke Antrean
+                    </a>
+                    <div class="flex flex-wrap items-center gap-sm">
+                        <h1 class="font-code text-[20px] font-bold leading-tight text-white sm:text-[24px]">#{{ $report->number }}</h1>
+                        <span class="rounded-full bg-white/15 px-md py-[2px] font-label text-[12px] font-medium text-white">{{ $room->code }} · {{ $room->name }}</span>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-sm">
+                    <x-stamp :status="$report->stamp()" size="lg" />
+                    @if ($report->urgent_at)
+                        <div class="flex flex-col items-end rounded-xl bg-white/15 px-md py-xs backdrop-blur-sm">
+                            <x-stopwatch :since="$report->urgent_at" :until="$report->resolved_at ?? $report->rejected_at" class="text-[20px] font-bold text-white" />
+                            <span class="font-caption text-[11px] text-white/80">durasi mendesak</span>
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+    </x-slot:hero>
 
     <div class="grid items-start gap-xl lg:grid-cols-[1.15fr_0.85fr]">
         {{-- Kolom Kiri: Info Tiket & Foto Before/After --}}
-        <section class="card flex flex-col gap-lg p-lg sm:p-xl">
+        <section class="mx-card flex flex-col gap-lg p-lg sm:p-xl">
             <div class="flex flex-wrap items-start justify-between gap-md">
                 <div class="flex flex-col gap-xs">
                     <span class="meta flex items-center gap-xs">
                         <x-icon :name="$report->categoryIcon()" class="h-4 w-4" /> {{ $report->categoryLabel() }} · Dilaporkan {{ Format::time($report->created_at) }}
                     </span>
-                    <h1 class="font-headline text-[21px] sm:text-[24px] font-bold leading-snug text-on-surface">{{ $report->description }}</h1>
+                    <h2 class="font-headline text-[21px] sm:text-[24px] font-bold leading-snug text-on-surface">{{ $report->description }}</h2>
                     <p class="font-label text-label text-on-surface-variant">
                         {{ $room->code }}, {{ $room->name }} · {{ $room->location() }}
                     </p>
-                    <a href="{{ route('technician.floorplans.index', ['ruang' => $room->id]) }}" class="mt-xs inline-flex items-center gap-xs self-start link text-[13px]">Lihat di Denah &rarr;</a>
+                    <a href="{{ route('technician.floorplans.index', ['ruang' => $room->id]) }}" class="mt-xs inline-flex items-center gap-xs self-start link text-[13px] no-underline hover:underline">
+                        <x-icon name="qr_code_scanner" class="h-4 w-4" /> Lihat di Denah
+                    </a>
                     <p class="meta mt-xs">Pelapor: <strong>{{ $report->reporter->name }}</strong> ({{ $report->reporter->identifier }}) · {{ $supportersTotal }} pendukung laporan</p>
                 </div>
-                @if ($report->urgent_at)
-                    <div class="flex flex-col items-end">
-                        <x-stopwatch :since="$report->urgent_at" :until="$report->resolved_at ?? $report->rejected_at" class="text-[26px] font-bold text-accent" />
-                        <span class="meta">durasi prioritas mendesak</span>
-                    </div>
-                @endif
             </div>
 
             @if ($report->flagged_at)
@@ -55,6 +69,7 @@
                                 data-lightbox-src="{{ $beforeUrl }}" data-lightbox-before="{{ $beforeUrl }}" data-lightbox-after="{{ $afterUrl }}" data-lightbox-mode="before"
                                 data-lightbox-title="Foto Before #{{ $report->number }}" data-lightbox-caption="Before: {{ $report->description }}">
                             <img src="{{ $beforeUrl }}" alt="Foto sebelum perbaikan" class="aspect-[4/3] w-full object-cover">
+                            <span class="absolute left-sm top-sm rounded-full bg-black/70 px-sm py-[2px] font-label text-[11px] font-semibold text-white backdrop-blur-sm">Before</span>
                             <span class="floating-pill absolute bottom-sm right-sm text-[11px]"><x-icon name="zoom_in" class="h-4 w-4" /> Perbesar</span>
                         </button>
                         <figcaption class="meta">Foto Before</figcaption>
@@ -64,6 +79,7 @@
                                 data-lightbox-src="{{ $afterUrl }}" data-lightbox-before="{{ $beforeUrl }}" data-lightbox-after="{{ $afterUrl }}" data-lightbox-mode="after"
                                 data-lightbox-title="Foto After #{{ $report->number }}" data-lightbox-caption="After: {{ $report->technician_note ?: 'Perbaikan selesai' }}">
                             <img src="{{ $afterUrl }}" alt="Foto setelah diperbaiki" class="aspect-[4/3] w-full object-cover">
+                            <span class="absolute left-sm top-sm rounded-full bg-success px-sm py-[2px] font-label text-[11px] font-semibold text-white">After</span>
                             <span class="floating-pill absolute bottom-sm right-sm text-[11px]"><x-icon name="zoom_in" class="h-4 w-4" /> Perbesar</span>
                         </button>
                         <figcaption class="meta font-semibold text-success">Foto After (Bukti Selesai)</figcaption>
@@ -80,6 +96,7 @@
                     <button type="button" class="group relative block overflow-hidden rounded-xl border border-outline-variant text-left hover:border-primary"
                             data-lightbox-src="{{ $beforeUrl }}" data-lightbox-title="Foto kerusakan #{{ $report->number }}" data-lightbox-caption="{{ $report->description }}">
                         <img src="{{ $beforeUrl }}" alt="Foto kerusakan dari pelapor" class="aspect-[4/3] w-full object-cover">
+                        <span class="absolute left-sm top-sm rounded-full bg-black/70 px-sm py-[2px] font-label text-[11px] font-semibold text-white backdrop-blur-sm">Before</span>
                         <span class="floating-pill absolute bottom-sm right-sm text-[11px]"><x-icon name="zoom_in" class="h-4 w-4" /> Perbesar Foto Before</span>
                     </button>
                     <figcaption class="meta">Foto Before dari {{ $report->reporter->name }} ({{ Format::date($report->created_at) }} {{ Format::time($report->created_at) }})</figcaption>
@@ -97,25 +114,31 @@
         {{-- Kolom Kanan: Panel Tindakan Teknisi --}}
         <div class="flex flex-col gap-lg">
             @if ($report->status === Report::MENUNGGU)
-                <x-wave-card tone="blue" padding="p-lg sm:p-xl">
+                <x-wave-card tone="blue" padding="p-lg sm:p-xl" class="mx-card">
                     <div class="flex flex-col gap-md">
-                        <h2 class="section-title">1. Mulai Penanganan Tiket</h2>
-                        <p class="font-label text-label text-on-surface/80">Ubah status tiket menjadi Sedang Dikerjakan agar pelapor dan admin mengetahui tiket sedang diproses di lapangan.</p>
+                        <div class="flex items-center gap-sm">
+                            <span class="tone-chip tone-blue h-8 w-8 font-code text-[12px] font-bold">1</span>
+                            <h2 class="section-title">Mulai Penanganan Tiket</h2>
+                        </div>
+                        <p class="font-label text-label text-on-surface-variant">Ubah status tiket menjadi Sedang Dikerjakan agar pelapor dan admin mengetahui tiket sedang diproses di lapangan.</p>
                         <form method="POST" action="{{ route('technician.start', $report) }}" class="mt-sm" data-submitting="Memulai pekerjaan…">
                             @csrf
-                            <button type="submit" class="btn-primary w-full">Mulai Kerjakan</button>
+                            <button type="submit" class="mx-cta w-full">Mulai Kerjakan</button>
                         </form>
                     </div>
                 </x-wave-card>
             @endif
 
             @if ($report->status === Report::SEDANG_DIKERJAKAN)
-                <x-wave-card tone="green" padding="p-lg sm:p-xl">
+                <x-wave-card tone="green" padding="p-lg sm:p-xl" class="mx-card">
                     <form id="resolve-form" method="POST" action="{{ route('technician.resolve', $report) }}" enctype="multipart/form-data" class="flex flex-col gap-md" data-require-file="photo_after" data-submitting="Menyimpan penyelesaian…">
                         @csrf
                         <div>
-                            <h2 class="section-title text-on-surface">1. Konfirmasi Sudah Diperbaiki</h2>
-                            <p class="font-caption text-caption text-on-surface/80 mt-xs">Tombol konfirmasi hanya aktif setelah Anda mengunggah Foto After sebagai bukti perbaikan.</p>
+                            <div class="flex items-center gap-sm">
+                                <span class="tone-chip tone-green h-8 w-8 font-code text-[12px] font-bold">1</span>
+                                <h2 class="section-title text-on-surface">Konfirmasi Sudah Diperbaiki</h2>
+                            </div>
+                            <p class="font-caption text-caption text-on-surface-variant mt-xs">Tombol konfirmasi hanya aktif setelah Anda mengunggah Foto After sebagai bukti perbaikan.</p>
                         </div>
 
                         @if ($errors->any() && ! $errors->reject->any())
@@ -129,18 +152,21 @@
                             <textarea id="technician_note" name="technician_note" rows="2" maxlength="500" class="input" placeholder="Contoh: Kapasitor AC diganti dan suhu kembali dingin normal">{{ old('technician_note') }}</textarea>
                         </div>
 
-                        <button type="submit" class="btn-primary mt-sm w-full">Konfirmasi Sudah Diperbaiki</button>
+                        <button type="submit" class="mx-cta mt-sm w-full">Konfirmasi Sudah Diperbaiki</button>
                     </form>
                 </x-wave-card>
             @endif
 
             @if ($report->isOpen())
-                <x-wave-card tone="red" padding="p-lg sm:p-xl">
+                <x-wave-card tone="red" padding="p-lg sm:p-xl" class="mx-card">
                     <form method="POST" action="{{ route('technician.reject', $report) }}" enctype="multipart/form-data" class="flex flex-col gap-md" data-submitting="Menutup laporan…">
                         @csrf
                         <div>
-                            <h2 class="section-title text-on-surface">2. Konfirmasi Laporan Bodong / Tidak Valid</h2>
-                            <p class="font-caption text-caption text-on-surface/80 mt-xs">Tutup laporan secara langsung bila kerusakan tidak ditemukan di lokasi atau foto tidak sesuai. Keputusan dicatat ke Audit Admin.</p>
+                            <div class="flex items-center gap-sm">
+                                <span class="tone-chip tone-red h-8 w-8 font-code text-[12px] font-bold">2</span>
+                                <h2 class="section-title text-on-surface">Konfirmasi Laporan Bodong / Tidak Valid</h2>
+                            </div>
+                            <p class="font-caption text-caption text-on-surface-variant mt-xs">Tutup laporan secara langsung bila kerusakan tidak ditemukan di lokasi atau foto tidak sesuai. Keputusan dicatat ke Audit Admin.</p>
                         </div>
 
                         <div class="flex flex-col gap-xs">
@@ -166,7 +192,7 @@
                             <input id="photo_rejection" type="file" name="photo_rejection" accept="image/*" class="input py-xs text-[13px]">
                         </div>
 
-                        <button type="submit" class="btn-danger mt-sm w-full">Tutup sebagai Laporan Bodong</button>
+                        <button type="submit" class="btn-danger mt-sm w-full font-bold uppercase tracking-[0.03em]">Tutup sebagai Laporan Bodong</button>
                     </form>
                 </x-wave-card>
             @elseif ($report->status === Report::DITOLAK)
@@ -178,10 +204,10 @@
                     @endif
                 </div>
             @elseif ($report->status === Report::SELESAI)
-                <x-wave-card tone="green" padding="p-lg sm:p-xl">
+                <x-wave-card tone="green" padding="p-lg sm:p-xl" class="mx-card">
                     <div class="flex flex-col gap-sm">
                         <h2 class="section-title text-on-surface">Perbaikan Telah Selesai</h2>
-                        <p class="font-label text-label text-on-surface/80">Ditutup pada {{ Format::longDate($report->resolved_at) }} pukul {{ Format::time($report->resolved_at) }}. Laporan ini otomatis terhitung sebagai kontribusi valid pelapor.</p>
+                        <p class="font-label text-label text-on-surface-variant">Ditutup pada {{ Format::longDate($report->resolved_at) }} pukul {{ Format::time($report->resolved_at) }}. Laporan ini otomatis terhitung sebagai kontribusi valid pelapor.</p>
                         <a href="{{ route('technician.queue') }}" class="btn-secondary btn-sm mt-sm self-start">Kembali ke Antrean</a>
                     </div>
                 </x-wave-card>

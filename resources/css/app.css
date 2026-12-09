@@ -39,21 +39,35 @@
         --c-danger-container: 254 242 242;   /* #FEF2F2 */
         --c-on-danger-container: 220 38 38;  /* #DC2626 */
 
-        --wave-red-bg: #FDE2E1;
-        --wave-red-blob: #E86F6F;
-        --wave-red-border: rgba(220, 38, 38, 0.35);
+        /* Nada semantik: warna hanya untuk arti (status), permukaan tetap netral. */
+        --tone-red-fg: #DC2626;
+        --tone-red-blob: #FEE2E2;
+        --tone-amber-fg: #B45309;
+        --tone-amber-blob: #FEF3C7;
+        --tone-green-fg: #15803D;
+        --tone-green-blob: #DCFCE7;
+        --tone-blue-fg: #2563EB;
+        --tone-blue-blob: #DBEAFE;
 
-        --wave-amber-bg: #FDE79C;
-        --wave-amber-blob: #E0922C;
-        --wave-amber-border: rgba(217, 119, 6, 0.45);
+        /* Kartu merek (CTA utama). */
+        --brand-bg: #1D4ED8;
+        --brand-blob: #2563EB;
+        --brand-blob-2: #3B82F6;
 
-        --wave-green-bg: #C1F5D2;
-        --wave-green-blob: #43BA6E;
-        --wave-green-border: rgba(22, 163, 74, 0.35);
+        --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
+        --shadow-card-hover: 0 4px 16px rgb(15 23 42 / 0.08);
 
-        --wave-blue-bg: #C2E2FF;
-        --wave-blue-blob: #4B9CE8;
-        --wave-blue-border: rgba(37, 99, 235, 0.35);
+        /* Token khusus komponen adaptasi Motorku X (tetap palet Biru Kampus). */
+        --mx-shadow: 0 4px 18px rgb(15 23 42 / 0.07), 0 1px 3px rgb(15 23 42 / 0.04);
+        --mx-shadow-hover: 0 8px 24px rgb(15 23 42 / 0.11);
+        --mx-dock-shadow: 0 -4px 20px rgb(15 23 42 / 0.08);
+        --mx-fab-bg: linear-gradient(145deg, #3B82F6 0%, #1D4ED8 100%);
+        --mx-fab-shadow: 0 6px 16px rgb(37 99 235 / 0.38);
+        --mx-header-bg: linear-gradient(135deg, #2563EB 0%, #1D4ED8 60%, #1E40AF 100%);
+        --mx-strip-bg: linear-gradient(90deg, #2563EB 0%, #1E40AF 100%);
+        --mx-callout-bg: #FFF8EB;
+        --mx-callout-border: #F5E1B9;
+        --mx-callout-fg: #4A3516;
     }
 
     html.dark {
@@ -85,21 +99,32 @@
         --c-danger-container: 58 28 28;      /* #3A1C1C */
         --c-on-danger-container: 255 69 58;  /* #FF453A */
 
-        --wave-red-bg: #2D1517;
-        --wave-red-blob: #6B2126;
-        --wave-red-border: rgba(255, 69, 58, 0.55);
+        --tone-red-fg: #FF6B61;
+        --tone-red-blob: #3A1C1C;
+        --tone-amber-fg: #FFC53D;
+        --tone-amber-blob: #332912;
+        --tone-green-fg: #4ADE80;
+        --tone-green-blob: #142E1B;
+        --tone-blue-fg: #00E5FF;
+        --tone-blue-blob: #0D2B31;
 
-        --wave-amber-bg: #2D220F;
-        --wave-amber-blob: #784910;
-        --wave-amber-border: rgba(255, 159, 10, 0.55);
+        --brand-bg: #0E2F36;
+        --brand-blob: #12434C;
+        --brand-blob-2: #175865;
 
-        --wave-green-bg: #112A1A;
-        --wave-green-blob: #1E6338;
-        --wave-green-border: rgba(50, 215, 75, 0.50);
+        --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+        --shadow-card-hover: 0 6px 20px rgb(0 0 0 / 0.45);
 
-        --wave-blue-bg: #0D2632;
-        --wave-blue-blob: #135D78;
-        --wave-blue-border: rgba(0, 229, 255, 0.50);
+        --mx-shadow: 0 4px 18px rgb(0 0 0 / 0.38);
+        --mx-shadow-hover: 0 8px 24px rgb(0 0 0 / 0.52);
+        --mx-dock-shadow: 0 -4px 20px rgb(0 0 0 / 0.45);
+        --mx-fab-bg: linear-gradient(145deg, #00E5FF 0%, #00B8D4 100%);
+        --mx-fab-shadow: 0 6px 16px rgb(0 229 255 / 0.28);
+        --mx-header-bg: linear-gradient(135deg, #0E2F36 0%, #0A2229 100%);
+        --mx-strip-bg: linear-gradient(90deg, #113C46 0%, #0A242B 100%);
+        --mx-callout-bg: #2B2416;
+        --mx-callout-border: #4A3B1E;
+        --mx-callout-fg: #FDE68A;
     }
 
     [hidden] {
@@ -161,7 +186,7 @@
     }
 
     .btn-primary {
-        @apply btn border-primary bg-primary text-on-primary hover:border-primary-hover hover:bg-primary-hover active:opacity-90 disabled:border-outline-variant disabled:bg-surface-muted disabled:text-on-surface-variant;
+        @apply btn border-primary bg-primary text-on-primary shadow-sm hover:border-primary-hover hover:bg-primary-hover active:scale-[0.99] active:opacity-95 disabled:border-outline-variant disabled:bg-surface-muted disabled:text-on-surface-variant disabled:shadow-none;
     }
 
     .btn-dark {
@@ -173,7 +198,7 @@
     }
 
     .btn-danger {
-        @apply btn border-accent bg-accent text-on-accent hover:border-accent-hover hover:bg-accent-hover active:opacity-90 disabled:opacity-60;
+        @apply btn border-accent bg-accent text-on-accent shadow-sm hover:border-accent-hover hover:bg-accent-hover active:scale-[0.99] active:opacity-95 disabled:opacity-60 disabled:shadow-none;
     }
 
     .btn-danger-outline {
@@ -194,48 +219,133 @@
 
     .card {
         @apply rounded-xl border border-outline-variant bg-surface;
-        box-shadow: 0 2px 10px rgb(15 23 42 / 0.04);
+        box-shadow: var(--shadow-card);
     }
 
     .card-link {
-        @apply transition-all duration-state-change ease-state-change hover:border-outline hover:shadow-md;
+        @apply transition-[border-color,box-shadow,transform] duration-state-change ease-state-change hover:border-outline;
+    }
+    .card-link:hover {
+        box-shadow: var(--shadow-card-hover);
+    }
+    .card-link:active {
+        transform: translateY(1px);
     }
 
     .panel {
         @apply rounded-xl border border-outline-variant bg-surface-inset;
     }
 
-    /* Kartu Berwarna + Gelombang Organik (tes1 + DESIGN.md) */
+    /* Kartu permukaan netral + aksen gelombang pucat sesuai nada status. */
     .wave-card {
-        @apply relative overflow-hidden rounded-2xl border-[1.5px] transition-all duration-state-change ease-state-change;
+        @apply relative overflow-hidden rounded-2xl border border-outline-variant bg-surface transition-[border-color,box-shadow] duration-state-change ease-state-change;
+        box-shadow: var(--shadow-card);
     }
     .wave-card > :not([data-wave-blob]):not(.sr-only) {
         position: relative;
         z-index: 10;
     }
-    .wave-red {
-        background-color: var(--wave-red-bg);
-        border-color: var(--wave-red-border);
+    .wave-red, .tone-red { --tone-fg: var(--tone-red-fg); --tone-blob: var(--tone-red-blob); }
+    .wave-amber, .tone-amber { --tone-fg: var(--tone-amber-fg); --tone-blob: var(--tone-amber-blob); }
+    .wave-green, .tone-green { --tone-fg: var(--tone-green-fg); --tone-blob: var(--tone-green-blob); }
+    .wave-blue, .tone-blue { --tone-fg: var(--tone-blue-fg); --tone-blob: var(--tone-blue-blob); }
+    .wave-card [data-wave-blob] path { fill: var(--tone-blob); }
+
+    /* Kartu merek untuk satu CTA utama per layar. */
+    .wave-brand {
+        @apply border-transparent text-white;
+        background-color: var(--brand-bg);
     }
-    .wave-amber {
-        background-color: var(--wave-amber-bg);
-        border-color: var(--wave-amber-border);
+    .wave-brand [data-wave-blob] path { fill: var(--brand-blob); }
+    .wave-brand [data-wave-blob] + [data-wave-blob] path { fill: var(--brand-blob-2); }
+
+    .btn-on-brand {
+        @apply btn border-white bg-white text-[#1D4ED8] hover:bg-white/90;
     }
-    .wave-green {
-        background-color: var(--wave-green-bg);
-        border-color: var(--wave-green-border);
+    html.dark .btn-on-brand {
+        @apply border-primary bg-primary text-on-primary hover:bg-primary-hover;
     }
-    .wave-blue {
-        background-color: var(--wave-blue-bg);
-        border-color: var(--wave-blue-border);
+    .btn-brand-ghost {
+        @apply btn border-white/35 bg-white/10 text-white hover:bg-white/20;
     }
-    .wave-blob-red { fill: var(--wave-red-blob); }
-    .wave-blob-amber { fill: var(--wave-amber-blob); }
-    .wave-blob-green { fill: var(--wave-green-blob); }
-    .wave-blob-blue { fill: var(--wave-blue-blob); }
+
+    /* Chip ikon bernada: latar pucat + ikon berwarna status. */
+    .tone-chip {
+        @apply inline-flex shrink-0 items-center justify-center rounded-xl;
+        background-color: var(--tone-blob);
+        color: var(--tone-fg);
+    }
+    .tone-dot {
+        @apply inline-block h-2 w-2 shrink-0 rounded-full;
+        background-color: var(--tone-fg);
+    }
+    .tone-text { color: var(--tone-fg); }
 
     .floating-pill {
-        @apply inline-flex shrink-0 items-center gap-[5px] whitespace-nowrap rounded-full border border-outline-variant/60 bg-surface/95 px-[10px] py-[4px] font-label text-[12px] font-semibold text-on-surface shadow-sm;
+        @apply inline-flex shrink-0 items-center gap-[5px] whitespace-nowrap rounded-full border border-outline-variant/60 bg-surface/95 px-[10px] py-[4px] font-label text-[12px] font-semibold text-on-surface shadow-sm backdrop-blur-sm;
+    }
+
+    .pill-muted {
+        @apply inline-flex shrink-0 items-center gap-[5px] whitespace-nowrap rounded-full border border-outline-variant bg-surface-inset px-[10px] py-[2px] font-label text-[12px] font-semibold text-on-surface-variant;
+    }
+
+    /* Komponen terkurung bergaya Motorku X untuk halaman Masuk & Pelapor. */
+    .mx-card {
+        @apply rounded-2xl border border-outline-variant/70 bg-surface;
+        box-shadow: var(--mx-shadow);
+    }
+
+    .mx-card-link {
+        @apply transition-[border-color,box-shadow,transform] duration-state-change ease-state-change hover:border-outline;
+    }
+    .mx-card-link:hover {
+        box-shadow: var(--mx-shadow-hover);
+    }
+    .mx-card-link:active {
+        transform: translateY(1px);
+    }
+
+    .mx-header {
+        @apply relative overflow-hidden text-white;
+        background: var(--mx-header-bg);
+    }
+    html.dark .mx-header {
+        border-bottom: 1px solid rgb(var(--c-border-subtle));
+    }
+
+    .mx-strip {
+        @apply relative overflow-hidden text-white;
+        background: var(--mx-strip-bg);
+    }
+
+    .mx-callout {
+        @apply rounded-xl border px-md py-sm text-[13px] leading-[19px];
+        background-color: var(--mx-callout-bg);
+        border-color: var(--mx-callout-border);
+        color: var(--mx-callout-fg);
+    }
+
+    .mx-pill {
+        @apply inline-flex min-h-[38px] shrink-0 items-center gap-[6px] whitespace-nowrap rounded-full border border-outline-variant/80 bg-surface px-lg py-[6px] font-label text-[13px] font-medium text-on-surface shadow-sm transition-colors hover:border-outline;
+    }
+
+    .mx-pill-active {
+        @apply border-primary bg-primary font-semibold text-on-primary hover:border-primary-hover hover:bg-primary-hover;
+    }
+
+    .mx-cta {
+        @apply btn-primary rounded-[10px] font-bold uppercase tracking-[0.03em] shadow-md;
+    }
+
+    .mx-dock {
+        @apply fixed inset-x-0 bottom-0 z-30 rounded-t-[22px] border-t border-outline-variant/70 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden;
+        box-shadow: var(--mx-dock-shadow);
+    }
+
+    .mx-fab {
+        @apply flex h-[56px] w-[56px] items-center justify-center rounded-full text-on-primary ring-[5px] ring-surface transition-transform active:scale-95;
+        background: var(--mx-fab-bg);
+        box-shadow: var(--mx-fab-shadow);
     }
 
     .alert-banner {
@@ -343,6 +453,7 @@
 
         .table-stack tr {
             @apply rounded-xl border border-outline-variant bg-surface p-lg;
+            box-shadow: var(--shadow-card);
         }
 
         .table-stack td {

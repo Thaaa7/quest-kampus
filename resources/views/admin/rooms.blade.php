@@ -1,31 +1,38 @@
 @php use App\Support\Format; @endphp
-<x-layouts.admin title="Ruangan & Cetak QR" active="rooms">
-    <header class="flex flex-wrap items-center justify-between gap-md">
-        <div>
-            <h1 class="font-headline text-headline text-on-surface">Ruangan & Pembuatan / Cetak QR</h1>
-            <p class="meta">Tambah ruangan, pantau kondisi, reset token QR, dan cetak stiker QR ruangan.</p>
-        </div>
-        <div class="flex flex-wrap gap-sm">
-            <button type="button" class="btn-secondary btn-sm" data-dialog-open="building-dialog" aria-haspopup="dialog">Tambah Gedung</button>
-            <button type="button" class="btn-primary btn-sm" data-dialog-open="room-dialog" aria-haspopup="dialog" @disabled($buildings->isEmpty())>Tambah Ruangan</button>
-        </div>
-    </header>
+<x-layouts.admin title="Ruangan & Cetak QR" active="rooms" flush-top>
+    <x-slot:hero>
+        <section class="mx-header py-lg" aria-label="Header Ruangan dan QR">
+            <svg class="pointer-events-none absolute -right-12 -top-12 h-44 w-44 text-white/10" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+                <circle cx="110" cy="80" r="85" />
+            </svg>
+            <div class="relative z-10 mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-md px-lg lg:px-xl">
+                <div class="min-w-0">
+                    <h1 class="font-headline text-[20px] font-bold leading-tight text-white sm:text-[24px]">Ruangan &amp; Pembuatan / Cetak QR</h1>
+                    <p class="mt-[2px] font-caption text-[13px] text-white/80">Tambah ruangan, pantau kondisi, reset token QR, dan cetak stiker QR ruangan.</p>
+                </div>
+                <div class="flex flex-wrap gap-sm">
+                    <button type="button" class="btn-brand-ghost btn-sm" data-dialog-open="building-dialog" aria-haspopup="dialog">Tambah Gedung</button>
+                    <button type="button" class="btn-on-brand btn-sm" data-dialog-open="room-dialog" aria-haspopup="dialog" @disabled($buildings->isEmpty())>Tambah Ruangan</button>
+                </div>
+            </div>
+        </section>
+    </x-slot:hero>
 
     @if ($buildings->isEmpty())
-        <section class="card px-lg py-3xl text-center">
+        <section class="mx-card px-lg py-3xl text-center">
             <p class="font-title text-title">Belum ada gedung.</p>
             <p class="meta mt-xs">Tambahkan gedung terlebih dahulu, lalu tambahkan ruangan di dalamnya.</p>
         </section>
     @else
         <div class="grid items-start gap-xl lg:grid-cols-[240px_1fr]">
-            <nav class="card overflow-hidden" aria-label="Daftar gedung">
-                <ul class="divide-y divide-outline-variant">
+            <nav class="mx-card overflow-hidden" aria-label="Daftar gedung">
+                <ul class="flex overflow-x-auto no-scrollbar gap-xs p-sm lg:block lg:divide-y lg:divide-outline-variant lg:p-0">
                     @foreach ($buildings as $b)
                         @php($isActive = $building && $building->id === $b->id)
-                        <li>
-                            <a href="{{ route('admin.rooms', ['gedung' => $b->id]) }}" @class(['flex min-h-[46px] items-center justify-between px-lg py-md font-label text-label transition-colors duration-state-change ease-state-change', 'border-l-[3px] border-l-primary bg-primary-container/50 font-semibold text-primary' => $isActive, 'text-on-surface-variant hover:bg-surface-hover hover:text-on-surface' => ! $isActive]) @if ($isActive) aria-current="page" @endif>
+                        <li class="shrink-0">
+                            <a href="{{ route('admin.rooms', ['gedung' => $b->id]) }}" @class(['flex min-h-[42px] items-center justify-between gap-sm rounded-lg px-md py-xs font-label text-label whitespace-nowrap transition-colors duration-state-change ease-state-change lg:min-h-[46px] lg:rounded-none lg:px-lg lg:py-md', 'bg-primary-container font-semibold text-on-primary-container lg:border-l-[3px] lg:border-l-primary lg:bg-primary-container/50 lg:text-primary' => $isActive, 'bg-surface-inset text-on-surface-variant hover:bg-surface-hover hover:text-on-surface lg:bg-transparent' => ! $isActive]) @if ($isActive) aria-current="page" @endif>
                                 <span>{{ $b->name }}</span>
-                                <span class="font-code text-code-sm">{{ $b->rooms_count }}</span>
+                                <span class="font-code text-code-sm opacity-80">{{ $b->rooms_count }}</span>
                             </a>
                         </li>
                     @endforeach
@@ -54,7 +61,7 @@
                             Pilih semua ruangan ({{ $rooms->count() }})
                         </label>
                     @endif
-                    <section class="lg:card lg:overflow-x-auto" aria-label="Ruangan {{ $building->name }}">
+                    <section class="lg:mx-card lg:overflow-x-auto" aria-label="Ruangan {{ $building->name }}">
                         @if ($rooms->isEmpty())
                             @if ($search !== '')
                                 <div class="panel flex flex-col items-center gap-sm px-lg py-2xl text-center">
@@ -83,7 +90,7 @@
                                 <tbody class="divide-y divide-outline-variant">
                                     @foreach ($rooms as $room)
                                         @php($isHighlighted = $preview && $preview->id === $room->id && request()->has('ruang'))
-                                        @php($condStamp = match ($room->conditionStatus()) { 'mendesak' => 'mendesak', 'aktif' => 'sedang_dikerjakan', default => 'selesai' })
+                                        @php($condStamp = match ($room->conditionStatus()) { 'mendesak' => 'mendesak', 'aktif' => 'ada_laporan', default => 'normal' })
                                         <tr @class(['hover:bg-surface-hover', 'bg-primary-container/60' => $isHighlighted])>
                                             <td class="td lg:pl-lg" data-label="Pilih untuk dicetak">
                                                 <input type="checkbox" name="rooms[]" value="{{ $room->id }}" data-check-item aria-label="Pilih {{ $room->code }}" class="h-5 w-5 rounded-sm border-outline text-primary focus:ring-primary">
@@ -122,7 +129,7 @@
                     @if ($rooms->isNotEmpty())
                         <div class="flex flex-wrap items-center justify-between gap-md pt-xs">
                             <p class="meta">Centang ruangan, lalu cetak stiker QR-nya. Klik kode ruangan untuk pratinjau QR.</p>
-                            <button type="submit" class="btn-primary btn-sm w-full sm:w-auto"><x-icon name="print" class="h-5 w-5" /> Cetak Stiker QR <span data-checked-count></span></button>
+                            <button type="submit" class="mx-cta btn-sm w-full sm:w-auto"><x-icon name="print" class="h-5 w-5" /> Cetak Stiker QR <span data-checked-count></span></button>
                         </div>
                     @endif
                 </form>

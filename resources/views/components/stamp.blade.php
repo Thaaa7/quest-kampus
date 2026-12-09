@@ -11,6 +11,8 @@
         'unprinted' => ['Belum dicetak', 'bg-secondary-container text-secondary border-secondary/25', 'bg-secondary-fill'],
         'aktif' => ['Aktif', 'bg-success-container text-success border-success/25', 'bg-success'],
         'nonaktif' => ['Nonaktif', 'bg-accent-container text-on-accent-container border-accent/25', 'bg-accent'],
+        'normal' => ['Normal', 'bg-success-container text-success border-success/25', 'bg-success'],
+        'ada_laporan' => ['Ada laporan', 'bg-secondary-container text-secondary border-secondary/25', 'bg-secondary-fill'],
     ];
     [$label, $pill, $dot] = $map[$status] ?? [ucfirst(str_replace('_', ' ', (string) $status)), 'bg-surface-inset text-on-surface-variant border-outline-variant', 'bg-outline'];
     $sizing = $size === 'lg' ? 'px-md py-xs text-[13px] leading-[18px]' : 'px-sm py-[3px] text-[12px] leading-[16px]';

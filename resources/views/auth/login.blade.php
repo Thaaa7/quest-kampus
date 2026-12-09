@@ -8,44 +8,52 @@
     ] : [];
 @endphp
 <x-layouts.mobile title="Masuk" wide>
-    <div class="grid items-start gap-2xl py-md lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-3xl lg:py-xl">
-        <section class="order-2 lg:order-1 flex flex-col gap-xl" aria-labelledby="judul-masuk">
-            <div class="flex flex-col gap-md">
-                <span class="floating-pill self-start font-code text-[12px] text-primary">Layanan Pelaporan Fasilitas Kampus</span>
-                <h1 id="judul-masuk" class="font-display text-[28px] font-semibold leading-[36px] tracking-[-0.03em] text-on-surface sm:text-[32px] sm:leading-[38px] md:text-display">Laporkan kerusakan fasilitas dari pintu ruangan.</h1>
-                <p class="max-w-[46ch] text-body text-on-surface-variant">Pindai atau unggah QR ruangan, pantau pengerjaan teknisi lengkap dengan foto Before/After, dan raih e-sertifikat resmi kontribusi kampus.</p>
+    <div class="grid items-start gap-2xl py-md lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-3xl lg:py-xl">
+        <section class="order-2 lg:order-1 flex flex-col gap-lg" aria-labelledby="judul-masuk">
+            <div class="mx-header rounded-2xl p-lg sm:p-xl">
+                <svg class="pointer-events-none absolute -right-10 -top-10 h-44 w-44 text-white/10" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+                    <circle cx="115" cy="75" r="85" />
+                </svg>
+                <div class="relative z-10 flex flex-col gap-md">
+                    <div class="inline-flex items-center gap-sm self-start rounded-full bg-white/15 px-md py-xs font-label text-[12px] font-semibold text-white backdrop-blur-sm">
+                        <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-white font-code text-[10px] font-bold text-[#1D4ED8]" aria-hidden="true">LF</span>
+                        <span>Layanan Pelaporan Fasilitas Kampus</span>
+                    </div>
+                    <h1 id="judul-masuk" class="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.03em] text-white sm:text-[32px] sm:leading-[38px] md:text-display">Laporkan kerusakan fasilitas dari pintu ruangan.</h1>
+                    <p class="max-w-[46ch] text-body text-white/85">Pindai atau unggah QR ruangan, pantau pengerjaan teknisi lengkap dengan foto Before/After, dan raih e-sertifikat resmi kontribusi kampus.</p>
+                </div>
             </div>
 
-            <x-wave-card tone="blue" padding="p-lg sm:p-xl">
+            <div class="mx-card p-lg sm:p-xl">
                 <h2 class="font-title text-[17px] font-semibold text-on-surface mb-md">Alur Pelaporan Transparan</h2>
                 <ol class="flex flex-col gap-md">
                     <li class="grid grid-cols-[32px_1fr] items-start gap-md">
-                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface/95 font-code text-[12px] font-bold text-primary shadow-sm">01</span>
+                        <span class="tone-chip tone-blue h-8 w-8 font-code text-[12px] font-bold">01</span>
                         <div class="flex flex-col gap-[2px]">
                             <span class="font-label text-label font-semibold text-on-surface">Pindai atau Upload QR Ruangan</span>
-                            <span class="font-caption text-caption text-on-surface/80">Pastikan laporan dikirim langsung dari ruangan terkait dengan sesi QR 30 menit.</span>
+                            <span class="font-caption text-caption text-on-surface-variant">Pastikan laporan dikirim langsung dari ruangan terkait dengan sesi QR 30 menit.</span>
                         </div>
                     </li>
                     <li class="grid grid-cols-[32px_1fr] items-start gap-md">
-                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface/95 font-code text-[12px] font-bold text-primary shadow-sm">02</span>
+                        <span class="tone-chip tone-blue h-8 w-8 font-code text-[12px] font-bold">02</span>
                         <div class="flex flex-col gap-[2px]">
-                            <span class="font-label text-label font-semibold text-on-surface">Konfirmasi Masalah & Prioritas Mendesak</span>
-                            <span class="font-caption text-caption text-on-surface/80">10 konfirmasi dalam 60 menit menaikkan tiket otomatis ke prioritas Mendesak.</span>
+                            <span class="font-label text-label font-semibold text-on-surface">Konfirmasi Masalah &amp; Prioritas Mendesak</span>
+                            <span class="font-caption text-caption text-on-surface-variant">10 konfirmasi dalam 60 menit menaikkan tiket otomatis ke prioritas Mendesak.</span>
                         </div>
                     </li>
                     <li class="grid grid-cols-[32px_1fr] items-start gap-md">
-                        <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-surface/95 font-code text-[12px] font-bold text-primary shadow-sm">03</span>
+                        <span class="tone-chip tone-blue h-8 w-8 font-code text-[12px] font-bold">03</span>
                         <div class="flex flex-col gap-[2px]">
-                            <span class="font-label text-label font-semibold text-on-surface">Bukti Foto After & E-Sertifikat SKP</span>
-                            <span class="font-caption text-caption text-on-surface/80">Capai 5 atau 15 laporan valid selesai untuk mengklaim e-sertifikat terverifikasi BEM.</span>
+                            <span class="font-label text-label font-semibold text-on-surface">Bukti Foto After &amp; E-Sertifikat SKP</span>
+                            <span class="font-caption text-caption text-on-surface-variant">Capai 5 atau 15 laporan valid selesai untuk mengklaim e-sertifikat terverifikasi BEM.</span>
                         </div>
                     </li>
                 </ol>
-            </x-wave-card>
+            </div>
         </section>
 
         <div class="order-1 lg:order-2 flex flex-col gap-lg">
-            <form method="POST" action="{{ route('login.attempt') }}" class="card flex flex-col gap-lg p-lg sm:p-xl" data-submitting="Memeriksa…">
+            <form method="POST" action="{{ route('login.attempt') }}" class="mx-card flex flex-col gap-lg p-lg sm:p-xl" data-submitting="Memeriksa…">
                 @csrf
                 <div class="flex flex-col gap-xs">
                     <h2 class="font-headline text-headline">Masuk Akun</h2>
@@ -73,16 +81,16 @@
                     <input type="checkbox" name="remember" value="1" class="h-5 w-5 rounded-sm border-outline text-primary focus:ring-primary">
                     Tetap masuk di perangkat ini
                 </label>
-                <button type="submit" class="btn-primary mt-xs w-full">Masuk ke Layanan</button>
+                <button type="submit" class="mx-cta mt-xs w-full">Masuk ke Layanan</button>
                 <p class="meta">Lupa kata sandi atau akun nonaktif? Hubungi Admin Sarpras kampus.</p>
             </form>
 
             @if ($demo)
-                <section class="panel flex flex-col gap-sm p-lg" aria-labelledby="akun-demo">
-                    <h2 id="akun-demo" class="font-label text-label font-semibold">Akun demo (lokal), kata sandi <span class="font-code">laporfasilitas</span></h2>
+                <section class="mx-card overflow-hidden" aria-labelledby="akun-demo">
+                    <h2 id="akun-demo" class="border-b border-outline-variant bg-surface-inset px-lg py-md font-label text-label font-semibold">Akun demo (lokal), kata sandi <span class="font-code">laporfasilitas</span></h2>
                     <ul class="flex flex-col divide-y divide-outline-variant">
                         @foreach ($demo as [$label, $id])
-                            <li class="flex min-h-[48px] items-center justify-between gap-md py-sm">
+                            <li class="flex min-h-[48px] items-center justify-between gap-md px-lg py-sm">
                                 <span class="font-label text-label">{{ $label }} <span class="font-code text-on-surface-variant">{{ $id }}</span></span>
                                 <button type="button" class="btn-secondary btn-sm shrink-0" data-fill-login="{{ $id }}" aria-label="Isi form dengan akun {{ $id }}">Isi</button>
                             </li>
@@ -91,7 +99,13 @@
                 </section>
             @endif
 
-            <a href="{{ route('verify') }}" class="link self-start">Verifikator BEM: cek keaslian e-sertifikat tanpa login</a>
+            <a href="{{ route('verify') }}" class="mx-strip flex items-center justify-between gap-md rounded-2xl px-lg py-md shadow-md transition-opacity hover:opacity-95">
+                <span class="flex items-center gap-sm font-label text-label font-semibold">
+                    <x-icon name="verified" class="h-5 w-5 shrink-0" />
+                    <span>Verifikator BEM: cek keaslian e-sertifikat tanpa login</span>
+                </span>
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
         </div>
     </div>
 </x-layouts.mobile>

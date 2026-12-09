@@ -10,6 +10,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\PhotoController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\Student\AllReportsController;
 use App\Http\Controllers\Student\BuildingController as StudentBuildingController;
 use App\Http\Controllers\Student\HomeController;
@@ -62,6 +63,8 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('role:mahasiswa,teknisi,admin')->group(function () {
+        Route::get('/ekspor/laporan/pdf', [ReportExportController::class, 'pdf'])->name('reports.export.pdf');
+        Route::get('/ekspor/laporan/csv', [ReportExportController::class, 'csv'])->name('reports.export.csv');
         Route::get('/laporan/{report}', [ReportController::class, 'show'])->name('reports.show');
     });
 
@@ -69,6 +72,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [QueueController::class, 'index'])->name('queue');
         Route::get('/denah', [TechnicianFloorPlanController::class, 'index'])->name('floorplans.index');
         Route::get('/denah/gambar/{floorPlan}', [TechnicianFloorPlanController::class, 'image'])->name('floorplans.image');
+        Route::get('/denah/bawaan/{floor}', [TechnicianFloorPlanController::class, 'defaultImage'])->whereIn('floor', ['1', '2'])->name('floorplans.default-image');
         Route::get('/laporan/{report}', [QueueController::class, 'ticket'])->name('ticket');
         Route::post('/laporan/{report}/mulai', [QueueController::class, 'start'])->name('start');
         Route::post('/laporan/{report}/selesai', [QueueController::class, 'resolve'])->name('resolve');
@@ -102,6 +106,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/denah', [FloorPlanController::class, 'index'])->name('floorplans.index');
         Route::post('/denah/gambar', [FloorPlanController::class, 'uploadImage'])->name('floorplans.upload');
         Route::get('/denah/gambar/{floorPlan}', [FloorPlanController::class, 'image'])->name('floorplans.image');
+        Route::get('/denah/bawaan/{floor}', [FloorPlanController::class, 'defaultImage'])->whereIn('floor', ['1', '2'])->name('floorplans.default-image');
         Route::post('/denah/pin/{room}', [FloorPlanController::class, 'savePin'])->name('floorplans.pin.save');
         Route::delete('/denah/pin/{room}', [FloorPlanController::class, 'clearPin'])->name('floorplans.pin.clear');
         Route::post('/denah/reset-token/{room}', [FloorPlanController::class, 'resetToken'])->name('floorplans.reset-token');

@@ -30,7 +30,7 @@
             <p class="notice-info w-full" role="status" data-scan-hint hidden>QR belum terbaca? Dekatkan/jauhkan kamera 20-30 cm, nyalakan Senter, atau gunakan Upload Gambar QR di bawah.</p>
         </section>
 
-        <section id="scan-denied" hidden class="card flex flex-col items-center gap-lg px-lg py-2xl text-center">
+        <section id="scan-denied" hidden class="mx-card flex flex-col items-center gap-lg px-lg py-2xl text-center">
             <x-icon name="no_photography" class="h-12 w-12 text-on-surface-variant" />
             <h2 class="section-title">Kamera belum diizinkan</h2>
             <p class="text-body text-on-surface-variant" data-denied-reason>Izinkan akses kamera pada browser untuk memindai QR langsung, atau unggah gambar QR di kartu bawah.</p>
@@ -39,12 +39,17 @@
 
         <x-wave-card tone="blue" padding="p-lg sm:p-xl" aria-labelledby="scan-photo-title">
             <div class="flex flex-col gap-lg">
-                <div>
-                    <h2 id="scan-photo-title" class="font-title text-[17px] font-bold text-on-surface">Upload Gambar QR dari Galeri / Perangkat</h2>
-                    <p class="font-label text-[13px] text-on-surface/80 mt-xs">Cocok jika Anda memakai laptop atau sudah memfoto stiker QR ruangan terlebih dahulu.</p>
+                <div class="flex items-start gap-md">
+                    <span class="tone-chip tone-blue h-10 w-10">
+                        <x-icon name="photo_camera" class="h-5 w-5" />
+                    </span>
+                    <div class="min-w-0">
+                        <h2 id="scan-photo-title" class="font-title text-[17px] font-bold text-on-surface">Upload Gambar QR dari Galeri / Perangkat</h2>
+                        <p class="font-label text-[13px] text-on-surface-variant mt-xs">Cocok jika Anda memakai laptop atau sudah memfoto stiker QR ruangan terlebih dahulu.</p>
+                    </div>
                 </div>
                 {{-- Tanpa atribut capture agar browser membuka galeri/file picker di semua perangkat --}}
-                <label class="btn-primary w-full cursor-pointer">
+                <label class="mx-cta w-full cursor-pointer">
                     <x-icon name="photo_camera" class="h-5 w-5" />
                     Upload Gambar QR (JPG / PNG / WEBP)
                     <input type="file" accept="image/*" class="sr-only" data-scan-photo>

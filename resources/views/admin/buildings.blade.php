@@ -1,14 +1,21 @@
-<x-layouts.admin title="Manajemen Gedung" active="buildings">
-    <header class="flex flex-wrap items-center justify-between gap-md">
-        <div>
-            <h1 class="font-headline text-headline text-on-surface">Manajemen Gedung</h1>
-            <p class="meta">Tambah, ubah, atau hapus gedung yang belum memiliki ruangan terdaftar.</p>
-        </div>
-        <a href="{{ route('admin.rooms') }}" class="btn-secondary btn-sm">Kelola Ruangan & QR</a>
-    </header>
+<x-layouts.admin title="Manajemen Gedung" active="buildings" flush-top>
+    <x-slot:hero>
+        <section class="mx-header py-lg" aria-label="Header Manajemen Gedung">
+            <svg class="pointer-events-none absolute -right-12 -top-12 h-44 w-44 text-white/10" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true">
+                <circle cx="110" cy="80" r="85" />
+            </svg>
+            <div class="relative z-10 mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-md px-lg lg:px-xl">
+                <div class="min-w-0">
+                    <h1 class="font-headline text-[20px] font-bold leading-tight text-white sm:text-[24px]">Manajemen Gedung</h1>
+                    <p class="mt-[2px] font-caption text-[13px] text-white/80">Tambah, ubah, atau hapus gedung yang belum memiliki ruangan terdaftar.</p>
+                </div>
+                <a href="{{ route('admin.rooms') }}" class="btn-brand-ghost btn-sm shrink-0">Kelola Ruangan &amp; QR</a>
+            </div>
+        </section>
+    </x-slot:hero>
 
     <div class="grid items-start gap-xl xl:grid-cols-[1fr_340px]">
-        <section class="card overflow-x-auto" aria-label="Daftar gedung kampus">
+        <section class="mx-card min-w-0 overflow-x-auto" aria-label="Daftar gedung kampus">
             <table class="table-stack w-full border-collapse">
                 <thead>
                     <tr class="border-b border-outline-variant">
@@ -50,7 +57,7 @@
             </table>
         </section>
 
-        <aside class="card sticky top-[84px] flex flex-col gap-md p-lg sm:p-xl">
+        <aside class="mx-card sticky top-[84px] flex flex-col gap-md p-lg sm:p-xl">
             <div>
                 <h2 class="section-title">Tambah Gedung Baru</h2>
                 <p class="meta">Kode gedung otomatis huruf kapital, maksimal 10 karakter.</p>
@@ -67,7 +74,7 @@
                     <input id="b_name" name="name" value="{{ $errors->building->any() ? old('name') : '' }}" required maxlength="100" placeholder="Contoh: Gedung D" @class(['input', 'input-error' => $errors->building->has('name')])>
                     @if ($errors->building->has('name'))<p class="field-error">{{ $errors->building->first('name') }}</p>@endif
                 </div>
-                <button type="submit" class="btn-primary mt-sm w-full">Simpan Gedung Baru</button>
+                <button type="submit" class="mx-cta mt-sm w-full">Simpan Gedung Baru</button>
             </form>
         </aside>
     </div>
