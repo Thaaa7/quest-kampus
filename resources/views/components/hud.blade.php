@@ -19,6 +19,7 @@
             'stats' => ['Statistik', route('admin.stats'), 0],
             'moderation' => ['Moderasi', route('admin.moderation'), Quest::open()->whereNotNull('flagged_at')->count()],
             'rooms' => ['Data Kampus', route('admin.rooms'), 0],
+            'map' => ['Denah QR', route('admin.map'), 0],
         ],
         default => [],
     };
