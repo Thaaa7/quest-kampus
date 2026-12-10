@@ -227,35 +227,33 @@
                             </div>
                         @endif
 
-                        {{-- Pin QR Ruangan yang Sudah Dipetakan --}}
+                        {{-- Pin QR Ruangan (Ikon Pin Merah ala Google Maps) --}}
                         @foreach ($pinnedRooms as $pinRoom)
                             @php
                                 $isSelectedPin = $selected && $selected->id === $pinRoom->id;
-                                $dotClass = match ($pinRoom->qrPinStatus()) {
-                                    'reset' => 'bg-accent',
-                                    'terpasang' => 'bg-success',
-                                    default => 'bg-secondary-fill',
-                                };
-                                $idleBorder = match ($pinRoom->qrPinStatus()) {
-                                    'reset' => 'border-accent',
-                                    'terpasang' => 'border-success',
-                                    default => 'border-secondary-fill',
-                                };
                                 $ringClass = $isSelectedPin
-                                    ? 'border-primary ring-4 ring-primary/25 z-20'
-                                    : $idleBorder;
+                                    ? 'ring-4 ring-primary/35 scale-110 z-20'
+                                    : 'z-10 hover:scale-110 hover:z-30';
                             @endphp
                             <a href="{{ route('admin.floorplans.index', ['gedung' => $gedungParam, 'lantai' => $floorParam, 'ruang' => $pinRoom->id, 'mode' => $mode]) }}"
                                data-fp-select="{{ $pinRoom->id }}"
                                data-fp-room='@json($roomPayload($pinRoom))'
                                data-pin-id="{{ $pinRoom->id }}"
-                               data-pin-idle-border="{{ $idleBorder }}"
+                               data-pin-idle-border="border-transparent"
                                @if ($isSelectedPin && $isEdit) data-active-pin @endif
                                style="left: {{ $pinRoom->qr_pin_x }}%; top: {{ $pinRoom->qr_pin_y }}%;"
-                               title="{{ $pinRoom->code }} · {{ $pinRoom->name }} ({{ $pinRoom->qrPinLabel() }})"
-                               @class(['absolute -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-[5px] rounded-full border-2 bg-surface px-sm py-[3px] shadow-md transition-transform hover:scale-105', $ringClass])>
-                                <span class="h-2.5 w-2.5 shrink-0 rounded-full {{ $dotClass }}"></span>
-                                <span class="font-code text-[11px] font-bold text-on-surface whitespace-nowrap">{{ $pinRoom->code }}</span>
+                               title="{{ $pinRoom->name }} ({{ $pinRoom->code }} · {{ $pinRoom->qrPinLabel() }})"
+                               @class(['group absolute -translate-x-1/2 -translate-y-full inline-flex items-center justify-center rounded-full border border-transparent transition-transform focus:outline-none', $ringClass])>
+                                {{-- SVG Pin Merah Google Maps --}}
+                                <svg class="h-7 w-7 drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]" viewBox="0 0 24 32" fill="none" aria-hidden="true">
+                                    <path d="M12 0.75C5.925 0.75 1 5.675 1 11.75C1 19.65 12 31 12 31C12 31 23 19.65 23 11.75C23 5.675 18.075 0.75 12 0.75Z" fill="#EA4335" stroke="#991B1B" stroke-width="1.2"/>
+                                    <circle cx="12" cy="11.5" r="4.2" fill="#FFFFFF"/>
+                                </svg>
+
+                                {{-- Tooltip Nama Ruangan saat kursor diarahkan (tidak menutupi ruangan lain) --}}
+                                <span class="pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900/95 px-2 py-0.5 font-label text-[11px] font-semibold text-white opacity-0 shadow-md transition-opacity group-hover:opacity-100">
+                                    {{ $pinRoom->name }}
+                                </span>
                             </a>
                         @endforeach
 
@@ -264,8 +262,12 @@
                             <div data-fp-new-pin
                                  @if (! $showNewPin) hidden @endif
                                  style="left: 50%; top: 50%;"
-                                 class="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-20 inline-flex items-center gap-[5px] rounded-full border-2 border-primary bg-primary px-sm py-[3px] text-on-primary shadow-lg">
-                                <span class="font-code text-[11px] font-bold whitespace-nowrap" data-fp-new-pin-label>PIN BARU: {{ $selected?->code ?? '' }}</span>
+                                 class="pointer-events-none absolute -translate-x-1/2 -translate-y-full z-30 inline-flex flex-col items-center">
+                                <span class="mb-0.5 whitespace-nowrap rounded-md bg-red-700 px-2 py-0.5 font-label text-[10px] font-bold text-white shadow" data-fp-new-pin-label>PIN BARU: {{ $selected?->name ?? '' }}</span>
+                                <svg class="h-7 w-7 animate-bounce drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]" viewBox="0 0 24 32" fill="none" aria-hidden="true">
+                                    <path d="M12 0.75C5.925 0.75 1 5.675 1 11.75C1 19.65 12 31 12 31C12 31 23 19.65 23 11.75C23 5.675 18.075 0.75 12 0.75Z" fill="#EA4335" stroke="#FFFFFF" stroke-width="1.5"/>
+                                    <circle cx="12" cy="11.5" r="4.2" fill="#FFFFFF"/>
+                                </svg>
                             </div>
                         @endif
                     </div>

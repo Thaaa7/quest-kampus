@@ -68,7 +68,7 @@ class DatabaseSeeder extends Seeder
         $wifi = $this->report($rooms['FTK.E.1.01.L'], $s[5], 'internet', 'Wi-Fi tidak terhubung di ruangan', now()->subMinutes(85));
         $this->confirmations($wifi, [6, 7, 8, 9], now()->subMinutes(80), 6);
 
-        $chair = $this->report($rooms['FTK.G.2.02'], $s[7], 'furnitur', 'Kursi baris ketiga patah', now()->subMinutes(302));
+        $chair = $this->report($rooms['FTK.A.1.01'], $s[7], 'furnitur', 'Kursi baris ketiga patah', now()->subMinutes(302));
         $this->confirmations($chair, [8, 9], now()->subMinutes(250), 30);
 
         $tap = $this->report($rooms['FTK.B.2.01.L'], $s[1], 'air', 'Wastafel di depan lab bocor terus', now()->subMinutes(160));
@@ -87,7 +87,7 @@ class DatabaseSeeder extends Seeder
         ])->save();
 
         // Laporan ditandai sistem untuk audit (belum ditutup).
-        $flagged = $this->report($rooms['FTK.G.2.01'], $s[15], 'lainnya', 'Ada bunyi dengung dari sudut ruangan', now()->subHours(3));
+        $flagged = $this->report($rooms['FTK.A.2.01'], $s[15], 'lainnya', 'Ada bunyi dengung dari sudut ruangan', now()->subHours(3));
         $flagged->forceFill([
             'flagged_reason' => '3 laporan dari akun yang sama dalam 10 menit',
             'flagged_at' => now()->subHours(3),
@@ -103,29 +103,27 @@ class DatabaseSeeder extends Seeder
             'technician_note' => 'Sudah dicek di FTK.C.2.02.L, seluruh kursi dalam kondisi layak pakai.',
         ])->save();
 
-        // Riwayat selesai dalam 30 hari terakhir:
-        // Pelapor Demo 01 (id 1) memiliki 5 laporan valid selesai (siap klaim Madya).
-        // Pelapor Demo 02 (id 2) memiliki 15 laporan valid selesai (siap klaim Madya & Utama).
+        // Riwayat selesai dalam 30 hari terakhir.
         $resolvedSeed = [
             ['FTK.C.2.03.L', 1, 'proyektor', 'Proyektor tidak menampilkan gambar', 6, 192],
             ['FTK.E.2.02', 1, 'ac', 'AC bocor menetes ke meja', 3, 260],
-            ['FTK.G.2.02', 1, 'furnitur', 'Meja dosen goyang', 12, 410],
+            ['FTK.A.1.01', 1, 'furnitur', 'Meja dosen goyang', 12, 410],
             ['FTK.E.1.01.L', 1, 'listrik', 'Stopkontak meja mati', 20, 300],
             ['FTK.C.2.02.L', 1, 'ac', 'AC berbunyi keras', 14, 140],
 
             ['FTK.C.2.03.L', 2, 'listrik', 'Lampu depan berkedip', 18, 105],
-            ['FTK.G.2.01', 2, 'proyektor', 'Kabel HDMI putus', 4, 95],
+            ['FTK.A.2.01', 2, 'proyektor', 'Kabel HDMI putus', 4, 95],
             ['FTK.E.2.04', 2, 'internet', 'Colokan LAN tidak berfungsi', 9, 75],
             ['FTK.B.2.01.L', 2, 'air', 'Keran air di depan lab macet', 2, 55],
             ['FTK.C.1.03.L', 2, 'pintu', 'Engsel jendela lepas', 25, 320],
             ['FTK.E.2.02', 2, 'furnitur', 'Papan tulis putih tergores berat', 15, 180],
-            ['FTK.G.2.02', 2, 'listrik', 'Lampu tengah padam total', 19, 130],
+            ['FTK.A.1.02', 2, 'listrik', 'Lampu tengah padam total', 19, 130],
             ['FTK.C.2.03.L', 2, 'internet', 'Akses poin Wi-Fi mati', 21, 90],
             ['FTK.E.1.01.L', 2, 'ac', 'Remote AC tidak merespons', 22, 65],
             ['FTK.E.2.04', 2, 'proyektor', 'Layar proyektor macet', 24, 210],
             ['FTK.B.2.01.L', 2, 'pintu', 'Slot kunci jendela patah', 26, 110],
             ['FTK.C.2.02.L', 2, 'listrik', 'Saklar lampu depan longgar', 27, 85],
-            ['FTK.G.2.01', 2, 'ac', 'Filter AC berdebu tebal', 28, 125],
+            ['FTK.A.2.02', 2, 'ac', 'Filter AC berdebu tebal', 28, 125],
             ['FTK.C.1.03.L', 2, 'air', 'Dispenser ruang lab menetes', 11, 145],
             ['FTK.E.2.02', 2, 'pintu', 'Penutup pintu otomatis lepas', 1, 70],
         ];
@@ -163,12 +161,14 @@ class DatabaseSeeder extends Seeder
 
         $pins = [
             // Lantai 1 (denah_1.png)
+            'FTK.A.1.01' => [37.5, 62.5, 'Samping pintu R. Sidang Dekanat Lt. 1'],
             'FTK.C.1.01.L' => [24.2, 39.0, 'Pintu masuk Lab LCI di koridor tengah Lt. 1'],
             'FTK.C.1.02.L' => [24.8, 51.2, 'Kusen pintu R. Kuliah Hybrid / Lab MI I'],
             'FTK.C.1.03.L' => [11.4, 52.0, 'Pintu masuk Lab Ilmu Komputer sisi barat'],
             'FTK.E.1.01.L' => [70.5, 38.7, 'Pintu sisi barat Ruang Kuliah Lt. 1 Gedung E'],
             'FTK.E.1.02.L' => [83.5, 38.7, 'Pintu sisi timur Ruang Kuliah Lt. 1 Gedung E'],
             // Lantai 2 (denah_2.png)
+            'FTK.A.2.01' => [36.0, 56.0, 'Kusen pintu Ruang Microteaching Lt. 2'],
             'FTK.B.2.01.L' => [53.3, 41.5, 'Kusen pintu masuk Lab MI Lt. 2'],
             'FTK.B.2.03.L' => [59.9, 41.8, 'Dinding samping pintu Lab Jaringan'],
             'FTK.C.2.02.L' => [12.2, 48.5, 'Pintu masuk Lab SI / Riset Sistem Informasi'],
@@ -190,7 +190,7 @@ class DatabaseSeeder extends Seeder
                 'qr_location_note' => $pins[$code][2] ?? null,
                 'qr_needs_reprint' => false,
             ]);
-            if (! in_array($code, ['FTK.H.03', 'FTK ILKOM.A.02'], true)) {
+            if (! in_array($code, ['FTK.A.1.02', 'FTK.A.2.02'], true)) {
                 $room->forceFill(['qr_printed_at' => Carbon::parse('2026-11-03 10:00')])->save();
             }
             $rooms[$code] = $room;
