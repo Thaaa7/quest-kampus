@@ -1,0 +1,6 @@
+# Bila document root server menunjuk ke folder proyek (bukan public/),
+# semua permintaan diarahkan ke public/ agar config, storage, dan vendor tidak bisa diakses langsung.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>

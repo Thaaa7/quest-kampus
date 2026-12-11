@@ -2,20 +2,19 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-#[Fillable(['report_id', 'user_id'])]
 class ReportConfirmation extends Model
 {
-    public function report(): BelongsTo
+    protected const TABLE = 'report_confirmations';
+
+    protected const FILLABLE = ['report_id', 'user_id'];
+
+    public function user(): ?User
     {
-        return $this->belongsTo(Report::class);
+        return User::find($this->user_id);
     }
 
-    public function user(): BelongsTo
+    public function report(): ?Report
     {
-        return $this->belongsTo(User::class);
+        return Report::find($this->report_id);
     }
 }

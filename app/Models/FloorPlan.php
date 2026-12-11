@@ -2,22 +2,23 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-#[Fillable(['building_id', 'floor', 'image_path', 'label'])]
 class FloorPlan extends Model
 {
-    protected function casts(): array
+    protected const TABLE = 'floor_plans';
+
+    protected const FILLABLE = ['building_id', 'floor', 'image_path', 'label'];
+
+    protected const CASTS = ['floor' => 'int'];
+
+    public function building(): ?Building
     {
-        return [
-            'floor' => 'integer',
-        ];
+        return Building::find($this->building_id);
     }
 
-    public function building(): BelongsTo
+    public static function forFloor(int $buildingId, ?int $floor): ?self
     {
-        return $this->belongsTo(Building::class);
+        return $floor === null
+            ? static::first('building_id = ? AND floor IS NULL', [$buildingId])
+            : static::first('building_id = ? AND floor = ?', [$buildingId, $floor]);
     }
 }

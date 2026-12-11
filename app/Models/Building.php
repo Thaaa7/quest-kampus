@@ -2,20 +2,26 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Model;
-
-#[Fillable(['code', 'name'])]
 class Building extends Model
 {
-    public function rooms(): HasMany
+    protected const TABLE = 'buildings';
+
+    protected const FILLABLE = ['code', 'name'];
+
+    /** @return Room[] */
+    public function rooms(): array
     {
-        return $this->hasMany(Room::class);
+        return Room::where('building_id = ? ORDER BY floor, code', [$this->id]);
     }
 
-    public function floorPlans(): HasMany
+    public function roomsCount(): int
     {
-        return $this->hasMany(FloorPlan::class);
+        return $this->rooms_count ?? Room::count('building_id = ?', [$this->id]);
+    }
+
+    /** Semua gedung, diurutkan nama, beserta rooms_count. */
+    public static function withRoomsCount(): array
+    {
+        return static::select('SELECT b.*, (SELECT COUNT(*) FROM rooms r WHERE r.building_id = b.id) AS rooms_count FROM buildings b ORDER BY b.name');
     }
 }

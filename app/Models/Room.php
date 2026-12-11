@@ -2,51 +2,49 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Support\Str;
-
-#[Fillable(['building_id', 'code', 'name', 'floor', 'qr_pin_x', 'qr_pin_y', 'qr_location_note', 'qr_needs_reprint'])]
 class Room extends Model
 {
-    protected function casts(): array
-    {
-        return [
-            'floor' => 'integer',
-            'qr_printed_at' => 'datetime',
-            'qr_pin_x' => 'float',
-            'qr_pin_y' => 'float',
-            'qr_needs_reprint' => 'boolean',
-        ];
-    }
+    protected const TABLE = 'rooms';
 
-    protected static function booted(): void
+    protected const FILLABLE = ['building_id', 'code', 'name', 'floor', 'qr_pin_x', 'qr_pin_y', 'qr_location_note', 'qr_needs_reprint'];
+
+    protected const CASTS = ['floor' => 'int', 'qr_pin_x' => 'float', 'qr_pin_y' => 'float', 'qr_needs_reprint' => 'bool'];
+
+    public static function create(array $data): static
     {
-        static::creating(function (Room $room) {
-            $room->qr_token ??= self::newToken();
-        });
+        $room = new static;
+        $room->fill($data);
+        $room->qr_token = self::newToken();
+        $room->save();
+
+        return $room;
     }
 
     public static function newToken(): string
     {
-        return Str::lower(Str::random(24));
+        $alphabet = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        $token = '';
+        for ($i = 0; $i < 24; $i++) {
+            $token .= $alphabet[random_int(0, 35)];
+        }
+
+        return $token;
     }
 
-    public function building(): BelongsTo
+    public static function findByToken(string $token): ?self
     {
-        return $this->belongsTo(Building::class);
+        return static::first('qr_token = ?', [$token]);
     }
 
-    public function reports(): HasMany
+    public function building(): ?Building
     {
-        return $this->hasMany(Report::class);
+        return Building::find($this->building_id);
     }
 
-    public function openReports(): HasMany
+    /** Laporan terbuka: mendesak dulu lalu yang paling lama. @return Report[] */
+    public function openReports(): array
     {
-        return $this->hasMany(Report::class)->open();
+        return Report::where('room_id = ? AND '.Report::OPEN.' ORDER BY is_urgent DESC, created_at, id', [$this->id]);
     }
 
     public function scanUrl(): string
@@ -62,12 +60,14 @@ class Room extends Model
     /** Status kondisi ruangan operasional: mendesak, aktif, atau normal. */
     public function conditionStatus(): string
     {
-        $reports = $this->relationLoaded('openReports') ? $this->openReports : $this->openReports()->get();
-        if ($reports->contains('is_urgent', true)) {
-            return 'mendesak';
+        $reports = $this->openReports;
+        foreach ($reports as $report) {
+            if ($report->is_urgent) {
+                return 'mendesak';
+            }
         }
 
-        return $reports->isNotEmpty() ? 'aktif' : 'normal';
+        return $reports ? 'aktif' : 'normal';
     }
 
     public function conditionLabel(): string

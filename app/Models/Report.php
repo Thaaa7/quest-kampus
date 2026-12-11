@@ -3,15 +3,15 @@
 namespace App\Models;
 
 use App\Support\Categories;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['room_id', 'reporter_id', 'category', 'description', 'photo_before'])]
 class Report extends Model
 {
+    protected const TABLE = 'reports';
+
+    protected const FILLABLE = ['room_id', 'reporter_id', 'category', 'description', 'photo_before'];
+
+    protected const CASTS = ['is_urgent' => 'bool', 'rejected_by' => 'int', 'audited_by' => 'int'];
+
     public const MENUNGGU = 'menunggu';
 
     public const SEDANG_DIKERJAKAN = 'sedang_dikerjakan';
@@ -20,58 +20,88 @@ class Report extends Model
 
     public const DITOLAK = 'ditolak';
 
-    protected function casts(): array
+    /** Potongan WHERE untuk laporan yang belum selesai dan belum ditolak. */
+    public const OPEN = "reports.status IN ('menunggu', 'sedang_dikerjakan')";
+
+    /** Setiap SELECT laporan ikut menghitung jumlah konfirmasi. */
+    protected static function baseSelect(): string
     {
-        return [
-            'is_urgent' => 'boolean',
-            'urgent_at' => 'datetime',
-            'started_at' => 'datetime',
-            'resolved_at' => 'datetime',
-            'flagged_at' => 'datetime',
-            'rejected_at' => 'datetime',
-            'audited_at' => 'datetime',
-        ];
+        return 'SELECT reports.*, (SELECT COUNT(*) FROM report_confirmations rc WHERE rc.report_id = reports.id) AS confirmations_count FROM reports';
     }
 
-    public function getRouteKeyName(): string
+    /**
+     * Potongan WHERE untuk filter daftar laporan: gedung, kategori, prioritas, dan pencarian.
+     * @return array{0: string, 1: array} [sql, params]
+     */
+    public static function filters(?int $building, ?string $category, ?string $priority, string $search): array
     {
-        return 'number';
+        $sql = ['1'];
+        $params = [];
+        if ($building) {
+            $sql[] = 'reports.room_id IN (SELECT id FROM rooms WHERE building_id = ?)';
+            $params[] = $building;
+        }
+        if ($category) {
+            $sql[] = 'reports.category = ?';
+            $params[] = $category;
+        }
+        if ($priority === 'mendesak') {
+            $sql[] = 'reports.is_urgent = 1';
+        } elseif ($priority === 'normal') {
+            $sql[] = 'reports.is_urgent = 0';
+        }
+        if ($search !== '') {
+            $like = '%'.$search.'%';
+            $sql[] = '(reports.number LIKE ? OR reports.description LIKE ? OR reports.room_id IN (SELECT id FROM rooms WHERE code LIKE ? OR name LIKE ?))';
+            array_push($params, $like, $like, $like, $like);
+        }
+
+        return [implode(' AND ', $sql), $params];
     }
 
-    public function room(): BelongsTo
+    /** Daftar laporan berhalaman. */
+    public static function paginate(string $where, array $params, string $orderBy, int $perPage): \App\Support\Paginator
     {
-        return $this->belongsTo(Room::class);
+        return \App\Support\Paginator::make(
+            static::count($where, $params),
+            $perPage,
+            fn (int $limit, int $offset) => static::where("{$where} ORDER BY {$orderBy} LIMIT {$limit} OFFSET {$offset}", $params),
+        );
     }
 
-    public function reporter(): BelongsTo
+    public static function findByNumber(string $number): ?self
     {
-        return $this->belongsTo(User::class, 'reporter_id');
+        return static::first('reports.number = ?', [$number]);
     }
 
-    public function technician(): BelongsTo
+    public function routeKey(): string
     {
-        return $this->belongsTo(User::class, 'technician_id');
+        return (string) $this->number;
     }
 
-    public function rejector(): BelongsTo
+    public function room(): ?Room
     {
-        return $this->belongsTo(User::class, 'rejected_by');
+        return Room::find($this->room_id);
     }
 
-    public function auditor(): BelongsTo
+    public function reporter(): ?User
     {
-        return $this->belongsTo(User::class, 'audited_by');
+        return User::find($this->reporter_id);
     }
 
-    public function confirmations(): HasMany
+    public function technician(): ?User
     {
-        return $this->hasMany(ReportConfirmation::class);
+        return User::find($this->technician_id);
     }
 
-    /** Laporan yang belum selesai dan belum ditolak. */
-    public function scopeOpen(Builder $query): Builder
+    public function rejector(): ?User
     {
-        return $query->whereIn('status', [self::MENUNGGU, self::SEDANG_DIKERJAKAN]);
+        return User::find($this->rejected_by);
+    }
+
+    public function auditor(): ?User
+    {
+        return User::find($this->audited_by);
     }
 
     public function isOpen(): bool
@@ -79,7 +109,7 @@ class Report extends Model
         return in_array($this->status, [self::MENUNGGU, self::SEDANG_DIKERJAKAN], true);
     }
 
-    /** Kunci cap status yang dipakai komponen <x-stamp>. */
+    /** Kunci cap status yang dipakai komponen stamp. */
     public function stamp(): string
     {
         return match (true) {
@@ -119,40 +149,41 @@ class Report extends Model
 
     public function confirmationsCount(): int
     {
-        return $this->confirmations_count ?? $this->confirmations()->count();
+        return $this->confirmations_count ?? ReportConfirmation::count('report_id = ?', [$this->id]);
     }
 
     /** Jumlah konfirmasi dalam jendela waktu prioritas mendesak. */
     public function recentConfirmations(): int
     {
-        $window = config('laporfasilitas.urgent.window_minutes');
+        $since = now()->modify('-'.config('urgent.window_minutes').' minutes');
 
-        return $this->confirmations()->where('created_at', '>=', now()->subMinutes($window))->count();
+        return ReportConfirmation::count('report_id = ? AND created_at >= ?', [$this->id, $since->format('Y-m-d H:i:s')]);
+    }
+
+    /** Pengguna pendukung terbaru. @return User[] */
+    public function latestSupporters(int $limit = 8): array
+    {
+        return User::select(
+            'SELECT u.* FROM report_confirmations rc JOIN users u ON u.id = rc.user_id WHERE rc.report_id = ? ORDER BY rc.created_at DESC, rc.id DESC LIMIT '.(int) $limit,
+            [$this->id]
+        );
     }
 
     /** Durasi sejak naik status Mendesak hingga selesai atau sekarang, dalam detik. */
     public function urgentSeconds(): int
     {
-        if (! $this->urgent_at) {
-            return 0;
-        }
-
-        return (int) $this->urgent_at->diffInSeconds($this->resolved_at ?? now(), true);
+        return $this->urgent_at ? seconds_between($this->urgent_at, $this->resolved_at) : 0;
     }
 
     /** Lama dari laporan dibuat sampai selesai atau sekarang, dalam detik. */
     public function ageSeconds(): int
     {
-        return (int) $this->created_at->diffInSeconds($this->resolved_at ?? now(), true);
+        return seconds_between($this->created_at, $this->resolved_at);
     }
 
     public function isConfirmedBy(?User $user): bool
     {
-        if (! $user) {
-            return false;
-        }
-
-        return $this->confirmations()->where('user_id', $user->id)->exists();
+        return $user !== null && ReportConfirmation::exists('report_id = ? AND user_id = ?', [$this->id, $user->id]);
     }
 
     public function roleOf(User $user): ?string

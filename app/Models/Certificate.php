@@ -2,34 +2,27 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
-#[Fillable(['user_id', 'tier', 'serial', 'valid_reports', 'issued_at'])]
 class Certificate extends Model
 {
-    protected function casts(): array
+    protected const TABLE = 'certificates';
+
+    protected const FILLABLE = ['user_id', 'tier', 'serial', 'valid_reports', 'issued_at'];
+
+    protected const CASTS = ['valid_reports' => 'int'];
+
+    public function routeKey(): string
     {
-        return [
-            'issued_at' => 'datetime',
-            'valid_reports' => 'integer',
-        ];
+        return $this->serial;
     }
 
-    public function getRouteKeyName(): string
+    public function user(): ?User
     {
-        return 'serial';
-    }
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
+        return User::find($this->user_id);
     }
 
     public function info(): array
     {
-        return config("laporfasilitas.certificates.{$this->tier}", [
+        return config("certificates.{$this->tier}", [
             'key' => $this->tier,
             'name' => 'E-Sertifikat Kontribusi '.ucfirst($this->tier),
             'label' => 'Kontribusi '.ucfirst($this->tier),

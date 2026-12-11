@@ -10,7 +10,7 @@
 | Status Dokumen | Draft untuk Review |
 | Tanggal Penyusunan | 9 Desember 2026 |
 | Cakupan | Spesifikasi produk dan kebutuhan teknis ulang (kode aplikasi belum diubah pada tahap ini) |
-| Stack Teknis Dasar | Laravel 13, Blade, Tailwind CSS, MySQL / PostgreSQL, Dompdf |
+| Stack Teknis Dasar | PHP native 8.1+ (tanpa framework, PDO), tampilan PHP biasa, Tailwind CSS (hasil build), MySQL, Dompdf |
 
 ### 1.2 Latar Belakang Perubahan Konsep
 Sistem sebelumnya dibangun dengan pendekatan gamifikasi (Kampus Quest) yang memakai konsep quest, XP, HP ruangan, party, raid boss, tier, lencana, papan peringkat, serta tema RPG/pixel art. Dalam evaluasi kebutuhan operasional kampus, konsep permainan tersebut tidak dilanjutkan agar sistem berfokus penuh sebagai aplikasi layanan pelaporan dan pemeliharaan sarana prasarana kampus yang formal, transparan, dan mudah digunakan oleh sivitas akademika, teknisi lapangan, admin pengelola, serta verifikator BEM.
@@ -362,7 +362,7 @@ Seluruh URL dan nama rute menggunakan istilah layanan pelaporan fasilitas yang b
 | `report_confirmations` | `id`, `report_id`, `user_id`, timestamps. Unik pada `(report_id, user_id)` | BelongsTo `report`, `user` |
 | `certificates` | `id`, `user_id`, `tier` (`madya`, `utama`), `serial` (`LFK-M/U-YYYY-XXXXXX`, unik), `valid_reports` (integer), `issued_at`, timestamps. Unik pada `(user_id, tier)`. **Kolom `xp_at_issue` dihapus.** | BelongsTo `user` |
 | `photos` | `id`, `path` (unik), `mime`, `size`, `data` (longText), timestamps | Penyimpanan foto mode database |
-| `sessions` | Tabel sesi standar Laravel (termasuk penyimpanan `scans.{room_id}`) | - |
+| `sessions` | Sesi PHP bawaan (file), termasuk penyimpanan `scans[room_id]` | - |
 
 ### 8.2 Ringkasan Perubahan dari Skema Lama
 1. Hapus tabel `xp_transactions` seluruhnya.

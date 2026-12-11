@@ -4,14 +4,13 @@ namespace App\Services;
 
 use App\Models\Certificate;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
 class CertificateService
 {
     public function claim(User $user, string $key): Certificate
     {
-        $info = config("laporfasilitas.certificates.{$key}");
+        $info = config("certificates.{$key}");
         if (! $info) {
             throw new InvalidArgumentException('Jenis e-sertifikat tidak dikenal.');
         }
@@ -23,8 +22,8 @@ class CertificateService
             );
         }
 
-        return DB::transaction(function () use ($user, $key, $info, $validCount) {
-            $existing = $user->certificates()->where('tier', $key)->first();
+        return transaction(function () use ($user, $key, $info, $validCount) {
+            $existing = Certificate::first('user_id = ? AND tier = ?', [$user->id, $key]);
             if ($existing) {
                 return $existing;
             }

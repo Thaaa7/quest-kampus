@@ -2,10 +2,14 @@
 
 namespace App\Support;
 
-use Carbon\CarbonInterface;
+use DateTimeInterface;
 
 class Format
 {
+    private const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    private const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+
     public static function number(int|float $value): string
     {
         return number_format($value, 0, ',', '.');
@@ -37,21 +41,27 @@ class Format
         return trim(($hours ? $hours.' jam ' : '').($minutes ? $minutes.' menit' : ''));
     }
 
-    public static function time(?CarbonInterface $at): string
+    public static function time(?DateTimeInterface $at): string
     {
         return $at ? $at->format('H.i') : '';
     }
 
     /** 14 Nov 2026 */
-    public static function date(?CarbonInterface $at): string
+    public static function date(?DateTimeInterface $at): string
     {
-        return $at ? $at->translatedFormat('j M Y') : '';
+        return $at ? $at->format('j').' '.self::MONTHS_SHORT[$at->format('n') - 1].' '.$at->format('Y') : '';
+    }
+
+    /** 14 Nov */
+    public static function dayMonth(?DateTimeInterface $at): string
+    {
+        return $at ? $at->format('j').' '.self::MONTHS_SHORT[$at->format('n') - 1] : '';
     }
 
     /** 20 November 2026 */
-    public static function longDate(?CarbonInterface $at): string
+    public static function longDate(?DateTimeInterface $at): string
     {
-        return $at ? $at->translatedFormat('j F Y') : '';
+        return $at ? $at->format('j').' '.self::MONTHS[$at->format('n') - 1].' '.$at->format('Y') : '';
     }
 
     public static function initials(string $name): string

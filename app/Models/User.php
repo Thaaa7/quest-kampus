@@ -3,19 +3,14 @@
 namespace App\Models;
 
 use App\Support\Format;
-use Database\Factories\UserFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Hidden;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Foundation\Auth\User as Authenticatable;
 
-#[Fillable(['name', 'identifier', 'role', 'faculty', 'is_active', 'password'])]
-#[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Model
 {
-    /** @use HasFactory<UserFactory> */
-    use HasFactory;
+    protected const TABLE = 'users';
+
+    protected const FILLABLE = ['name', 'identifier', 'role', 'faculty', 'is_active', 'password'];
+
+    protected const CASTS = ['is_active' => 'bool'];
 
     public const MAHASISWA = 'mahasiswa';
 
@@ -23,29 +18,19 @@ class User extends Authenticatable
 
     public const ADMIN = 'admin';
 
-    protected $attributes = ['is_active' => true];
-
-    protected function casts(): array
+    /** Kata sandi selalu disimpan sebagai hash bcrypt (kompatibel dengan data Laravel lama). */
+    public function forceFill(array $data): static
     {
-        return [
-            'password' => 'hashed',
-            'is_active' => 'boolean',
-        ];
+        if (isset($data['password']) && password_get_info($data['password'])['algo'] === null) {
+            $data['password'] = password_hash($data['password'], PASSWORD_BCRYPT);
+        }
+
+        return parent::forceFill($data);
     }
 
-    public function reportedReports(): HasMany
+    public static function create(array $data): static
     {
-        return $this->hasMany(Report::class, 'reporter_id');
-    }
-
-    public function confirmations(): HasMany
-    {
-        return $this->hasMany(ReportConfirmation::class);
-    }
-
-    public function certificates(): HasMany
-    {
-        return $this->hasMany(Certificate::class);
+        return parent::create($data + ['is_active' => true]);
     }
 
     public function hasRole(string $role): bool
@@ -79,12 +64,28 @@ class User extends Authenticatable
     /** Laporan yang dibuat sendiri dan sudah diselesaikan teknisi. */
     public function validReportsCount(): int
     {
-        return $this->reportedReports()->where('status', Report::SELESAI)->count();
+        return Report::count('reporter_id = ? AND status = ?', [$this->id, Report::SELESAI]);
     }
 
     /** Laporan yang dibuat sendiri dan masih terbuka (menunggu atau sedang dikerjakan). */
     public function activeReportsCount(): int
     {
-        return $this->reportedReports()->open()->count();
+        return Report::count('reporter_id = ? AND '.Report::OPEN, [$this->id]);
+    }
+
+    public function confirmationsCount(): int
+    {
+        return ReportConfirmation::count('user_id = ?', [$this->id]);
+    }
+
+    /** @return array<string, Certificate> per tier */
+    public function certificatesByTier(): array
+    {
+        $out = [];
+        foreach (Certificate::where('user_id = ?', [$this->id]) as $certificate) {
+            $out[$certificate->tier] = $certificate;
+        }
+
+        return $out;
     }
 }

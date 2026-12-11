@@ -2,41 +2,28 @@
 
 namespace App\Support;
 
-use App\Models\Photo;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Symfony\Component\HttpFoundation\Response;
-
 /**
- * Tempat foto laporan disimpan.
- *
- * Di laptop foto masuk ke disk lokal (storage/app/private). Di hosting yang
- * disknya terhapus setiap kali server tidur (Render paket gratis), set
- * LF_PHOTO_STORE=database supaya foto ikut tersimpan di database.
+ * Tempat foto laporan disimpan: disk lokal (storage/app/private) atau tabel photos.
  * Saat dibaca, database dicek dulu lalu disk, jadi foto lama tetap tampil
  * kalau mode penyimpanannya diganti.
  */
 class PhotoStore
 {
     private const HEADERS = [
-        'Cache-Control' => 'private, max-age=86400',
-        'X-Content-Type-Options' => 'nosniff',
-        'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'",
+        'Cache-Control: private, max-age=86400',
+        'X-Content-Type-Options: nosniff',
+        "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'",
     ];
 
     public static function usesDatabase(): bool
     {
-        return config('laporfasilitas.photo_store') === 'database';
+        return config('photo_store') === 'database';
     }
 
     public static function store(UploadedFile $file, string $folder = 'reports'): string
     {
-        if (! self::usesDatabase()) {
-            return $file->store($folder, 'local');
-        }
-
         $path = $folder.'/'.$file->hashName();
-        self::put($path, $file->get(), $file->getMimeType() ?: 'application/octet-stream');
+        self::put($path, $file->contents(), $file->mime());
 
         return $path;
     }
@@ -44,36 +31,65 @@ class PhotoStore
     public static function put(string $path, string $contents, string $mime): void
     {
         if (! self::usesDatabase()) {
-            Storage::disk('local')->put($path, $contents);
+            $full = self::diskPath($path);
+            if (! is_dir(dirname($full))) {
+                mkdir(dirname($full), 0775, true);
+            }
+            file_put_contents($full, $contents);
 
             return;
         }
 
-        Photo::updateOrCreate(
-            ['path' => $path],
-            ['mime' => $mime, 'size' => strlen($contents), 'data' => base64_encode($contents)],
+        $stmt = db()->prepare(
+            'INSERT INTO photos (path, mime, size, data, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())
+             ON DUPLICATE KEY UPDATE mime = VALUES(mime), size = VALUES(size), data = VALUES(data), updated_at = NOW()'
         );
+        $stmt->execute([$path, $mime, strlen($contents), base64_encode($contents)]);
     }
 
-    public static function exists(string $path): bool
+    private static function diskPath(string $path): string
     {
-        return Photo::where('path', $path)->exists() || Storage::disk('local')->exists($path);
+        // Tolak path yang keluar dari folder penyimpanan.
+        if (str_contains($path, '..')) {
+            abort(404);
+        }
+
+        return storage_path('app/private/'.$path);
     }
 
-    public static function response(string $path): ?Response
+    /** Kirim foto ke browser lalu berhenti, atau 404 bila tidak ada. */
+    public static function send(?string $path): never
     {
-        $photo = Photo::where('path', $path)->first();
-        if ($photo) {
-            return response(base64_decode($photo->data), 200, self::HEADERS + [
-                'Content-Type' => $photo->mime,
-                'Content-Length' => (string) $photo->size,
-            ]);
+        if (! $path) {
+            abort(404);
         }
 
-        if (Storage::disk('local')->exists($path)) {
-            return Storage::disk('local')->response($path, null, self::HEADERS);
+        $stmt = db()->prepare('SELECT mime, size, data FROM photos WHERE path = ?');
+        $stmt->execute([$path]);
+        if ($photo = $stmt->fetch()) {
+            self::output(base64_decode($photo['data']), $photo['mime']);
         }
 
-        return null;
+        $full = self::diskPath($path);
+        if (is_file($full)) {
+            $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($full) ?: 'application/octet-stream';
+            if ($mime === 'image/svg' || str_ends_with($path, '.svg')) {
+                $mime = 'image/svg+xml';
+            }
+            self::output((string) file_get_contents($full), $mime);
+        }
+
+        abort(404);
+    }
+
+    private static function output(string $bytes, string $mime): never
+    {
+        foreach (self::HEADERS as $header) {
+            header($header);
+        }
+        header('Content-Type: '.$mime);
+        header('Content-Length: '.strlen($bytes));
+        echo $bytes;
+        exit;
     }
 }
