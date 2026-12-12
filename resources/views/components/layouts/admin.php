@@ -24,7 +24,7 @@
     
     <aside class="sticky top-0 hidden h-screen w-[240px] shrink-0 flex-col border-r border-outline-variant bg-sidebar p-lg lg:flex">
         <a href="<?= e(route('admin.stats')) ?>" class="flex items-center gap-sm px-xs pb-lg">
-            <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-primary font-code text-[13px] font-bold text-on-primary shadow-sm">LF</span>
+            <img src="<?= e(asset('images/logo/ikon.webp')) ?>" alt="" width="64" height="64" class="h-9 w-9 shrink-0">
             <div class="flex flex-col leading-tight">
                 <span class="font-headline text-[15px] font-bold text-on-surface">Lapor Fasilitas</span>
                 <span class="font-caption text-[11px] font-medium text-on-surface-variant">Panel Admin Kampus</span>
@@ -69,7 +69,7 @@
         
         <header class="sticky top-0 z-30 flex h-[64px] items-center justify-between gap-md border-b border-outline-variant bg-surface/95 px-lg backdrop-blur lg:px-xl">
             <div class="flex items-center gap-sm lg:hidden">
-                <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-code text-[12px] font-bold text-on-primary">LF</span>
+                <img src="<?= e(asset('images/logo/ikon.webp')) ?>" alt="" width="64" height="64" class="h-8 w-8 shrink-0">
                 <span class="font-headline text-[15px] font-semibold">Admin</span>
             </div>
 

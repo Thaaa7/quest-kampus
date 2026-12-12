@@ -13,5 +13,9 @@
         } catch (e) {}
     })();
 </script>
+<link rel="icon" href="<?= e(asset('favicon.ico')) ?>" sizes="any">
+<link rel="icon" type="image/webp" sizes="32x32" href="<?= e(asset('images/logo/favicon-32.webp')) ?>">
+<link rel="icon" type="image/webp" sizes="192x192" href="<?= e(asset('images/logo/favicon-192.webp')) ?>">
+<link rel="apple-touch-icon" href="<?= e(asset('images/logo/favicon-192.webp')) ?>">
 <link rel="stylesheet" href="<?= e(asset('assets/app.css')) ?>">
 <script type="module" src="<?= e(asset('assets/app.js')) ?>"></script>

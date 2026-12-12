@@ -8,7 +8,7 @@
         'profil' => ['Profil', 'person', route('profile')],
     ];
 ?>
-<nav class="mx-dock" aria-label="Navigasi bawah">
+<nav class="mx-dock md:block lg:hidden" aria-label="Navigasi bawah">
     <div class="mx-auto grid h-[68px] max-w-[720px] grid-cols-5 items-center px-xs">
         <?php foreach ($items as $key => [$label, $icon, $url]): ?>
             <?php $isCurrent = $active === $key; ?>

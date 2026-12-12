@@ -22,7 +22,7 @@
 <?= component('navbar', ['active' => $nav]) ?>
 <?= $hero ?? '' ?>
 
-<main id="konten" class="<?= cls(['mx-auto flex w-full flex-1 flex-col gap-lg px-lg sm:gap-xl md:px-xl', 'pt-md sm:pt-lg' => $flushTop, 'pt-lg sm:pt-xl' => ! $flushTop, 'pb-[104px] md:pb-2xl' => $showBottomNav, 'pb-2xl' => ! $showBottomNav, 'max-w-[1280px]' => $wide, 'max-w-[760px]' => ! $wide]) ?>">
+<main id="konten" class="<?= cls(['mx-auto flex w-full flex-1 flex-col gap-lg px-lg sm:gap-xl md:px-xl', 'pt-md sm:pt-lg' => $flushTop, 'pt-lg sm:pt-xl' => ! $flushTop, 'pb-[104px] lg:pb-2xl' => $showBottomNav, 'pb-2xl' => ! $showBottomNav, 'max-w-[1280px]' => $wide, 'max-w-[760px]' => ! $wide]) ?>">
     <?php if ($back): ?>
         <a href="<?= e($back) ?>" class="link inline-flex min-h-[44px] items-center gap-sm self-start no-underline hover:underline">
             <?= icon('arrow_back', false, 'h-5 w-5') ?><?= e($backLabel) ?>

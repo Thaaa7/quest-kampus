@@ -1,12 +1,6 @@
 <?php
     use App\Support\Format;
-    $customLogo = public_path('images/logo-kampus.png');
-    $hasCustomLogo = is_file($customLogo);
-    $fallbackLogoSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">'
-        .'<rect x="4" y="4" width="48" height="48" rx="14" fill="#2563EB"/>'
-        .'<text x="28" y="34" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF">LF</text>'
-        .'</svg>';
-    $logoSrc = $hasCustomLogo ? $customLogo : 'data:image/svg+xml;base64,'.base64_encode($fallbackLogoSvg);
+    $logoSrc = public_path('images/logo/ikon.png');
 ?>
 <!DOCTYPE html>
 <html lang="id">

@@ -83,6 +83,9 @@
                     <?= icon('assignment', false, 'h-4 w-4') ?> Unduh CSV (Excel)
                 </button>
             </div>
+            <button type="submit" formaction="<?= e(route('reports.export.letter')) ?>" class="btn-secondary w-full">
+                <?= icon('print', false, 'h-4 w-4') ?> Unduh Surat Resmi Berkop (PDF)
+            </button>
         </form>
     </div>
 </dialog>

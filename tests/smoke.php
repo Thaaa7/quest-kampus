@@ -90,6 +90,10 @@ $csv = http('mhs', 'GET', '/ekspor/laporan/csv');
 check('[mhs] unduh CSV', $csv['status'] === 200 && str_contains($csv['headers'], 'text/csv'));
 $pdf = http('mhs', 'GET', '/ekspor/laporan/pdf?periode=30');
 check('[mhs] unduh PDF rekap', $pdf['status'] === 200 && str_starts_with($pdf['body'], '%PDF'));
+$pdf = http('mhs', 'GET', "/laporan/{$number}/surat");
+check('[mhs] unduh surat laporan tunggal', $pdf['status'] === 200 && str_starts_with($pdf['body'], '%PDF'));
+$pdf = http('mhs', 'GET', '/ekspor/surat?periode=30&cakupan=selesai');
+check('[mhs] unduh surat rekap berkop', $pdf['status'] === 200 && str_starts_with($pdf['body'], '%PDF'));
 
 // Lapor kerusakan baru di ruangan 2 dengan foto PNG kecil.
 $png = tempnam(sys_get_temp_dir(), 'png').'.png';

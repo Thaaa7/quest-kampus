@@ -85,6 +85,12 @@
         </div>
     <?php component_close(); ?>
 
+    <?php if ($report->status !== Report::DITOLAK || $user->role !== \App\Models\User::MAHASISWA): ?>
+        <a href="<?= e(route('reports.letter', $report)) ?>" class="btn-secondary w-full sm:w-auto sm:self-start">
+            <?= icon('print', false, 'h-4 w-4') ?> Unduh Surat Laporan (PDF)
+        </a>
+    <?php endif; ?>
+
     <?php if ($report->status === Report::DITOLAK): ?>
         <div class="alert-banner flex flex-col gap-xs" role="alert">
             <span class="font-label text-[15px] font-bold">Laporan Ditutup sebagai Tidak Valid / Bodong</span>

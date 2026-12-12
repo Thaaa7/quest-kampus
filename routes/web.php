@@ -13,6 +13,7 @@ use App\Controllers\CertificateController;
 use App\Controllers\PhotoController;
 use App\Controllers\ReportController;
 use App\Controllers\ReportExportController;
+use App\Controllers\ReportLetterController;
 use App\Controllers\Student\AllReportsController;
 use App\Controllers\Student\BuildingController as StudentBuildingController;
 use App\Controllers\Student\HomeController;
@@ -80,6 +81,8 @@ $r->group(['middleware' => ['auth']], function (Router $r) {
     $r->group(['middleware' => ['role:mahasiswa,teknisi,admin']], function (Router $r) {
         $r->get('/ekspor/laporan/pdf', [ReportExportController::class, 'pdf'], 'reports.export.pdf');
         $r->get('/ekspor/laporan/csv', [ReportExportController::class, 'csv'], 'reports.export.csv');
+        $r->get('/ekspor/surat', [ReportLetterController::class, 'rekap'], 'reports.export.letter');
+        $r->get('/laporan/{report}/surat', [ReportLetterController::class, 'show'], 'reports.letter');
         $r->get('/laporan/{report}', [ReportController::class, 'show'], 'reports.show');
     });
 

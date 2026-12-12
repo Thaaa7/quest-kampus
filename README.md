@@ -1,6 +1,6 @@
 # Lapor Fasilitas Kampus (PHP native)
 
-Versi tanpa framework dari branch `revisi/denah-dosen` repo `quest-kampus`. Fitur, tampilan, dan alurnya sama dengan versi Laravel: mahasiswa memindai QR ruangan lalu melapor atau mengonfirmasi kerusakan, teknisi menyelesaikan laporan dengan foto bukti, admin mengaudit laporan, mengelola akun, gedung, ruangan, stiker QR, dan denah. Rekap laporan bisa diunduh sebagai PDF atau CSV, dan e-sertifikat bisa diverifikasi publik lewat QR.
+Versi tanpa framework dari branch `revisi/denah-dosen` repo `quest-kampus`. Fitur, tampilan, dan alurnya sama dengan versi Laravel: mahasiswa memindai QR ruangan lalu melapor atau mengonfirmasi kerusakan, teknisi menyelesaikan laporan dengan foto bukti, admin mengaudit laporan, mengelola akun, gedung, ruangan, stiker QR, dan denah. Rekap laporan bisa diunduh sebagai PDF atau CSV, juga sebagai **Surat Laporan Sarpras** resmi berkop Undiksha (per laporan atau rekap periode), dan e-sertifikat bisa diverifikasi publik lewat QR.
 
 Laravel sudah tidak dipakai. Composer hanya memasang dua library: `dompdf/dompdf` untuk PDF dan `bacon/bacon-qr-code` untuk QR.
 
@@ -37,6 +37,7 @@ Taruh folder proyek di `C:\laragon\www`, jalankan `composer install` dan `php da
 Semua pengaturan ada di `config/config.php`:
 
 - `db`: host, nama database, user, dan sandi MySQL. Bawaan Laragon: user `root`, sandi kosong, database `quest_kampus`.
+- `letter`: isi surat resmi. Isi `vice_dean_name` dan `vice_dean_nip` agar nama Wakil Dekan II tercetak di kolom "Mengetahui"; selama kosong, kolom itu berisi garis titik untuk tanda tangan basah. Kop, tujuan surat, dan kode nomor surat juga diatur di sini.
 - `debug`: `true` menampilkan pesan error dan daftar akun demo di halaman masuk. Ubah ke `false` saat dipasang untuk umum.
 - Aturan aplikasi: ambang konfirmasi Mendesak, syarat e-sertifikat, batas ukuran foto, alasan penolakan, dan batas percobaan masuk.
 
@@ -94,6 +95,19 @@ php tests/smoke.php http://localhost:8000
 
 Skrip ini masuk sebagai tiap peran, membuka semua halaman, lalu menjalankan alur lapor, konfirmasi, kerjakan, selesai, tolak, pulihkan, kelola gedung, ruangan, akun, pin denah, cetak QR, klaim dan unduh sertifikat, serta unduh rekap PDF dan CSV. Uji ini menambah data (laporan, gedung, ruangan, akun uji), jadi jalankan di database demo.
 
+## Surat Laporan Sarpras
+
+- **Per laporan:** tombol "Unduh Surat Laporan (PDF)" di halaman detail laporan (`/laporan/{nomor}/surat`).
+- **Rekap:** tombol "Unduh Surat Resmi Berkop (PDF)" di dialog Unduh Rekap, memakai filter periode, gedung, kategori, dan cakupan yang sama (`/ekspor/surat`). Laporan ditolak tidak dimasukkan.
+
+Isinya mengikuti template Word tim: kop Undiksha dan BEM FTK, nomor surat (`LFK-0002/UN48.10/SP-LFK/XII/2026`), tabel rekapitulasi, tanda tangan teknisi, admin, dan Wakil Dekan II dengan QR verifikasi, catatan UU ITE, serta lampiran foto before/after. Logo kop ada di `public/images/logo/undiksha.png` dan `bem-ftk.png`; ganti file itu bila logonya berubah.
+
+## Logo
+
+Set logo Lapor Fasilitas ada di `public/images/logo` (ikon, horizontal, versi putih, mono, favicon). Navbar, halaman masuk, panel admin/teknisi, favicon, PDF rekap, dan e-sertifikat memakai file dari folder ini.
+
 ## Mengubah tampilan
 
-Kelas Tailwind sudah dibuild ke `public/assets/app.css`. Kelas yang sudah dipakai di tampilan bisa dipakai ulang di mana saja. Kelas Tailwind baru yang belum pernah dipakai tidak akan muncul sebelum CSS dibuild ulang dengan Tailwind (lihat repo versi Laravel untuk konfigurasi build-nya).
+Kelas Tailwind sudah dibuild ke `public/assets/app.css`. Kelas yang sudah dipakai di tampilan bisa dipakai ulang di mana saja. Kelas Tailwind baru yang belum pernah dipakai tidak akan muncul sebelum CSS dibuild ulang dengan Tailwind (lihat repo versi Laravel untuk konfigurasi build-nya, arahkan `content` ke `resources/views/**/*.php`).
+
+Tata letak sudah dicek di lebar 360, 390, 768, 1024, dan 1280 px tanpa scroll ke samping. Mahasiswa memakai navigasi bawah di HP dan tablet, lalu menu atas di laptop (mulai 1024 px).

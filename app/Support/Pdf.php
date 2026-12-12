@@ -5,10 +5,10 @@ namespace App\Support;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 
-/** Ubah HTML menjadi PDF A4 lanskap dengan dompdf. */
+/** Ubah HTML menjadi PDF A4 (bawaan lanskap) dengan dompdf. */
 class Pdf
 {
-    public static function make(string $html): Dompdf
+    public static function make(string $html, string $orientation = 'landscape'): Dompdf
     {
         $fontDir = storage_path('fonts');
         if (! is_dir($fontDir)) {
@@ -24,7 +24,7 @@ class Pdf
 
         $dompdf = new Dompdf($options);
         $dompdf->loadHtml($html, 'UTF-8');
-        $dompdf->setPaper('A4', 'landscape');
+        $dompdf->setPaper('A4', $orientation);
         $dompdf->render();
 
         return $dompdf;

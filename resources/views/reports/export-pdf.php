@@ -2,13 +2,7 @@
     use App\Models\Report;
     use App\Support\Format;
 
-    $customLogo = public_path('images/logo-kampus.png');
-    $hasCustomLogo = is_file($customLogo);
-    $fallbackLogoSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 44 44">'
-        .'<rect x="2" y="2" width="40" height="40" rx="10" fill="#2563EB"/>'
-        .'<text x="22" y="27" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">LF</text>'
-        .'</svg>';
-    $logoSrc = $hasCustomLogo ? $customLogo : 'data:image/svg+xml;base64,'.base64_encode($fallbackLogoSvg);
+    $logoSrc = public_path('images/logo/ikon.png');
     $isStaff = (bool) $meta['is_staff'];
     $fmtDt = fn ($at): string => $at ? Format::date($at).' '.Format::time($at) : '-';
     $fmtDur = fn (?int $sec): string => $sec === null ? '-' : Format::duration($sec);

@@ -64,6 +64,24 @@ return [
     // Batas percobaan login per akun + IP per menit.
     'login_attempts_per_minute' => 6,
 
+    // Surat Laporan Sarpras (PDF resmi berkop Undiksha).
+    'letter' => [
+        // Nomor surat: LFK-0002/UN48.10/SP-LFK/XII/2026
+        'code' => 'UN48.10/SP-LFK',
+        'recipient' => 'Dekan / Wakil Dekan II Fakultas Teknik dan Kejuruan Universitas Pendidikan Ganesha',
+        // Isi nama dan NIP Wakil Dekan II agar tercetak di kolom "Mengetahui".
+        'vice_dean_name' => '',
+        'vice_dean_nip' => '',
+        'letterhead' => [
+            'ministry' => 'Kementerian Pendidikan Tinggi, Sains, dan Teknologi',
+            'university' => 'Universitas Pendidikan Ganesha',
+            'faculty' => 'Fakultas Teknik dan Kejuruan',
+            'unit' => 'Sistem Pelaporan dan Pemeliharaan Sarana Prasarana (Kampus Quest)',
+            'address' => 'Alamat: Kampus Tengah Undiksha, Jalan Udayana No. 11, Singaraja - Bali, Kode Pos: 81112',
+            'contact' => 'E-mail: ftk@undiksha.ac.id | Website: https://ftk.undiksha.ac.id/',
+        ],
+    ],
+
     // Alasan baku penutupan laporan bodong / tidak valid.
     'reject_reasons' => [
         'Kerusakan tidak ditemukan di lokasi',

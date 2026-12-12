@@ -57,29 +57,65 @@ class PhotoStore
         return storage_path('app/private/'.$path);
     }
 
-    /** Kirim foto ke browser lalu berhenti, atau 404 bila tidak ada. */
-    public static function send(?string $path): never
+    /** @return array{0: string, 1: string}|null isi file dan tipe MIME, atau null bila tidak ada. */
+    public static function read(?string $path): ?array
     {
         if (! $path) {
-            abort(404);
+            return null;
         }
 
-        $stmt = db()->prepare('SELECT mime, size, data FROM photos WHERE path = ?');
+        $stmt = db()->prepare('SELECT mime, data FROM photos WHERE path = ?');
         $stmt->execute([$path]);
         if ($photo = $stmt->fetch()) {
-            self::output(base64_decode($photo['data']), $photo['mime']);
+            return [base64_decode($photo['data']), $photo['mime']];
         }
 
         $full = self::diskPath($path);
-        if (is_file($full)) {
-            $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($full) ?: 'application/octet-stream';
-            if ($mime === 'image/svg' || str_ends_with($path, '.svg')) {
-                $mime = 'image/svg+xml';
-            }
-            self::output((string) file_get_contents($full), $mime);
+        if (! is_file($full)) {
+            return null;
+        }
+        $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($full) ?: 'application/octet-stream';
+        if ($mime === 'image/svg' || str_ends_with($path, '.svg')) {
+            $mime = 'image/svg+xml';
         }
 
-        abort(404);
+        return [(string) file_get_contents($full), $mime];
+    }
+
+    /**
+     * Foto sebagai data URI untuk PDF. Foto besar dikecilkan (maks. $maxSide piksel)
+     * dan WEBP diubah ke JPEG agar dompdf bisa membacanya dan PDF tidak membengkak.
+     */
+    public static function dataUri(?string $path, int $maxSide = 700): ?string
+    {
+        $photo = self::read($path);
+        if (! $photo) {
+            return null;
+        }
+        [$bytes, $mime] = $photo;
+
+        if ($mime !== 'image/svg+xml' && function_exists('imagecreatefromstring') && ($img = @imagecreatefromstring($bytes))) {
+            [$w, $h] = [imagesx($img), imagesy($img)];
+            $scale = min(1, $maxSide / max($w, $h));
+            if ($scale < 1 || $mime === 'image/webp') {
+                $resized = imagescale($img, max(1, (int) ($w * $scale)), max(1, (int) ($h * $scale)));
+                ob_start();
+                imagejpeg($resized, null, 82);
+                [$bytes, $mime] = [(string) ob_get_clean(), 'image/jpeg'];
+            }
+        }
+
+        return 'data:'.$mime.';base64,'.base64_encode($bytes);
+    }
+
+    /** Kirim foto ke browser lalu berhenti, atau 404 bila tidak ada. */
+    public static function send(?string $path): never
+    {
+        $photo = self::read($path);
+        if (! $photo) {
+            abort(404);
+        }
+        self::output($photo[0], $photo[1]);
     }
 
     private static function output(string $bytes, string $mime): never

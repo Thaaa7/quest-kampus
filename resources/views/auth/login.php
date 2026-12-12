@@ -16,7 +16,7 @@
                 </svg>
                 <div class="relative z-10 flex flex-col gap-md">
                     <div class="inline-flex items-center gap-sm self-start rounded-full bg-white/15 px-md py-xs font-label text-[12px] font-semibold text-white backdrop-blur-sm">
-                        <span class="inline-flex h-5 w-5 items-center justify-center rounded-md bg-white font-code text-[10px] font-bold text-[#1D4ED8]" aria-hidden="true">LF</span>
+                        <img src="<?= e(asset('images/logo/ikon-putih.webp')) ?>" alt="" width="64" height="64" class="h-5 w-5 shrink-0">
                         <span>Layanan Pelaporan Fasilitas Kampus</span>
                     </div>
                     <h1 id="judul-masuk" class="font-display text-[26px] font-semibold leading-[34px] tracking-[-0.03em] text-white sm:text-[32px] sm:leading-[38px] md:text-display">Laporkan kerusakan fasilitas dari pintu ruangan.</h1>
