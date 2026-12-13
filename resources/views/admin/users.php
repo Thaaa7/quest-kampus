@@ -106,7 +106,7 @@
                     </tbody>
                 </table>
             </section>
-            <?= e($users->links()) ?>
+            <?= $users->links() ?>
         </div>
 
         

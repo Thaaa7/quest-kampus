@@ -83,7 +83,7 @@
             <?php endforeach; ?>
         </div>
         <div class="pt-sm">
-            <?= e($reports->links()) ?>
+            <?= $reports->links() ?>
         </div>
     <?php endif; ?>
 <?php component_close(); ?>

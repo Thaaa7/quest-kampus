@@ -203,7 +203,7 @@
                     </table>
                 <?php endif; ?>
             </section>
-            <?= e($rows->links()) ?>
+            <?= $rows->links() ?>
         </div>
 
         

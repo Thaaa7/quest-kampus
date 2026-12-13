@@ -54,7 +54,9 @@ function page(string $role, string $url, int $expect = 200): string
 {
     $res = http($role, 'GET', $url);
     $error = preg_match('/<h1[^>]*>Terjadi kesalahan<\/h1>\s*<p[^>]*>(.*?)<\/p>/s', $res['body'], $m) ? trim(strip_tags($m[1])) : '';
-    check("[{$role}] GET {$url}", $res['status'] === $expect && $error === '', "HTTP {$res['status']} {$error}");
+    // HTML yang ter-escape (mis. "&lt;nav") berarti komponen dicetak sebagai teks.
+    $escaped = preg_match('/&lt;(nav|div|svg|span|a) /', $res['body']) ? 'HTML tampil sebagai teks' : '';
+    check("[{$role}] GET {$url}", $res['status'] === $expect && $error === '' && $escaped === '', "HTTP {$res['status']} {$error}{$escaped}");
 
     return $res['body'];
 }
@@ -143,7 +145,7 @@ check('[tkn] CSV staf memuat nomor tiket', str_contains($csv['body'], 'Nomor Tik
 
 echo "Admin\n";
 login('adm', 'ADM001');
-foreach (['/admin/statistik', '/admin/statistik?periode=7', '/admin/laporan', '/admin/laporan?tab=aktif', '/admin/laporan?tab=selesai', '/admin/akun', '/admin/akun?peran=teknisi&status=aktif&q=Budi', '/admin/akun/1/ubah', '/admin/gedung', '/admin/ruangan', '/admin/ruangan?gedung=2&q=lab', '/admin/ruangan/1/ubah', '/admin/denah', '/admin/denah?gedung=semua&lantai=1&mode=edit', '/admin/denah?gedung=3&status=belum_cetak', '/admin/denah?ruang=5'] as $u) {
+foreach (['/admin/statistik', '/admin/statistik?periode=7', '/admin/laporan', '/admin/laporan?tab=aktif', '/admin/laporan?tab=selesai', '/admin/akun', '/admin/akun?page=2', '/admin/akun?peran=teknisi&status=aktif&q=Budi', '/admin/akun/1/ubah', '/admin/gedung', '/admin/ruangan', '/admin/ruangan?gedung=2&q=lab', '/admin/ruangan/1/ubah', '/admin/denah', '/admin/denah?gedung=semua&lantai=1&mode=edit', '/admin/denah?gedung=3&status=belum_cetak', '/admin/denah?ruang=5'] as $u) {
     page('adm', $u);
 }
 $res = http('adm', 'POST', '/admin/gedung', ['_token' => token('adm', '/admin/gedung'), 'code' => "z{$run}", 'name' => "Gedung Uji {$run}"]);
