@@ -49,7 +49,7 @@ class ReportExportService
             $scope = 'semua';
         }
 
-        $where = ['1'];
+        $where = ['1 = 1'];
         $params = [];
         if (! $isStaff) {
             $where[] = "reports.status IN ('menunggu', 'sedang_dikerjakan', 'selesai')";

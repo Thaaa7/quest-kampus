@@ -35,7 +35,7 @@ class UserController
         $role = array_key_exists((string) $request->query('peran'), self::ROLES) ? $request->query('peran') : null;
         $status = in_array($request->query('status'), ['aktif', 'nonaktif'], true) ? $request->query('status') : null;
 
-        $where = ['1'];
+        $where = ['1 = 1'];
         $params = [];
         if ($role) {
             $where[] = 'role = ?';
@@ -45,7 +45,7 @@ class UserController
             $where[] = 'is_active = '.($status === 'aktif' ? 1 : 0);
         }
         if ($search !== '') {
-            $where[] = '(name LIKE ? OR identifier LIKE ? OR faculty LIKE ?)';
+            $where[] = '(name '.like().' ? OR identifier '.like().' ? OR faculty '.like().' ?)';
             array_push($params, "%{$search}%", "%{$search}%", "%{$search}%");
         }
         $where = implode(' AND ', $where);

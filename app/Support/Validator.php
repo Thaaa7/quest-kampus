@@ -134,7 +134,11 @@ class Validator
                 [$table, $column] = [$args[0], $args[1] ?? 'id'];
                 $values = is_array($value) ? $value : [$value];
                 foreach ($values as $v) {
-                    $stmt = db()->prepare("SELECT 1 FROM `{$table}` WHERE `{$column}` = ? LIMIT 1");
+                    // PostgreSQL menolak teks pada kolom angka, jadi id bukan angka langsung dianggap tidak ada.
+                    if ($column === 'id' && ! ctype_digit((string) $v)) {
+                        return 'exists';
+                    }
+                    $stmt = db()->prepare('SELECT 1 FROM '.quote_ident($table).' WHERE '.quote_ident($column).' = ? LIMIT 1');
                     $stmt->execute([$v]);
                     if (! $stmt->fetchColumn()) {
                         return 'exists';
@@ -144,7 +148,7 @@ class Validator
                 return null;
             case 'unique':
                 [$table, $column, $ignoreId] = [$args[0], $args[1] ?? $field, $args[2] ?? null];
-                $sql = "SELECT 1 FROM `{$table}` WHERE `{$column}` = ?".($ignoreId ? ' AND id <> ?' : '').' LIMIT 1';
+                $sql = 'SELECT 1 FROM '.quote_ident($table).' WHERE '.quote_ident($column).' = ?'.($ignoreId ? ' AND id <> ?' : '').' LIMIT 1';
                 $stmt = db()->prepare($sql);
                 $stmt->execute($ignoreId ? [$value, $ignoreId] : [$value]);
 

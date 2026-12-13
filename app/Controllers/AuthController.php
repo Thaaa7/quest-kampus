@@ -26,7 +26,7 @@ class AuthController
             $this->fail('identifier', 'Terlalu banyak percobaan masuk. Coba lagi dalam 1 menit.', $data['identifier']);
         }
 
-        $user = User::first('identifier = ?', [$data['identifier']]);
+        $user = User::first('UPPER(identifier) = UPPER(?)', [$data['identifier']]);
         if (! $user || ! password_verify($data['password'], $user->password)) {
             $this->hit($throttleKey);
             $this->fail('password', 'NIM/NIP atau kata sandi salah. Silakan coba lagi.', $data['identifier']);

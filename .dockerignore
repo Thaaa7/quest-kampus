@@ -1,0 +1,11 @@
+.git
+vendor
+tests
+storage/app/private/*
+storage/fonts/*
+storage/throttle
+storage/php
+jalankan.bat
+*.md
+!storage/app/private/.gitignore
+!storage/fonts/.gitignore

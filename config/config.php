@@ -6,6 +6,10 @@
 | Nilai bisa juga ditimpa lewat environment variable (DB_HOST, DB_DATABASE, ...).
 */
 
+// DATABASE_URL (mis. dari Supabase) mengisi koneksi sekaligus: postgresql://user:sandi@host:5432/postgres
+$dbUrl = getenv('DATABASE_URL') ? parse_url(getenv('DATABASE_URL')) : [];
+$dbDriver = getenv('DB_CONNECTION') ?: (str_starts_with($dbUrl['scheme'] ?? '', 'postgres') ? 'pgsql' : 'mysql');
+
 return [
 
     'app_name' => 'Lapor Fasilitas Kampus',
@@ -15,11 +19,15 @@ return [
     'debug' => getenv('APP_DEBUG') !== false ? getenv('APP_DEBUG') === 'true' : true,
 
     'db' => [
-        'host' => getenv('DB_HOST') ?: '127.0.0.1',
-        'port' => getenv('DB_PORT') ?: '3306',
-        'database' => getenv('DB_DATABASE') ?: 'quest_kampus',
-        'username' => getenv('DB_USERNAME') ?: 'root',
-        'password' => getenv('DB_PASSWORD') ?: '',
+        // mysql (Laragon) atau pgsql (Supabase / PostgreSQL)
+        'driver' => $dbDriver,
+        'host' => getenv('DB_HOST') ?: ($dbUrl['host'] ?? '127.0.0.1'),
+        'port' => getenv('DB_PORT') ?: ($dbUrl['port'] ?? ($dbDriver === 'pgsql' ? '5432' : '3306')),
+        'database' => getenv('DB_DATABASE') ?: (isset($dbUrl['path']) ? ltrim($dbUrl['path'], '/') : 'quest_kampus'),
+        'username' => getenv('DB_USERNAME') ?: (isset($dbUrl['user']) ? rawurldecode($dbUrl['user']) : 'root'),
+        'password' => getenv('DB_PASSWORD') ?: (isset($dbUrl['pass']) ? rawurldecode($dbUrl['pass']) : ''),
+        // Supabase mewajibkan SSL: isi "require". Kosongkan untuk MySQL / PostgreSQL lokal.
+        'sslmode' => getenv('DB_SSLMODE') ?: (str_contains($dbUrl['host'] ?? '', 'supabase') ? 'require' : ''),
     ],
 
     'urgent' => [

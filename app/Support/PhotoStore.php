@@ -40,9 +40,11 @@ class PhotoStore
             return;
         }
 
+        $upsert = is_pgsql()
+            ? 'ON CONFLICT (path) DO UPDATE SET mime = EXCLUDED.mime, size = EXCLUDED.size, data = EXCLUDED.data, updated_at = NOW()'
+            : 'ON DUPLICATE KEY UPDATE mime = VALUES(mime), size = VALUES(size), data = VALUES(data), updated_at = NOW()';
         $stmt = db()->prepare(
-            'INSERT INTO photos (path, mime, size, data, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW())
-             ON DUPLICATE KEY UPDATE mime = VALUES(mime), size = VALUES(size), data = VALUES(data), updated_at = NOW()'
+            'INSERT INTO photos (path, mime, size, data, created_at, updated_at) VALUES (?, ?, ?, ?, NOW(), NOW()) '.$upsert
         );
         $stmt->execute([$path, $mime, strlen($contents), base64_encode($contents)]);
     }

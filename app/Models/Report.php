@@ -35,7 +35,7 @@ class Report extends Model
      */
     public static function filters(?int $building, ?string $category, ?string $priority, string $search): array
     {
-        $sql = ['1'];
+        $sql = ['1 = 1'];
         $params = [];
         if ($building) {
             $sql[] = 'reports.room_id IN (SELECT id FROM rooms WHERE building_id = ?)';
@@ -52,7 +52,8 @@ class Report extends Model
         }
         if ($search !== '') {
             $like = '%'.$search.'%';
-            $sql[] = '(reports.number LIKE ? OR reports.description LIKE ? OR reports.room_id IN (SELECT id FROM rooms WHERE code LIKE ? OR name LIKE ?))';
+            $l = like();
+            $sql[] = "(reports.number {$l} ? OR reports.description {$l} ? OR reports.room_id IN (SELECT id FROM rooms WHERE code {$l} ? OR name {$l} ?))";
             array_push($params, $like, $like, $like, $like);
         }
 

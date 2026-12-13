@@ -46,12 +46,12 @@ abstract class Model
     }
 
     /** Daftar baris dengan klausa setelah FROM, mis. where('status = ? ORDER BY id', [..]). */
-    public static function where(string $clause = '1', array $params = []): array
+    public static function where(string $clause = '1 = 1', array $params = []): array
     {
         return static::select(static::baseSelect().' WHERE '.$clause, $params);
     }
 
-    public static function first(string $clause = '1', array $params = []): ?static
+    public static function first(string $clause = '1 = 1', array $params = []): ?static
     {
         return static::where($clause.' LIMIT 1', $params)[0] ?? null;
     }
@@ -71,7 +71,7 @@ abstract class Model
         return self::$identity[static::class][$id] ?? static::first(static::TABLE.'.id = ?', [$id]);
     }
 
-    public static function count(string $clause = '1', array $params = []): int
+    public static function count(string $clause = '1 = 1', array $params = []): int
     {
         return (int) static::scalar('SELECT COUNT(*) FROM '.static::TABLE.' WHERE '.$clause, $params);
     }
@@ -160,7 +160,7 @@ abstract class Model
         $values = array_map(fn ($v) => $this->toDatabase($v), $columns);
 
         if (isset($this->attributes['id'])) {
-            $set = implode(', ', array_map(fn ($c) => "`{$c}` = ?", array_keys($values)));
+            $set = implode(', ', array_map(fn ($c) => quote_ident($c).' = ?', array_keys($values)));
             static::execute('UPDATE '.static::TABLE." SET {$set} WHERE id = ?", [...array_values($values), $this->attributes['id']]);
 
             return;
@@ -170,10 +170,15 @@ abstract class Model
             $this->attributes['created_at'] = $now;
             $values['created_at'] = $this->toDatabase($now);
         }
-        $cols = implode(', ', array_map(fn ($c) => "`{$c}`", array_keys($values)));
+        $cols = implode(', ', array_map(fn ($c) => quote_ident($c), array_keys($values)));
         $marks = implode(', ', array_fill(0, count($values), '?'));
-        static::execute('INSERT INTO '.static::TABLE." ({$cols}) VALUES ({$marks})", array_values($values));
-        $this->attributes['id'] = (int) db()->lastInsertId();
+        $sql = 'INSERT INTO '.static::TABLE." ({$cols}) VALUES ({$marks})";
+        if (is_pgsql()) {
+            $this->attributes['id'] = (int) static::scalar($sql.' RETURNING id', array_values($values));
+        } else {
+            static::execute($sql, array_values($values));
+            $this->attributes['id'] = (int) db()->lastInsertId();
+        }
         self::$identity[static::class][$this->attributes['id']] = $this;
     }
 

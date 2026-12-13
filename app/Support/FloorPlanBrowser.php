@@ -48,7 +48,7 @@ class FloorPlanBrowser
         }
 
         if ($this->buildings) {
-            $sql = 'SELECT DISTINCT floor FROM rooms'.($this->building ? ' WHERE building_id = ?' : '').' ORDER BY CASE WHEN floor IS NULL THEN 999 ELSE floor END';
+            $sql = 'SELECT floor FROM rooms'.($this->building ? ' WHERE building_id = ?' : '').' GROUP BY floor ORDER BY CASE WHEN floor IS NULL THEN 999 ELSE floor END';
             $stmt = db()->prepare($sql);
             $stmt->execute($this->building ? [$this->building->id] : []);
             $this->floors = array_map(fn ($f) => $f === null ? null : (int) $f, $stmt->fetchAll(\PDO::FETCH_COLUMN));
@@ -120,7 +120,8 @@ class FloorPlanBrowser
         }
         if ($this->search !== '') {
             $like = '%'.$this->search.'%';
-            $where[] = '(rooms.code LIKE ? OR rooms.name LIKE ? OR rooms.qr_location_note LIKE ? OR rooms.building_id IN (SELECT id FROM buildings WHERE name LIKE ?))';
+            $l = like();
+            $where[] = "(rooms.code {$l} ? OR rooms.name {$l} ? OR rooms.qr_location_note {$l} ? OR rooms.building_id IN (SELECT id FROM buildings WHERE name {$l} ?))";
             array_push($params, $like, $like, $like, $like);
         }
 

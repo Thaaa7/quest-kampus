@@ -54,8 +54,11 @@ function db(): PDO
     static $pdo;
     if (! $pdo) {
         $c = config('db');
+        $dsn = $c['driver'] === 'pgsql'
+            ? "pgsql:host={$c['host']};port={$c['port']};dbname={$c['database']}".($c['sslmode'] ? ";sslmode={$c['sslmode']}" : '')
+            : "mysql:host={$c['host']};port={$c['port']};dbname={$c['database']};charset=utf8mb4";
         $pdo = new PDO(
-            "mysql:host={$c['host']};port={$c['port']};dbname={$c['database']};charset=utf8mb4",
+            $dsn,
             $c['username'],
             $c['password'],
             [
@@ -67,6 +70,23 @@ function db(): PDO
     }
 
     return $pdo;
+}
+
+function is_pgsql(): bool
+{
+    return config('db.driver') === 'pgsql';
+}
+
+/** Nama tabel/kolom dalam kutip sesuai database: `kolom` (MySQL) atau "kolom" (PostgreSQL). */
+function quote_ident(string $name): string
+{
+    return is_pgsql() ? '"'.$name.'"' : '`'.$name.'`';
+}
+
+/** Operator pencarian teks tanpa membedakan huruf besar/kecil. */
+function like(): string
+{
+    return is_pgsql() ? 'ILIKE' : 'LIKE';
 }
 
 /** Jalankan fungsi di dalam transaksi database. */

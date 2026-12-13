@@ -39,7 +39,7 @@ class RoomController
             $like = '%'.$search.'%';
             $rooms = $search === ''
                 ? Room::where('building_id = ? ORDER BY floor, code', [$building->id])
-                : Room::where('building_id = ? AND (code LIKE ? OR name LIKE ?) ORDER BY floor, code', [$building->id, $like, $like]);
+                : Room::where('building_id = ? AND (code '.like().' ? OR name '.like().' ?) ORDER BY floor, code', [$building->id, $like, $like]);
         }
 
         $preview = null;

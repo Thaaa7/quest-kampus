@@ -66,6 +66,31 @@ php database/create-user.php 2215101014 "Nama Lengkap" mahasiswa --faculty="Faku
 
 Struktur tabelnya sama, jadi database `quest_kampus` dari versi Laravel bisa langsung dipakai: akun, laporan, ruangan, token QR, dan sertifikat tetap berlaku, dan kata sandi lama tetap bisa dipakai masuk. `setup.php` tidak mengubah tabel yang sudah ada. Foto lama ada di `storage/app/private` proyek Laravel: salin isinya ke `storage/app/private` proyek ini. Tabel bawaan Laravel (`sessions`, `cache`, `jobs`, `migrations`) tidak dipakai lagi dan boleh dihapus.
 
+## Hosting di Railway dengan database Supabase
+
+Aplikasi berjalan di MySQL (Laragon) maupun PostgreSQL (Supabase). Jenis database dipilih otomatis dari `DATABASE_URL`.
+
+1. **Supabase**: buat proyek baru, lalu buka **Connect**. Salin connection string bagian **Session pooler** (port 5432, user `postgres.<kode-proyek>`) dan ganti `[YOUR-PASSWORD]` dengan kata sandi database. Pakai Session pooler: alamat Direct hanya IPv6, dan Transaction pooler (port 6543) tidak cocok dengan prepared statement.
+2. Dorong (push) kode ke GitHub, misalnya branch `php-native`.
+3. **Railway**: New Project, pilih **Deploy from GitHub repo**, pilih repo dan branch. Railway membaca `Dockerfile` secara otomatis.
+4. Di tab **Variables** layanan Railway, isi:
+
+   | Variabel | Nilai |
+   |---|---|
+   | `DATABASE_URL` | connection string Session pooler dari langkah 1 |
+   | `LF_PHOTO_STORE` | `database` (disk Railway terhapus setiap deploy, jadi foto disimpan di Supabase) |
+   | `APP_DEBUG` | `false` |
+   | `SEED_DEMO` | `true` hanya bila ingin akun demo (kata sandinya diketahui umum, ganti sebelum dipakai sungguhan) |
+
+5. Di **Settings > Networking**, klik **Generate Domain**. Isi `APP_URL` dengan alamat itu (misalnya `https://lapor-fasilitas.up.railway.app`) agar tautan QR dan surat memakai alamat yang benar.
+
+Setiap kali container menyala, `docker/start.sh` menjalankan `php database/setup.php`: tabel dibuat bila belum ada, data lama tidak diubah. Tanpa `SEED_DEMO=true`, buat admin pertama dari laptop dengan `DATABASE_URL` mengarah ke Supabase (ekstensi `pdo_pgsql` harus aktif di php.ini Laragon):
+
+```
+set DATABASE_URL=postgresql://postgres.xxxx:sandi@aws-0-ap-southeast-1.pooler.supabase.com:5432/postgres
+php database/create-user.php ADM001 "Nama Admin" admin --password=sandi-kuat
+```
+
 ## Struktur folder
 
 ```
@@ -78,7 +103,7 @@ app/
   Services/        logika laporan, sertifikat, QR, dan rekap PDF/CSV
   Support/         router, validasi, tampilan, paginasi, penyimpanan foto
 resources/views/   tampilan PHP; komponen ada di views/components
-database/          schema.sql, setup.php, seed.php (data demo), create-user.php
+database/          schema.sql (MySQL), schema.pgsql.sql (PostgreSQL), setup.php, seed.php (data demo), create-user.php
 storage/           foto unggahan, cache font PDF, data batas login
 tests/smoke.php    uji semua halaman dan alur utama
 ```

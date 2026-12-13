@@ -23,7 +23,7 @@ class ReportAuditController
         ];
 
         $queue = Report::where(match ($tab) {
-            'aktif' => Report::OPEN.' ORDER BY flagged_at DESC, created_at DESC, id DESC',
+            'aktif' => Report::OPEN.' ORDER BY flagged_at IS NULL, flagged_at DESC, created_at DESC, id DESC',
             'selesai' => "reports.status = 'selesai' ORDER BY resolved_at DESC, id DESC",
             default => "reports.status = 'ditolak' ORDER BY rejected_at DESC, id DESC",
         });
