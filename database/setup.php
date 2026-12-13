@@ -12,7 +12,11 @@ $c = config('db');
 $pgsql = $c['driver'] === 'pgsql';
 try {
     if ($pgsql) {
-        db(); // database PostgreSQL (Supabase) sudah dibuat oleh penyedia, cukup cek koneksi
+        // Database PostgreSQL (Supabase) sudah dibuat oleh penyedia; cukup siapkan skemanya bila DB_SCHEMA diisi.
+        if ($c['schema'] !== '') {
+            db()->exec('CREATE SCHEMA IF NOT EXISTS '.quote_ident($c['schema']));
+        }
+        db();
     } else {
         $server = new PDO("mysql:host={$c['host']};port={$c['port']};charset=utf8mb4", $c['username'], $c['password'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $server->exec("CREATE DATABASE IF NOT EXISTS `{$c['database']}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");

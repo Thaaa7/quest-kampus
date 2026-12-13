@@ -67,6 +67,9 @@ function db(): PDO
                 PDO::ATTR_EMULATE_PREPARES => false,
             ],
         );
+        if ($c['driver'] === 'pgsql' && $c['schema'] !== '') {
+            $pdo->exec('SET search_path TO '.quote_ident($c['schema']));
+        }
     }
 
     return $pdo;

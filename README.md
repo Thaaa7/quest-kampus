@@ -80,6 +80,7 @@ Aplikasi berjalan di MySQL (Laragon) maupun PostgreSQL (Supabase). Jenis databas
    | `DATABASE_URL` | connection string Session pooler dari langkah 1 |
    | `LF_PHOTO_STORE` | `database` (disk Railway terhapus setiap deploy, jadi foto disimpan di Supabase) |
    | `APP_DEBUG` | `false` |
+| `DB_SCHEMA` | isi (misalnya `lapor_fasilitas`) bila database dipakai bersama aplikasi lain, agar tabelnya terpisah |
    | `SEED_DEMO` | `true` hanya bila ingin akun demo (kata sandinya diketahui umum, ganti sebelum dipakai sungguhan) |
 
 5. Di **Settings > Networking**, klik **Generate Domain**. Isi `APP_URL` dengan alamat itu (misalnya `https://lapor-fasilitas.up.railway.app`) agar tautan QR dan surat memakai alamat yang benar.

@@ -28,6 +28,8 @@ return [
         'password' => getenv('DB_PASSWORD') ?: (isset($dbUrl['pass']) ? rawurldecode($dbUrl['pass']) : ''),
         // Supabase mewajibkan SSL: isi "require". Kosongkan untuk MySQL / PostgreSQL lokal.
         'sslmode' => getenv('DB_SSLMODE') ?: (str_contains($dbUrl['host'] ?? '', 'supabase') ? 'require' : ''),
+        // PostgreSQL saja: simpan tabel di skema sendiri bila database dipakai bersama aplikasi lain.
+        'schema' => getenv('DB_SCHEMA') ?: '',
     ],
 
     'urgent' => [
