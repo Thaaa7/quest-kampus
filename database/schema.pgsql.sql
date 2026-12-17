@@ -99,6 +99,12 @@ CREATE TABLE IF NOT EXISTS certificates (
 );
 
 -- Foto yang disimpan di database (dipakai saat photo_store = database).
+CREATE TABLE IF NOT EXISTS sessions (
+    id VARCHAR(128) PRIMARY KEY,
+    data TEXT NOT NULL,
+    last_activity INTEGER NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS photos (
     id BIGSERIAL PRIMARY KEY,
     path VARCHAR(255) NOT NULL UNIQUE,

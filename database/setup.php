@@ -25,7 +25,7 @@ try {
     exit("Gagal terhubung ke database: {$e->getMessage()}\nPeriksa DATABASE_URL atau bagian 'db' di config/config.php.\n");
 }
 
-$tables = ['floor_plans', 'photos', 'certificates', 'report_confirmations', 'reports', 'rooms', 'buildings', 'users'];
+$tables = ['sessions', 'floor_plans', 'photos', 'certificates', 'report_confirmations', 'reports', 'rooms', 'buildings', 'users'];
 if (in_array('--fresh', $argv, true)) {
     if ($pgsql) {
         db()->exec('DROP TABLE IF EXISTS '.implode(', ', $tables).' CASCADE');

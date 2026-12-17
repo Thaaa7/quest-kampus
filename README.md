@@ -92,6 +92,28 @@ set DATABASE_URL=postgresql://postgres.xxxx:sandi@aws-0-ap-southeast-1.pooler.su
 php database/create-user.php ADM001 "Nama Admin" admin --password=sandi-kuat
 ```
 
+## Hosting di Vercel
+
+Vercel menjalankan `Dockerfile` yang sama dengan Railway lewat Container Runtime (beta, tersedia di semua paket). `vercel.json` menaruh server di Seoul (`icn1`), dekat dengan database Supabase.
+
+1. Di vercel.com, pilih **Add New > Project**, impor repo `Thaaa7/quest-kampus`, lalu pilih branch `php-native`. Framework terdeteksi sebagai **Container** dari `Dockerfile`.
+2. Isi **Environment Variables**:
+
+   | Variabel | Nilai |
+   |---|---|
+   | `DB_CONNECTION` | `pgsql` |
+   | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | sama dengan database Supabase yang dipakai (port `5432`, Session pooler) |
+   | `DB_SSLMODE` | `require` |
+   | `DB_SCHEMA` | `lapor_fasilitas` |
+   | `LF_PHOTO_STORE` | `database` |
+   | `SESSION_DRIVER` | `database` |
+   | `APP_DEBUG` | `false` |
+   | `APP_URL` | alamat dari Vercel, misalnya `https://quest-kampus.vercel.app` |
+
+3. Tekan **Deploy**.
+
+Di Vercel setiap permintaan bisa dilayani server yang berbeda, dan disknya tidak permanen. Karena itu sesi login disimpan di tabel `sessions` (`SESSION_DRIVER=database`), dan foto disimpan di database. Bila Railway dan Vercel memakai database dan skema yang sama, keduanya menampilkan data yang sama.
+
 ## Struktur folder
 
 ```

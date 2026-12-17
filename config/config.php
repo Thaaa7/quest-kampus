@@ -18,6 +18,9 @@ return [
     'url' => getenv('APP_URL') ?: '',
     'debug' => getenv('APP_DEBUG') !== false ? getenv('APP_DEBUG') === 'true' : true,
 
+    // file (Laragon, Railway) atau database (Vercel: tiap permintaan bisa dilayani instance berbeda)
+    'session_driver' => getenv('SESSION_DRIVER') ?: (getenv('VERCEL') ? 'database' : 'file'),
+
     'db' => [
         // mysql (Laragon) atau pgsql (Supabase / PostgreSQL)
         'driver' => $dbDriver,

@@ -7,6 +7,9 @@ use App\Support\Request;
 
 require __DIR__.'/../app/bootstrap.php';
 
+if (config('session_driver') === 'database') {
+    session_set_save_handler(new App\Support\DbSessionHandler, true);
+}
 session_name('lapor_fasilitas_session');
 session_start([
     'cookie_httponly' => true,

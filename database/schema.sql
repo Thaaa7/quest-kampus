@@ -103,6 +103,12 @@ CREATE TABLE IF NOT EXISTS certificates (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Foto yang disimpan di database (dipakai saat photo_store = database).
+CREATE TABLE IF NOT EXISTS sessions (
+    id VARCHAR(128) PRIMARY KEY,
+    data MEDIUMTEXT NOT NULL,
+    last_activity INT UNSIGNED NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS photos (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     path VARCHAR(255) NOT NULL UNIQUE,
