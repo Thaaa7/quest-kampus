@@ -13,7 +13,7 @@ RUN apt-get update \
 RUN sed -ri 's#/var/www/html#/var/www/html/public#' /etc/apache2/sites-available/000-default.conf \
     && sed -ri '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf \
     && echo 'ServerName localhost' >> /etc/apache2/apache2.conf \
-    && printf 'upload_max_filesize=12M\npost_max_size=16M\nexpose_php=Off\n' > /usr/local/etc/php/conf.d/app.ini
+    && printf 'upload_max_filesize=12M\npost_max_size=16M\nexpose_php=Off\ndisplay_errors=Off\nlog_errors=On\n' > /usr/local/etc/php/conf.d/app.ini
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
